@@ -172,7 +172,7 @@ MIT, lásd: [LICENSE](LICENSE).
 
 ## Headless JSON API
 
-Read-only and opt-in: import the routes with the prefix you want.
+Csak olvasható és opt-in: az útvonalakat a kívánt prefixszel kell importálni.
 
 ```yaml
 hgabka_node_api:
@@ -180,15 +180,15 @@ hgabka_node_api:
     prefix: /api/v1
 ```
 
-| Endpoint | Response |
+| Végpont | Válasz |
 | --- | --- |
 | `GET /locales` | `{default, enabled, strategy}` |
-| `GET /pages/{locale}/{slug}` | `{type, locale, id, title, url, translations, page, seo, parts}` (empty slug = homepage) |
-| `GET /menu/{locale}` | the visible node tree |
-| `GET /nodes` | every online page of every enabled locale (`generateStaticParams()`, sitemap) |
+| `GET /pages/{locale}/{slug}` | `{type, locale, id, title, url, translations, page, seo, parts}` (üres slug = főoldal) |
+| `GET /menu/{locale}` | a látható oldalfa |
+| `GET /nodes` | minden engedélyezett nyelv minden online oldala (`generateStaticParams()`, sitemap) |
 
-Only online, non-deleted pages the anonymous user may VIEW are served; a locale that is not enabled, an unknown slug, an offline page
-are JSON 404s. Responses are public, cookie-free and validated by ETag (`hgabka_node.api.cache_max_age`, default 300 s).
-The request locale is set to the locale of the URL. `parts` comes from the pagepart-bundle's `PagePartSerializer`; add page-type specific
-fields to `page` with a `PageNormalizerInterface` (autoconfigured, tag `hgabka_node.page_normalizer`) or adjust the whole response with
-`PageNormalizeEvent`.
+Csak az online, nem törölt oldalak jönnek vissza, amelyeket a névtelen felhasználó megtekinthet (VIEW). A nem engedélyezett nyelv, az ismeretlen
+slug és az offline oldal JSON 404. A válaszok publikusak, sütimentesek és ETag-gel validálhatók (`hgabka_node.api.cache_max_age`,
+alapértelmezetten 300 mp). A kérés nyelve az URL nyelvére áll be. A `parts` a pagepart-bundle `PagePartSerializer`-éből jön; az oldaltípus-specifikus
+mezőket a `page` kulcsba egy `PageNormalizerInterface` (autoconfigure, `hgabka_node.page_normalizer` tag) teszi, a teljes választ pedig a
+`PageNormalizeEvent` módosíthatja.
