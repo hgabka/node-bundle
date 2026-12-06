@@ -39,6 +39,15 @@ class ExtensionTest extends TestCase
         $this->assertSame([15, 35], [$config['lock']['check_interval'], $config['lock']['threshold']]);
     }
 
+    public function testApiCacheLifetimeDefaultsToFiveMinutesAndCannotBeNegative(): void
+    {
+        $this->assertSame(300, $this->process()['api']['cache_max_age']);
+        $this->assertSame(0, $this->process(['api' => ['cache_max_age' => 0]])['api']['cache_max_age']);
+
+        $this->expectException(\Symfony\Component\Config\Definition\Exception\InvalidConfigurationException::class);
+        $this->process(['api' => ['cache_max_age' => -1]]);
+    }
+
     public function testStringRoutePatternBecomesTheDefaultPattern(): void
     {
         $config = $this->process(['route' => ['pattern' => '/{_locale}/{url}']]);

@@ -230,7 +230,7 @@ class NodeManager
     }
 
     /**
-     * @return NodeTranslation
+     * @return null|NodeTranslation
      */
     public function getNodeTranslationFor(PageInterface $page)
     {

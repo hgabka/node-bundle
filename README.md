@@ -169,3 +169,26 @@ vendor/bin/phpunit
 ## Licenc
 
 MIT, lásd: [LICENSE](LICENSE).
+
+## Headless JSON API
+
+Read-only and opt-in: import the routes with the prefix you want.
+
+```yaml
+hgabka_node_api:
+    resource: '@HgabkaNodeBundle/Resources/config/routing_api.yaml'
+    prefix: /api/v1
+```
+
+| Endpoint | Response |
+| --- | --- |
+| `GET /locales` | `{default, enabled, strategy}` |
+| `GET /pages/{locale}/{slug}` | `{type, locale, id, title, url, translations, page, seo, parts}` (empty slug = homepage) |
+| `GET /menu/{locale}` | the visible node tree |
+| `GET /nodes` | every online page of every enabled locale (`generateStaticParams()`, sitemap) |
+
+Only online, non-deleted pages the anonymous user may VIEW are served; a locale that is not enabled, an unknown slug, an offline page
+are JSON 404s. Responses are public, cookie-free and validated by ETag (`hgabka_node.api.cache_max_age`, default 300 s).
+The request locale is set to the locale of the URL. `parts` comes from the pagepart-bundle's `PagePartSerializer`; add page-type specific
+fields to `page` with a `PageNormalizerInterface` (autoconfigured, tag `hgabka_node.page_normalizer`) or adjust the whole response with
+`PageNormalizeEvent`.
