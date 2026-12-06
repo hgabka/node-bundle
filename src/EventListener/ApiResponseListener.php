@@ -1,0 +1,26 @@
+<?php
+
+namespace Hgabka\NodeBundle\EventListener;
+
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\HttpKernel\Event\ResponseEvent;
+
+/**
+ * Headless API responses are the same for everybody and must stay cacheable: strips every Set-Cookie header
+ * (e.g. the session cookie, which the node bundle starts on every request). Runs after the session listener.
+ */
+#[AsEventListener(event: 'kernel.response', priority: -2000)]
+class ApiResponseListener
+{
+    public function __invoke(ResponseEvent $event): void
+    {
+        if (!$event->isMainRequest() || !str_starts_with((string) $event->getRequest()->attributes->get('_route'), 'hgabka_node_api_')) {
+            return;
+        }
+
+        $headers = $event->getResponse()->headers;
+        foreach ($headers->getCookies() as $cookie) {
+            $headers->removeCookie($cookie->getName(), $cookie->getPath(), $cookie->getDomain());
+        }
+    }
+}

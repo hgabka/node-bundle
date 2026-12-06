@@ -3,7 +3,7 @@
 namespace Hgabka\NodeBundle\Entity;
 
 use DateTime;
-use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping as ORM;
 use Hgabka\NodeBundle\Repository\NodeVersionRepository;
 use Hgabka\UtilsBundle\Entity\EntityInterface;
@@ -170,7 +170,7 @@ class NodeVersion implements EntityInterface
     /**
      * @return HasNodeInterface
      */
-    public function getRef(EntityManager $em)
+    public function getRef(EntityManagerInterface $em)
     {
         return $em->getRepository($this->getRefEntityName())->find($this->getRefId());
     }

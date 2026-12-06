@@ -1,0 +1,8 @@
+# Opt-in headless JSON API. Import it with the prefix you want, e.g.:
+#
+# hgabka_node_api:
+#     resource: '@HgabkaNodeBundle/Resources/config/routing_api.yaml'
+#     prefix: /api/v1
+hgabka_node_api:
+    resource: '@HgabkaNodeBundle/Controller/ApiController.php'
+    type: attribute

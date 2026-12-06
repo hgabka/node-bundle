@@ -278,3 +278,24 @@ services:
         public: false
         tags:
             - { name: kernel.event_subscriber }
+
+    Hgabka\NodeBundle\Api\PageSerializer:
+        autowire: true
+        arguments:
+            $em: '@doctrine.orm.entity_manager'
+            $eventDispatcher: '@event_dispatcher'
+
+    Hgabka\NodeBundle\Controller\ApiController:
+        autowire: true
+        autoconfigure: true
+        tags: ['controller.service_arguments']
+        arguments:
+            $em: '@doctrine.orm.entity_manager'
+            $routeStrategy: '%hgabka_node.route_strategy%'
+            $cacheMaxAge: '%hgabka_node.api.cache_max_age%'
+
+    Hgabka\NodeBundle\EventListener\ApiExceptionListener:
+        autoconfigure: true
+
+    Hgabka\NodeBundle\EventListener\ApiResponseListener:
+        autoconfigure: true

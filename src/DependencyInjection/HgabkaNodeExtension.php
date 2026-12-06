@@ -2,6 +2,7 @@
 
 namespace Hgabka\NodeBundle\DependencyInjection;
 
+use Hgabka\NodeBundle\Api\PageNormalizerInterface;
 use Hgabka\NodeBundle\Helper\PagesConfiguration;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
@@ -44,6 +45,9 @@ class HgabkaNodeExtension extends Extension implements PrependExtensionInterface
         $container->setParameter('hgabka_node.lock_enabled', $config['lock']['enabled']);
         $container->setParameter('hgabka_node.user_entity_class', $config['user_entity_class']);
         $container->setParameter('hgabka_node.route_config', $config['route']);
+        $container->setParameter('hgabka_node.route_strategy', $config['route']['strategy']);
+        $container->setParameter('hgabka_node.api.cache_max_age', $config['api']['cache_max_age']);
+        $container->registerForAutoconfiguration(PageNormalizerInterface::class)->addTag('hgabka_node.page_normalizer');
 
         $loader->load('services.yaml');
     }
