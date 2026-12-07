@@ -14,7 +14,7 @@ class FixDateListener
      *
      * @param FilterResponseEvent|GetResponseEvent $event
      */
-    public function onKernelResponse(ResponseEvent $event)
+    public function onKernelResponse(ResponseEvent $event): void
     {
         $response = $event->getResponse();
         if ($response) {

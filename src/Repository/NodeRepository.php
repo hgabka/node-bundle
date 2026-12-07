@@ -142,7 +142,7 @@ class NodeRepository extends NestedTreeRepository
         $rootNode = null,
         $refEntityName = null,
         $includeOffline = true
-    ) {
+    ): mixed {
         $qb = $this->getChildNodesQueryBuilder($parentId, $lang, $includeHiddenFromNav, $includeHiddenWithInternalName, $rootNode, $refEntityName, $includeOffline);
         $qb
             ->addOrderBy('t.weight', 'ASC')
@@ -205,7 +205,7 @@ class NodeRepository extends NestedTreeRepository
      *
      * @return null|Node
      */
-    public function getNodeForSlug(Node $parentNode, $slug)
+    public function getNodeForSlug(Node $parentNode, $slug): ?object
     {
         $slugParts = explode('/', $slug);
         $result = null;
@@ -245,7 +245,7 @@ class NodeRepository extends NestedTreeRepository
         $lang,
         $owner,
         $internalName = null
-    ) {
+    ): \Hgabka\NodeBundle\Entity\Node {
         $em = $this->getEntityManager();
         $node = new Node();
         $node->setRef($hasNode);
@@ -310,7 +310,7 @@ class NodeRepository extends NestedTreeRepository
         AclNativeHelper $aclNativeHelper,
         $includeHiddenFromNav = false,
         ?Node $rootNode = null
-    ) {
+    ): array {
         $connection = $this->getEntityManager()->getConnection();
         $qb = $connection->createQueryBuilder();
         $databasePlatform = $connection->getDatabasePlatform();
@@ -504,7 +504,7 @@ class NodeRepository extends NestedTreeRepository
         $lang,
         $parentId = false,
         $includeOffline = false
-    ) {
+    ): mixed {
         $qb = $this->createQueryBuilder('n')
             ->select('n', 't', 'v')
             ->innerJoin('n.nodeTranslations', 't')
@@ -547,7 +547,7 @@ class NodeRepository extends NestedTreeRepository
      *
      * @return Node
      */
-    public function getNodeByInternalName($internalName)
+    public function getNodeByInternalName($internalName): mixed
     {
         $qb = $this->createQueryBuilder('n')
             ->select('n')
@@ -563,7 +563,7 @@ class NodeRepository extends NestedTreeRepository
      *
      * @return string[]
      */
-    public function findAllDistinctPageClasses()
+    public function findAllDistinctPageClasses(): array
     {
         $qb = $this->createQueryBuilder('n')
             ->select('n.refEntityName')

@@ -74,7 +74,7 @@ class NodeManager
         return $this->nodeDataByInternalName[$internalName][$locale];
     }
 
-    public function getNodeDataByNode(?Node $node, ?string $locale = null)
+    public function getNodeDataByNode(?Node $node, ?string $locale = null): array
     {
         if (null === $locale) {
             $locale = $this->requestStack->getCurrentRequest()->getLocale();
@@ -216,7 +216,7 @@ class NodeManager
     /**
      * @return null|object
      */
-    public function getPageByNodeTranslation(NodeTranslation $nodeTranslation)
+    public function getPageByNodeTranslation(NodeTranslation $nodeTranslation): mixed
     {
         return $nodeTranslation->getRef($this->manager);
     }

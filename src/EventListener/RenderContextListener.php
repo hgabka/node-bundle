@@ -12,7 +12,7 @@ class RenderContextListener
 {
     public function __construct(protected readonly Environment $templating, protected readonly EntityManagerInterface $em) {}
 
-    public function onKernelView(ViewEvent $event)
+    public function onKernelView(ViewEvent $event): void
     {
         $response = $event->getControllerResult();
         if ($response instanceof Response) {

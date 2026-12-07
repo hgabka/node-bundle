@@ -37,7 +37,7 @@ class NodeSearcher
      * @param null   $rootNode        - csak ezen node alatt keressen, ha null, akkor minden node jöhet
      * @param null   $lang            - csak ezen nyelvű változatokban keres, ha null, akkor az aktuális nyelv lesz, ha más üres érték, akkor nincs nyelvi megkötés
      */
-    public function search(string $search, array $pageClasses = [], array $pagepartClasses = [], $rootNode = null, $lang = null)
+    public function search(string $search, array $pageClasses = [], array $pagepartClasses = [], $rootNode = null, $lang = null): array
     {
         if (null === $lang) {
             $lang = $this->hgabkaUtils->getCurrentLocale();

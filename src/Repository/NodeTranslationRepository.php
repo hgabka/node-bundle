@@ -57,7 +57,7 @@ class NodeTranslationRepository extends EntityRepository
      *
      * @return int
      */
-    public function getMaxChildrenWeight(?Node $parentNode = null, ?string $lang = null)
+    public function getMaxChildrenWeight(?Node $parentNode = null, ?string $lang = null): int
     {
         $maxWeight = $this->getNodeTranslationsQueryBuilder($lang)
             ->select('max(nt.weight)')
@@ -111,7 +111,7 @@ class NodeTranslationRepository extends EntityRepository
      *
      * @return \Doctrine\ORM\QueryBuilder
      */
-    public function getOnlineNodeTranslationsQueryBuilder(?string $lang = null)
+    public function getOnlineNodeTranslationsQueryBuilder(?string $lang = null): \Doctrine\ORM\QueryBuilder
     {
         return $this->getNodeTranslationsQueryBuilder($lang)
             ->andWhere('nt.online = true');
@@ -125,7 +125,7 @@ class NodeTranslationRepository extends EntityRepository
      *
      * @return \Doctrine\ORM\QueryBuilder
      */
-    public function getChildrenQueryBuilder(Node $parent, ?string $lang = null)
+    public function getChildrenQueryBuilder(Node $parent, ?string $lang = null): \Doctrine\ORM\QueryBuilder
     {
         return $this->getNodeTranslationsQueryBuilder($lang)
             ->andWhere('n.parent = :parent')
@@ -140,7 +140,7 @@ class NodeTranslationRepository extends EntityRepository
      *
      * @return \Doctrine\ORM\QueryBuilder
      */
-    public function getOnlineChildrenQueryBuilder(Node $parent, ?string $lang = null)
+    public function getOnlineChildrenQueryBuilder(Node $parent, ?string $lang = null): \Doctrine\ORM\QueryBuilder
     {
         return $this->getChildrenQueryBuilder($parent, $lang)
             ->andWhere('nt.online = true');
@@ -155,7 +155,7 @@ class NodeTranslationRepository extends EntityRepository
      *
      * @return array
      */
-    public function getOnlineChildren(Node $parent, ?string $lang = null)
+    public function getOnlineChildren(Node $parent, ?string $lang = null): mixed
     {
         return $this->getOnlineChildrenQueryBuilder($parent, $lang)
             ->getQuery()->getResult();
@@ -224,7 +224,7 @@ class NodeTranslationRepository extends EntityRepository
         $includeDeleted = false,
         ?NodeTranslation $toExclude = null,
         ?Node $rootNode = null
-    ) {
+    ): mixed {
         $qb = $this->createQueryBuilder('b')
             ->select('b', 'v')
             ->innerJoin('b.node', 'n', 'WITH', 'b.node = n.id')
@@ -304,7 +304,7 @@ class NodeTranslationRepository extends EntityRepository
      *
      * @return NodeTranslation[]
      */
-    public function getTopNodeTranslations()
+    public function getTopNodeTranslations(): mixed
     {
         $qb = $this->createQueryBuilder('b')
             ->select('b', 'v')
@@ -338,7 +338,7 @@ class NodeTranslationRepository extends EntityRepository
         $lang,
         Node $node,
         $owner
-    ) {
+    ): \Hgabka\NodeBundle\Entity\NodeTranslation {
         $em = $this->getEntityManager();
         $className = ClassLookup::getClass($hasNode);
         if (!$hasNode->getId() > 0) {
@@ -389,7 +389,7 @@ class NodeTranslationRepository extends EntityRepository
         $lang,
         Node $node,
         $owner
-    ) {
+    ): ?object {
         $em = $this->getEntityManager();
         $className = ClassLookup::getClass($hasNode);
         if (!$hasNode->getId() > 0) {
@@ -572,7 +572,7 @@ class NodeTranslationRepository extends EntityRepository
     private function getNodeTranslationForSlugPart(
         ?NodeTranslation $parentNode = null,
         $slugPart = ''
-    ) {
+    ): mixed {
         $qb = $this->createQueryBuilder('t')
             ->select('t', 'v', 'n')
             ->innerJoin('t.node', 'n', 'WITH', 't.node = n.id')

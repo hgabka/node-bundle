@@ -43,7 +43,7 @@ class SlugSecurityListener
      * @throws AccessDeniedException
      * @throws NotFoundHttpException
      */
-    public function onSlugSecurityEvent(SlugSecurityEvent $event)
+    public function onSlugSecurityEvent(SlugSecurityEvent $event): void
     {
         $node = $event->getNode();
         $nodeTranslation = $event->getNodeTranslation();

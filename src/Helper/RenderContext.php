@@ -27,7 +27,7 @@ class RenderContext extends \ArrayObject
      *
      * @param string $view
      */
-    public function setView($view)
+    public function setView($view): void
     {
         $this->view = $view;
     }

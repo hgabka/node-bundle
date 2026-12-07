@@ -61,7 +61,7 @@ class NodeMenuItem
     /**
      * @return int
      */
-    public function getId()
+    public function getId(): ?int
     {
         return $this->node->getId();
     }
@@ -85,7 +85,7 @@ class NodeMenuItem
     /**
      * @return string
      */
-    public function getTitle()
+    public function getTitle(): string|null
     {
         $nodeTranslation = $this->getNodeTranslation();
         if ($nodeTranslation) {
@@ -158,7 +158,7 @@ class NodeMenuItem
     /**
      * @param null|false|NodeMenuItem $parent
      */
-    public function setParent($parent = false)
+    public function setParent($parent = false): void
     {
         $this->parent = $parent;
     }
@@ -188,7 +188,7 @@ class NodeMenuItem
     /**
      * @return NodeMenuItem[]
      */
-    public function getParents()
+    public function getParents(): array
     {
         $parent = $this->getParent();
         $parents = [];
@@ -232,7 +232,7 @@ class NodeMenuItem
      *
      * @return NodeMenuItem[]
      */
-    public function getChildrenOfClass($class)
+    public function getChildrenOfClass($class): array
     {
         // Check for namespace alias
         if (false !== strpos($class, ':')) {
@@ -284,7 +284,7 @@ class NodeMenuItem
     /**
      * @return bool
      */
-    public function getActive()
+    public function getActive(): bool
     {
         return $this->menu->getActive($this->getSlug());
     }

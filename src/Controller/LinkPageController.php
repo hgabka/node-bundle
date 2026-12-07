@@ -20,7 +20,7 @@ class LinkPageController extends AbstractController
         $this->urlHelper = $urlHelper;
     }
 
-    public function service(Request $request)
+    public function service(Request $request): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         $page = $request->attributes->get('_entity');
 

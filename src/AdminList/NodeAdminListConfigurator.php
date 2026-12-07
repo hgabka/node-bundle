@@ -79,7 +79,7 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
     /**
      * @param \Kunstmaan\AdminBundle\Helper\DomainConfigurationInterface $domainConfiguration
      */
-    public function setDomainConfiguration(DomainConfigurationInterface $domainConfiguration)
+    public function setDomainConfiguration(DomainConfigurationInterface $domainConfiguration): void
     {
         $this->domainConfiguration = $domainConfiguration;
     }
@@ -87,7 +87,7 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
     /**
      * @param bool $showAddHomepage
      */
-    public function setShowAddHomepage($showAddHomepage)
+    public function setShowAddHomepage($showAddHomepage): void
     {
         $this->showAddHomepage = $showAddHomepage;
     }
@@ -95,7 +95,7 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
     /**
      * Build list actions ...
      */
-    public function buildListActions()
+    public function buildListActions(): void
     {
         if (!$this->showAddHomepage) {
             return;
@@ -125,7 +125,7 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
     /**
      * Configure filters.
      */
-    public function buildFilters()
+    public function buildFilters(): void
     {
         $this
             ->addFilter('title', new StringFilterType('title'), 'hg_node.admin.list.filter.title')
@@ -138,7 +138,7 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
     /**
      * Configure the visible columns.
      */
-    public function buildFields()
+    public function buildFields(): void
     {
         $this
             ->addField('title', 'hg_node.admin.list.header.title', true, '@HgabkaNode/Admin/title.html.twig')
@@ -249,7 +249,7 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
     /**
      * @param QueryBuilder $queryBuilder The query builder
      */
-    public function adaptQueryBuilder(QueryBuilder $queryBuilder)
+    public function adaptQueryBuilder(QueryBuilder $queryBuilder): void
     {
         parent::adaptQueryBuilder($queryBuilder);
 

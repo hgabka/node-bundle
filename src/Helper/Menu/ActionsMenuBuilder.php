@@ -499,7 +499,7 @@ class ActionsMenuBuilder
      *
      * @return ActionsMenuBuilder
      */
-    public function setActiveNodeVersion(NodeVersion $activeNodeVersion)
+    public function setActiveNodeVersion(NodeVersion $activeNodeVersion): static
     {
         $this->activeNodeVersion = $activeNodeVersion;
 
@@ -519,7 +519,7 @@ class ActionsMenuBuilder
     /**
      * @param bool $value
      */
-    public function setEditableNode($value)
+    public function setEditableNode($value): void
     {
         $this->isEditableNode = $value;
     }

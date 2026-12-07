@@ -28,7 +28,7 @@ final class SlugSecurityEvent extends Event
     /**
      * @param mixed $node
      */
-    public function setNode($node)
+    public function setNode($node): self
     {
         $this->node = $node;
 
@@ -46,7 +46,7 @@ final class SlugSecurityEvent extends Event
     /**
      * @param mixed $nodeTranslation
      */
-    public function setNodeTranslation($nodeTranslation)
+    public function setNodeTranslation($nodeTranslation): self
     {
         $this->nodeTranslation = $nodeTranslation;
 
@@ -64,7 +64,7 @@ final class SlugSecurityEvent extends Event
     /**
      * @param mixed $entity
      */
-    public function setEntity($entity)
+    public function setEntity($entity): self
     {
         $this->entity = $entity;
 
@@ -82,7 +82,7 @@ final class SlugSecurityEvent extends Event
     /**
      * @param mixed $request
      */
-    public function setRequest($request)
+    public function setRequest($request): self
     {
         $this->request = $request;
 

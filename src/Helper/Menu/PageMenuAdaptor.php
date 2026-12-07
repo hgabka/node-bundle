@@ -73,7 +73,7 @@ class PageMenuAdaptor implements MenuAdaptorInterface
         array &$children,
         ?MenuItem $parent = null,
         ?Request $request = null
-    ) {
+    ): void {
         if (null === $parent) {
             $menuItem = new TopMenuItem($menu);
             $menuItem
@@ -205,7 +205,7 @@ class PageMenuAdaptor implements MenuAdaptorInterface
         array $nodes,
         ?MenuItem $parent = null,
         array $activeNodeIds = []
-    ) {
+    ): void {
         foreach ($nodes as $child) {
             $menuItem = new MenuItem($menu);
             $refName = $child['ref_entity_name'];

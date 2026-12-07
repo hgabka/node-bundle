@@ -33,17 +33,17 @@ class PageCreatorService
      */
     protected $userEntityClass;
 
-    public function setEntityManager($entityManager)
+    public function setEntityManager($entityManager): void
     {
         $this->entityManager = $entityManager;
     }
 
-    public function setACLPermissionCreatorService($aclPermissionCreatorService)
+    public function setACLPermissionCreatorService($aclPermissionCreatorService): void
     {
         $this->aclPermissionCreatorService = $aclPermissionCreatorService;
     }
 
-    public function setUserEntityClass($userEntityClass)
+    public function setUserEntityClass($userEntityClass): void
     {
         $this->userEntityClass = $userEntityClass;
     }
@@ -58,7 +58,7 @@ class PageCreatorService
      *
      * @api
      */
-    public function setContainer(?ContainerInterface $container = null)
+    public function setContainer(?ContainerInterface $container = null): void
     {
         $this->setEntityManager($container->get('doctrine.orm.entity_manager'));
         $this->setACLPermissionCreatorService($container->get('hgabka_node.acl_permission_creator_service'));
