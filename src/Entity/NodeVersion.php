@@ -180,7 +180,7 @@ class NodeVersion implements EntityInterface
      *
      * @return NodeVersion
      */
-    public function setOrigin($origin): static
+    public function setOrigin(?NodeVersion $origin): static
     {
         $this->origin = $origin;
 
@@ -202,7 +202,7 @@ class NodeVersion implements EntityInterface
      *
      * @return NodeVersion
      */
-    protected function setRefId($refId): static
+    protected function setRefId(?int $refId): static
     {
         $this->refId = $refId;
 
@@ -216,7 +216,7 @@ class NodeVersion implements EntityInterface
      *
      * @return NodeVersion
      */
-    protected function setRefEntityName($refEntityName): static
+    protected function setRefEntityName(?string $refEntityName): static
     {
         $this->refEntityName = $refEntityName;
 

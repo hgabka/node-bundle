@@ -168,7 +168,7 @@ class NodeMenuItem
      *
      * @return null|NodeMenuItem
      */
-    public function getParentOfClass($class): ?NodeMenuItem
+    public function getParentOfClass(string $class): ?NodeMenuItem
     {
         // Check for namespace alias
         if (false !== strpos($class, ':')) {
@@ -205,7 +205,7 @@ class NodeMenuItem
      *
      * @return NodeMenuItem[]
      */
-    public function getChildren($includeHiddenFromNav = true): array
+    public function getChildren(bool $includeHiddenFromNav = true): array
     {
         if (null === $this->children) {
             $children = $this->menu->getChildren($this->node, true);
@@ -232,7 +232,7 @@ class NodeMenuItem
      *
      * @return NodeMenuItem[]
      */
-    public function getChildrenOfClass($class): array
+    public function getChildrenOfClass(string $class): array
     {
         // Check for namespace alias
         if (false !== strpos($class, ':')) {
@@ -257,7 +257,7 @@ class NodeMenuItem
      *
      * @return NodeMenuItem|null
      */
-    public function getChildOfClass($class): ?NodeMenuItem
+    public function getChildOfClass(string $class): ?NodeMenuItem
     {
         // Check for namespace alias
         if (false !== strpos($class, ':')) {

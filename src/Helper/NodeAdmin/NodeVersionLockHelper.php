@@ -22,7 +22,7 @@ class NodeVersionLockHelper
      *
      * @return bool
      */
-    public function isNodeVersionLocked(BaseUser $user, NodeTranslation $nodeTranslation, $isPublicNodeVersion): bool
+    public function isNodeVersionLocked(BaseUser $user, NodeTranslation $nodeTranslation, bool $isPublicNodeVersion): bool
     {
         if ($this->params->get('hg_node.lock_enabled')) {
             $this->removeExpiredLocks($nodeTranslation);
@@ -41,7 +41,7 @@ class NodeVersionLockHelper
      *
      * @return array|null
      */
-    public function getUsersWithNodeVersionLock(NodeTranslation $nodeTranslation, $isPublicNodeVersion, ?BaseUser $userToExclude = null): ?array
+    public function getUsersWithNodeVersionLock(NodeTranslation $nodeTranslation, bool $isPublicNodeVersion, ?BaseUser $userToExclude = null): ?array
     {
         return array_reduce(
             $this->getNodeVersionLocksByNodeTranslation($nodeTranslation, $isPublicNodeVersion, $userToExclude),
@@ -68,7 +68,7 @@ class NodeVersionLockHelper
      *
      * @param bool $isPublicVersion
      */
-    protected function createNodeVersionLock(BaseUser $user, NodeTranslation $nodeTranslation, $isPublicVersion): void
+    protected function createNodeVersionLock(BaseUser $user, NodeTranslation $nodeTranslation, bool $isPublicVersion): void
     {
         $lock = $this->objectManager->getRepository(NodeVersionLock::class)->findOneBy([
             'owner' => $user->getUserIdentifier(),

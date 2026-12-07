@@ -87,7 +87,7 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
     /**
      * @param bool $showAddHomepage
      */
-    public function setShowAddHomepage($showAddHomepage): void
+    public function setShowAddHomepage(?bool $showAddHomepage): void
     {
         $this->showAddHomepage = $showAddHomepage;
     }

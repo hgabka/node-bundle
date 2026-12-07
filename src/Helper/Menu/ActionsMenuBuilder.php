@@ -519,7 +519,7 @@ class ActionsMenuBuilder
     /**
      * @param bool $value
      */
-    public function setEditableNode($value): void
+    public function setEditableNode(?bool $value): void
     {
         $this->isEditableNode = $value;
     }

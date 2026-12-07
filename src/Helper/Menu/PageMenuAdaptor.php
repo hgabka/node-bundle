@@ -128,10 +128,10 @@ class PageMenuAdaptor implements MenuAdaptorInterface
      * @return array
      */
     private function getTreeNodes(
-        $lang,
-        $permission,
+        string $lang,
+        string $permission,
         AclNativeHelper $aclNativeHelper,
-        $includeHiddenFromNav
+        bool $includeHiddenFromNav
     ) {
         if (null === $this->treeNodes) {
             $repo = $this->em->getRepository(Node::class);

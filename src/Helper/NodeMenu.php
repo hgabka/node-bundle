@@ -115,7 +115,7 @@ class NodeMenu
     /**
      * @param string $locale
      */
-    public function setLocale($locale): void
+    public function setLocale(?string $locale): void
     {
         $this->locale = $locale;
     }
@@ -131,7 +131,7 @@ class NodeMenu
     /**
      * @param string $permission
      */
-    public function setPermission($permission): void
+    public function setPermission(?string $permission): void
     {
         if ($this->permission !== $permission) {
             // For now reset initialized flag when cached data has to be reset ...
@@ -143,7 +143,7 @@ class NodeMenu
     /**
      * @param bool $includeOffline
      */
-    public function setIncludeOffline($includeOffline): void
+    public function setIncludeOffline(?bool $includeOffline): void
     {
         $this->includeOffline = $includeOffline;
     }
@@ -151,7 +151,7 @@ class NodeMenu
     /**
      * @param bool $includeHiddenFromNav
      */
-    public function setIncludeHiddenFromNav($includeHiddenFromNav): void
+    public function setIncludeHiddenFromNav(?bool $includeHiddenFromNav): void
     {
         if ($this->includeHiddenFromNav !== $includeHiddenFromNav) {
             // For now reset initialized flag when cached data has to be reset ...
@@ -248,7 +248,7 @@ class NodeMenu
      *
      * @return null|NodeMenuItem
      */
-    public function getActiveForDepth($depth): ?NodeMenuItem
+    public function getActiveForDepth(int $depth): ?NodeMenuItem
     {
         $breadCrumb = $this->getBreadCrumb();
         if (\count($breadCrumb) >= $depth) {
@@ -263,7 +263,7 @@ class NodeMenu
      *
      * @return NodeMenuItem[]
      */
-    public function getChildren(Node $node, $includeHiddenFromNav = true): array
+    public function getChildren(Node $node, bool $includeHiddenFromNav = true): array
     {
         $this->init();
         $children = [];
@@ -308,7 +308,7 @@ class NodeMenu
      *
      * @return array|NodeMenuItem[]
      */
-    public function getSiblings(Node $node, $includeHiddenFromNav = true): array
+    public function getSiblings(Node $node, bool $includeHiddenFromNav = true): array
     {
         $this->init();
         $siblings = [];
@@ -331,7 +331,7 @@ class NodeMenu
      *
      * @return NodeMenuItem|false
      */
-    public function getPreviousSibling(Node $node, $includeHiddenFromNav = true): NodeMenuItem|false
+    public function getPreviousSibling(Node $node, bool $includeHiddenFromNav = true): NodeMenuItem|false
     {
         $this->init();
 
@@ -353,7 +353,7 @@ class NodeMenu
      *
      * @return bool|NodeMenuItem
      */
-    public function getNextSibling(Node $node, $includeHiddenFromNav = true)
+    public function getNextSibling(Node $node, bool $includeHiddenFromNav = true)
     {
         $this->init();
 
@@ -396,7 +396,7 @@ class NodeMenu
      *
      * @return NodeTranslation|null
      */
-    public function getNodeBySlug(NodeTranslation $parentNode, $slug): ?NodeTranslation
+    public function getNodeBySlug(NodeTranslation $parentNode, string $slug): ?NodeTranslation
     {
         return $this->em->getRepository(NodeTranslation::class)
             ->getNodeTranslationForSlug($slug, $parentNode);
@@ -413,9 +413,9 @@ class NodeMenu
      * @return null|NodeMenuItem
      */
     public function getNodeByInternalName(
-        $internalName,
+        string $internalName,
         $parent = null,
-        $includeOffline = null
+        ?bool $includeOffline = null
     ): ?\Hgabka\NodeBundle\Helper\NodeMenuItem {
         $this->init();
         $resultNode = null;
@@ -598,7 +598,7 @@ class NodeMenu
      *
      * @return bool
      */
-    public function getActive($slug): bool
+    public function getActive(string $slug): bool
     {
         $bc = $this->getBreadCrumb();
         foreach ($bc as $bcItem) {

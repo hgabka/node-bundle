@@ -127,7 +127,7 @@ class SlugController extends AbstractController
      *
      * @return HasNodeInterface
      */
-    private function getPageEntity(Request $request, $preview, EntityManagerInterface $em, NodeTranslation $nodeTranslation)
+    private function getPageEntity(Request $request, bool $preview, EntityManagerInterface $em, NodeTranslation $nodeTranslation)
     {
         // @var HasNodeInterface $entity
         $entity = null;

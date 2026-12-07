@@ -114,7 +114,7 @@ class PermissionsFormWidget extends FormWidget
      *
      * @return PermissionTab
      */
-    public function setPage($page): static
+    public function setPage(?HasNodeInterface $page): static
     {
         $this->page = $page;
 
@@ -134,7 +134,7 @@ class PermissionsFormWidget extends FormWidget
      *
      * @return PermissionTab
      */
-    public function setPermissionAdmin($permissionAdmin): static
+    public function setPermissionAdmin(?PermissionAdmin $permissionAdmin): static
     {
         $this->permissionAdmin = $permissionAdmin;
 
@@ -154,7 +154,7 @@ class PermissionsFormWidget extends FormWidget
      *
      * @return PermissionTab
      */
-    public function setPermissionMap($permissionMap): static
+    public function setPermissionMap(?PermissionMapInterface $permissionMap): static
     {
         $this->permissionMap = $permissionMap;
 
@@ -174,7 +174,7 @@ class PermissionsFormWidget extends FormWidget
      *
      * @return PermissionsFormWidget
      */
-    public function setNode($node): static
+    public function setNode(?Node $node): static
     {
         $this->node = $node;
 

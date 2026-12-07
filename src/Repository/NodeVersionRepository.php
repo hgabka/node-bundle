@@ -44,8 +44,8 @@ class NodeVersionRepository extends EntityRepository
         NodeTranslation $nodeTranslation,
         $owner,
         ?NodeVersion $origin = null,
-        $type = 'public',
-        $created = null,
+        string $type = 'public',
+        ?DateTimeImmutable $created = null,
     ): \Hgabka\NodeBundle\Entity\NodeVersion {
         $em = $this->getEntityManager();
 

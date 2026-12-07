@@ -18,7 +18,7 @@ class SimpleTreeView
      * @param int          $parentId
      * @param array|object $data
      */
-    public function addItem($parentId, $data): void
+    public function addItem(int $parentId, $data): void
     {
         if (empty($parentId)) {
             $this->items[0][] = $data;
@@ -44,7 +44,7 @@ class SimpleTreeView
      *
      * @return array
      */
-    public function getChildren($parentId): array
+    public function getChildren(int $parentId): array
     {
         if (\array_key_exists($parentId, $this->items)) {
             return $this->items[$parentId];

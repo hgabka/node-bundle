@@ -29,7 +29,7 @@ class NodeTranslationRepository extends EntityRepository
      *
      * @return array_shift($result)
      */
-    public function getNodeTranslationByNodeIdQueryBuilder($nodeId, $lang)
+    public function getNodeTranslationByNodeIdQueryBuilder(int $nodeId, string $lang)
     {
         if (!array_key_exists($nodeId, $this->nodeTranslationsByNode) || !array_key_exists($lang, $this->nodeTranslationsByNode[$nodeId])) {
             $qb = $this->createQueryBuilder('nt')
@@ -191,7 +191,7 @@ class NodeTranslationRepository extends EntityRepository
      * @return null|NodeTranslation
      */
     public function getNodeTranslationForSlug(
-        $slug,
+        string $slug,
         ?NodeTranslation $parentNode = null
     ): ?NodeTranslation {
         if (empty($slug)) {
@@ -221,9 +221,9 @@ class NodeTranslationRepository extends EntityRepository
      * @return array
      */
     public function getAllNodeTranslationsForUrl(
-        $urlSlug,
-        $locale = '',
-        $includeDeleted = false,
+        string $urlSlug,
+        string $locale = '',
+        bool $includeDeleted = false,
         ?NodeTranslation $toExclude = null,
         ?Node $rootNode = null
     ): mixed {
@@ -286,9 +286,9 @@ class NodeTranslationRepository extends EntityRepository
      * @return null|NodeTranslation
      */
     public function getNodeTranslationForUrl(
-        $urlSlug,
-        $locale = '',
-        $includeDeleted = false,
+        string $urlSlug,
+        string $locale = '',
+        bool $includeDeleted = false,
         ?NodeTranslation $toExclude = null,
         ?Node $rootNode = null
     ): ?NodeTranslation {
@@ -337,7 +337,7 @@ class NodeTranslationRepository extends EntityRepository
      */
     public function createNodeTranslationFor(
         HasNodeInterface $hasNode,
-        $lang,
+        string $lang,
         Node $node,
         $owner
     ): \Hgabka\NodeBundle\Entity\NodeTranslation {
@@ -388,7 +388,7 @@ class NodeTranslationRepository extends EntityRepository
      */
     public function addDraftNodeVersionFor(
         HasNodeInterface $hasNode,
-        $lang,
+        string $lang,
         Node $node,
         $owner
     ): ?object {
@@ -423,7 +423,7 @@ class NodeTranslationRepository extends EntityRepository
      *
      * @return NodeTranslation|null
      */
-    public function getBestMatchForUrl($urlSlug, $locale): ?NodeTranslation
+    public function getBestMatchForUrl(string $urlSlug, string $locale): ?NodeTranslation
     {
         $em = $this->getEntityManager();
 
@@ -460,7 +460,7 @@ class NodeTranslationRepository extends EntityRepository
      */
     public function hasParentNodeTranslationsForLanguage(
         NodeTranslation $nodeTranslation,
-        $language
+        string $language
     ): bool {
         $parentNode = $nodeTranslation->getNode()->getParent();
         if (null !== $parentNode) {
@@ -573,7 +573,7 @@ class NodeTranslationRepository extends EntityRepository
      */
     private function getNodeTranslationForSlugPart(
         ?NodeTranslation $parentNode = null,
-        $slugPart = ''
+        string $slugPart = ''
     ): mixed {
         $qb = $this->createQueryBuilder('t')
             ->select('t', 'v', 'n')

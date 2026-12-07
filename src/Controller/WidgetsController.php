@@ -125,7 +125,7 @@ class WidgetsController extends AbstractController
      *
      * @return bool
      */
-    private function isStructureNode($refEntityName): bool
+    private function isStructureNode(string $refEntityName): bool
     {
         $structureNode = false;
         if (class_exists($refEntityName)) {

@@ -1076,7 +1076,7 @@ class NodeAdminController extends CRUDController
      *
      * @return bool
      */
-    private function isNodeVersionLocked(NodeTranslation $nodeTranslation, $isPublic)
+    private function isNodeVersionLocked(NodeTranslation $nodeTranslation, bool $isPublic)
     {
         if ($this->getParameter('hgabka_node.lock_enabled')) {
             /** @var NodeVersionLockHelper $nodeVersionLockHelper */
@@ -1144,7 +1144,7 @@ class NodeAdminController extends CRUDController
      *
      * @throws AccessDeniedException
      */
-    private function checkPermission(Node $node, $permission): void
+    private function checkPermission(Node $node, string $permission): void
     {
         if (false === $this->security->isGranted($permission, $node)) {
             throw new AccessDeniedException();
@@ -1160,7 +1160,7 @@ class NodeAdminController extends CRUDController
     private function deleteNodeChildren(
         EntityManager $em,
         $user,
-        $locale,
+        string $locale,
         ArrayCollection $children,
     ): void {
         // @var Node $childNode
@@ -1215,7 +1215,7 @@ class NodeAdminController extends CRUDController
      *
      * @return HasNodeInterface
      */
-    private function createNewPage(Request $request, $type): object
+    private function createNewPage(Request $request, string $type): object
     {
         // @var HasNodeInterface $newPage
         $newPage = new $type();
@@ -1239,7 +1239,7 @@ class NodeAdminController extends CRUDController
      *
      * @throw InvalidArgumentException
      */
-    private function validatePageType($request)
+    private function validatePageType(Request $request)
     {
         $type = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'type');
 
