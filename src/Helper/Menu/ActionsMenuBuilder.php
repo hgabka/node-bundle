@@ -21,15 +21,11 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class ActionsMenuBuilder
 {
-    /** @var NodeAdmin */
-    protected $nodeAdmin = null;
+protected ?\Sonata\AdminBundle\Admin\AdminInterface $nodeAdmin = null;
 
     private ?NodeVersion $activeNodeVersion = null;
 
-    /**
-     * @var bool
-     */
-    private $isEditableNode = true;
+private ?bool $isEditableNode = true;
 
     /**
      * @param FactoryInterface              $factory              The factory

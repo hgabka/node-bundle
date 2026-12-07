@@ -56,10 +56,7 @@ use function is_string;
  */
 class NodeAdminController extends CRUDController
 {
-    /**
-     * @var EntityManager
-     */
-    protected $em = null;
+protected ?\Doctrine\Persistence\ObjectManager $em = null;
 
     /**
      * @var string

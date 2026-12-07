@@ -12,20 +12,14 @@ use Hgabka\NodeBundle\Entity\NodeTranslation;
  */
 class NodeMenuItem
 {
-    /**
-     * @var EntityManager
-     */
-    private $em = null;
+private ?\Doctrine\ORM\EntityManagerInterface $em = null;
 
     /**
      * @var NodeMenuItem[]
      */
     private ?array $children = null;
 
-    /**
-     * @var NodeMenuItem
-     */
-    private $parent = null;
+private NodeMenuItem|false|null $parent = null;
 
     /**
      * @param Node                    $node            The node

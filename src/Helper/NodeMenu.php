@@ -23,15 +23,9 @@ class NodeMenu
      */
     private $permission = PermissionMap::PERMISSION_VIEW;
 
-    /**
-     * @var bool
-     */
-    private $includeOffline = false;
+private ?bool $includeOffline = false;
 
-    /**
-     * @var bool
-     */
-    private $includeHiddenFromNav = false;
+private ?bool $includeHiddenFromNav = false;
 
     /**
      * @var NodeMenuItem[]
@@ -48,15 +42,9 @@ class NodeMenu
      */
     private array $allNodes = [];
 
-    /**
-     * @var Node[]
-     */
-    private $childNodes = [];
+private array $childNodes = [];
 
-    /**
-     * @var Node[]
-     */
-    private $nodesByInternalName = [];
+private array $nodesByInternalName = [];
 
     private bool $initialized = false;
 
