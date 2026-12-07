@@ -15,17 +15,17 @@ class NodeMenuItem
     /**
      * @var EntityManager
      */
-    private $em;
+    private $em = null;
 
     /**
      * @var NodeMenuItem[]
      */
-    private $children;
+    private ?array $children = null;
 
     /**
      * @var NodeMenuItem
      */
-    private $parent;
+    private $parent = null;
 
     /**
      * @param Node                    $node            The node

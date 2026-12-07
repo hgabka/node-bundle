@@ -12,10 +12,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 class SlugSecurityListener
 {
-    /**
-     * @var EntityManager
-     */
-    protected $em;
+    protected ?EntityManager $em = null;
 
     public function __construct(
         EntityManager $entityManager,

@@ -17,9 +17,9 @@ use Hgabka\UtilsBundle\Helper\ClassLookup;
  */
 class NodeTranslationRepository extends EntityRepository
 {
-    protected $nodeTranslationsByNode = [];
-    protected $nodeTranslationsByLanguageAndInternalName = [];
-    protected $nodeTranslationsByRefEntityName = [];
+    protected array $nodeTranslationsByNode = [];
+    protected array $nodeTranslationsByLanguageAndInternalName = [];
+    protected array $nodeTranslationsByRefEntityName = [];
 
     /**
      * Get the QueryBuilder based on node id and language.

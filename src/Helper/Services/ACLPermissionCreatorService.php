@@ -20,8 +20,7 @@ class ACLPermissionCreatorService
     // @var ObjectIdentityRetrievalStrategyInterface $oidStrategy
     protected $oidStrategy;
 
-    /** @var string */
-    protected $publicAccessRole;
+    protected ?string $publicAccessRole = null;
 
     public function setAclProvider($aclProvider): void
     {

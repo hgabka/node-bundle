@@ -19,15 +19,9 @@ use Symfony\Component\HttpFoundation\Request;
  */
 class PageMenuAdaptor implements MenuAdaptorInterface
 {
-    /**
-     * @var array
-     */
-    private $treeNodes;
+    private ?array $treeNodes = null;
 
-    /**
-     * @var array
-     */
-    private $activeNodeIds;
+    private ?array $activeNodeIds = null;
 
     /**
      * @param EntityManagerInterface       $em                  The entity manager

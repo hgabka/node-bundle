@@ -16,15 +16,9 @@ class URLHelper
 {
     use URLValidator;
 
-    /**
-     * @var null|array
-     */
-    private $nodeTranslationMap;
+    private ?array $nodeTranslationMap = null;
 
-    /**
-     * @var null|array
-     */
-    private $mediaMap;
+    private ?array $mediaMap = null;
 
     public function __construct(
         private EntityManager $em,

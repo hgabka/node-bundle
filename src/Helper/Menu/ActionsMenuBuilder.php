@@ -22,12 +22,9 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 class ActionsMenuBuilder
 {
     /** @var NodeAdmin */
-    protected $nodeAdmin;
+    protected $nodeAdmin = null;
 
-    /**
-     * @var NodeVersion
-     */
-    private $activeNodeVersion;
+    private ?NodeVersion $activeNodeVersion = null;
 
     /**
      * @var bool

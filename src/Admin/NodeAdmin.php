@@ -16,10 +16,9 @@ use Sonata\DoctrineORMAdminBundle\Datagrid\ProxyQuery;
 
 class NodeAdmin extends AbstractAdmin
 {
-    /** @var NodeSearcher */
-    protected $nodeSearcher;
+    protected ?NodeSearcher $nodeSearcher = null;
 
-    protected $accessMapping = [
+    protected array $accessMapping = [
         'copy' => 'COPY',
         'duplicate' => 'DUPLICATE',
         'publish' => 'PUBLISH',

@@ -15,10 +15,9 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class NodeManager
 {
-    /** @var array */
-    protected $nodeDataByInternalName = [];
+    protected array $nodeDataByInternalName = [];
 
-    protected $urlsByNodeTranslation = [];
+    protected array $urlsByNodeTranslation = [];
 
     /**
      * NodeManager constructor.

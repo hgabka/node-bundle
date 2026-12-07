@@ -9,8 +9,7 @@ use Symfony\Component\HttpFoundation\Request;
 
 class NodeSearchFilterType extends AbstractORMFilterType
 {
-    /** @var NodeSearcher */
-    protected $nodeSearcher;
+    protected ?NodeSearcher $nodeSearcher = null;
 
     /**
      * @param string $alias      The alias

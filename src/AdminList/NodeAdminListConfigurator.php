@@ -25,28 +25,15 @@ use Symfony\Bundle\SecurityBundle\Security;
  */
 class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
 {
-    /**
-     * @var string
-     */
-    protected $locale;
+    protected ?string $locale = null;
 
-    /**
-     * @var string
-     */
-    protected $permission;
+    protected ?string $permission = null;
 
-    /**
-     * @var DomainConfigurationInterface
-     */
-    protected $domainConfiguration;
+    protected ?DomainConfigurationInterface $domainConfiguration = null;
 
-    /**
-     * @var bool
-     */
-    protected $showAddHomepage;
+    protected ?bool $showAddHomepage = null;
 
-    /** @var NodeAdmin */
-    protected $nodeAdmin;
+    protected ?NodeAdmin $nodeAdmin = null;
 
     /**
      * @param EntityManager $em         The entity

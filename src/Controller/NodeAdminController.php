@@ -59,12 +59,12 @@ class NodeAdminController extends CRUDController
     /**
      * @var EntityManager
      */
-    protected $em;
+    protected $em = null;
 
     /**
      * @var string
      */
-    protected $locale;
+    protected $locale = null;
 
     /**
      * @var BaseUser

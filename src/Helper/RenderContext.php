@@ -7,10 +7,7 @@ namespace Hgabka\NodeBundle\Helper;
  */
 class RenderContext extends \ArrayObject
 {
-    /**
-     * @var string
-     */
-    private $view;
+    private ?string $view = null;
 
     /**
      * Get view.

@@ -14,15 +14,9 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 
 class NodeMenu
 {
-    /**
-     * @var string
-     */
-    private $locale;
+    private ?string $locale = null;
 
-    /**
-     * @var Node
-     */
-    private $currentNode;
+    private ?Node $currentNode = null;
 
     /**
      * @var string
@@ -42,17 +36,17 @@ class NodeMenu
     /**
      * @var NodeMenuItem[]
      */
-    private $topNodeMenuItems;
+    private ?array $topNodeMenuItems = null;
 
     /**
      * @var NodeMenuItem[]
      */
-    private $breadCrumb;
+    private ?array $breadCrumb = null;
 
     /**
      * @var Node[]
      */
-    private $allNodes = [];
+    private array $allNodes = [];
 
     /**
      * @var Node[]
@@ -64,15 +58,9 @@ class NodeMenu
      */
     private $nodesByInternalName = [];
 
-    /**
-     * @var bool
-     */
-    private $initialized = false;
+    private bool $initialized = false;
 
-    /**
-     * @var NodeMenuItem
-     */
-    private $rootNodeMenuItem;
+    private ?NodeMenuItem $rootNodeMenuItem = null;
 
     /**
      * @param EntityManagerInterface $em           The entity manager

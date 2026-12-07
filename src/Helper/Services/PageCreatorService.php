@@ -18,20 +18,11 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 class PageCreatorService
 {
-    /**
-     * @var EntityManager
-     */
-    protected $entityManager;
+    protected ?EntityManager $entityManager = null;
 
-    /**
-     * @var ACLPermissionCreatorService
-     */
-    protected $aclPermissionCreatorService;
+    protected ?ACLPermissionCreatorService $aclPermissionCreatorService = null;
 
-    /**
-     * @var string
-     */
-    protected $userEntityClass;
+    protected ?string $userEntityClass = null;
 
     public function setEntityManager($entityManager): void
     {
