@@ -102,9 +102,9 @@ class PermissionsFormWidget extends FormWidget
     }
 
     /**
-     * @return string
+     * @return string|null
      */
-    public function getIdentifier(): string
+    public function getIdentifier(): ?string
     {
         return $this->identifier;
     }
