@@ -16,10 +16,13 @@ use Hgabka\NodeBundle\Repository\NodeTranslationRepository;
 use Hgabka\UtilsBundle\FlashMessages\FlashTypes;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Hgabka\UtilsBundle\Helper\SlugifierInterface;
-use Psr\Log\LoggerInterface;
 use Monolog\Logger;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
+
+use function array_slice;
+use function count;
 
 /**
  * Listens to doctrine postFlush event and updates
@@ -37,8 +40,9 @@ class NodeTranslationListener
         private readonly LoggerInterface $logger,
         private readonly SlugifierInterface $slugifier,
         private readonly HgabkaUtils $hgabkaUtils,
-        private readonly PagesConfiguration $pagesConfiguration
-    ) {}
+        private readonly PagesConfiguration $pagesConfiguration,
+    ) {
+    }
 
     public function setRequestStack(RequestStack $requestStack): void
     {
@@ -94,11 +98,11 @@ class NodeTranslationListener
         $em = $args->getObjectManager();
 
         foreach ($this->nodeTranslations as $entity) {
-            /** @var $entity NodeTranslation */
+            /** @var NodeTranslation $entity */
             if ($entity instanceof NodeTranslation) {
                 $publicNodeVersion = $entity->getPublicNodeVersion();
 
-                /** @var $publicNodeVersion NodeVersion */
+                /** @var NodeVersion $publicNodeVersion */
                 $publicNode = $publicNodeVersion->getRef($em);
 
                 // Do nothing for StructureNode objects, skip
@@ -138,7 +142,7 @@ class NodeTranslationListener
 
     private function setSlugWhenEmpty(
         NodeTranslation $nodeTranslation,
-        EntityManager $em
+        EntityManager $em,
     ): void {
         $publicNode = $nodeTranslation->getRef($em);
 
@@ -175,10 +179,10 @@ class NodeTranslationListener
      */
     private function updateNodeChildren(
         NodeTranslation $node,
-        EntityManager $em
+        EntityManager $em,
     ): void {
         $children = $node->getNode()->getChildren();
-        if (\count($children) > 0) {
+        if (count($children) > 0) {
             // @var Node $child
             foreach ($children as $child) {
                 $translation = $child->getNodeTranslation(
@@ -254,7 +258,7 @@ class NodeTranslationListener
     private function ensureUniqueUrl(
         NodeTranslation &$translation,
         EntityManager $em,
-        array $flashes = []
+        array $flashes = [],
     ): bool {
         // Can't use GetRef here yet since the NodeVersions aren't loaded yet for some reason.
         $nodeVersion = $translation->getPublicNodeVersion();
@@ -299,7 +303,7 @@ class NodeTranslationListener
         );
 
         $this->logger->debug(
-            'Found ' . \count(
+            'Found ' . count(
                 $translations
             ) . ' node(s) that match url \'' . $translation->getUrl() . '\''
         );
@@ -313,7 +317,7 @@ class NodeTranslationListener
             }
         }
 
-        if (\count($translations) > 0) {
+        if (count($translations) > 0) {
             $oldUrl = $translation->getFullSlug();
             $translation->setSlug(
                 $this->slugifier->slugify(
@@ -327,9 +331,9 @@ class NodeTranslationListener
             $flashes[] = $message;
 
             $this->ensureUniqueUrl($translation, $em, $flashes);
-        } elseif (\count($flashes) > 0 && $this->isInRequestScope()) {
+        } elseif (count($flashes) > 0 && $this->isInRequestScope()) {
             // No translations found so we're certain we can show this message.
-            $flash = current(\array_slice($flashes, -1));
+            $flash = current(array_slice($flashes, -1));
             $session = $this->getSession();
             if ($session) {
                 $session->getFlashBag()->add(FlashTypes::WARNING, $flash);
@@ -357,7 +361,7 @@ class NodeTranslationListener
 
         preg_match($finalDigitGrabberRegex, $string, $matches);
 
-        if (\count($matches) > 0) {
+        if (count($matches) > 0) {
             $digit = (int) $matches[0];
             ++$digit;
 

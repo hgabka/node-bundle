@@ -33,7 +33,8 @@ class NodeAdminPublisher
         private AuthorizationCheckerInterface $authorizationChecker,
         private EventDispatcherInterface $eventDispatcher,
         private CloneHelper $cloneHelper,
-    ) {}
+    ) {
+    }
 
     /**
      * If there is a draft version it'll try to publish the draft first. Makse snese because if you want to publish the public version you don't publish but you save.

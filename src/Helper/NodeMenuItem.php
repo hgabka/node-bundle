@@ -2,7 +2,6 @@
 
 namespace Hgabka\NodeBundle\Helper;
 
-use Doctrine\ORM\EntityManager;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
@@ -12,14 +11,14 @@ use Hgabka\NodeBundle\Entity\NodeTranslation;
  */
 class NodeMenuItem
 {
-private ?\Doctrine\ORM\EntityManagerInterface $em = null;
+    private ?\Doctrine\ORM\EntityManagerInterface $em = null;
 
     /**
      * @var NodeMenuItem[]
      */
     private ?array $children = null;
 
-private NodeMenuItem|false|null $parent = null;
+    private NodeMenuItem|false|null $parent = null;
 
     /**
      * @param Node                    $node            The node
@@ -54,7 +53,7 @@ private NodeMenuItem|false|null $parent = null;
         return $this->nodeTranslation;
     }
 
-    public function getTitle(): string|null
+    public function getTitle(): ?string
     {
         $nodeTranslation = $this->getNodeTranslation();
         if ($nodeTranslation) {
@@ -99,7 +98,7 @@ private NodeMenuItem|false|null $parent = null;
         return null;
     }
 
-    public function getParent(): ?NodeMenuItem
+    public function getParent(): ?self
     {
         if (false === $this->parent) {
             // We need to calculate the parent
@@ -117,10 +116,10 @@ private NodeMenuItem|false|null $parent = null;
         $this->parent = $parent;
     }
 
-    public function getParentOfClass(string $class): ?NodeMenuItem
+    public function getParentOfClass(string $class): ?self
     {
         // Check for namespace alias
-        if (false !== strpos($class, ':')) {
+        if (str_contains($class, ':')) {
             [$namespaceAlias, $simpleClassName] = explode(':', $class);
             $class = $this->em->getConfiguration()->getEntityNamespace($namespaceAlias) . '\\' . $simpleClassName;
         }
@@ -165,7 +164,7 @@ private NodeMenuItem|false|null $parent = null;
             $this->children = $children;
         }
 
-        $children = array_filter($this->children, function (self $entry) use ($includeHiddenFromNav) {
+        $children = array_filter($this->children, static function (self $entry) use ($includeHiddenFromNav) {
             if ($entry->getNode()->isHiddenFromNav() && !$includeHiddenFromNav) {
                 return false;
             }
@@ -182,7 +181,7 @@ private NodeMenuItem|false|null $parent = null;
     public function getChildrenOfClass(string $class): array
     {
         // Check for namespace alias
-        if (false !== strpos($class, ':')) {
+        if (str_contains($class, ':')) {
             [$namespaceAlias, $simpleClassName] = explode(':', $class);
             $class = $this->em->getConfiguration()->getEntityNamespace($namespaceAlias) . '\\' . $simpleClassName;
         }
@@ -200,10 +199,10 @@ private NodeMenuItem|false|null $parent = null;
     /**
      * Get the first child of class, this is not using the getChildrenOfClass method for performance reasons.
      */
-    public function getChildOfClass(string $class): ?NodeMenuItem
+    public function getChildOfClass(string $class): ?self
     {
         // Check for namespace alias
-        if (false !== strpos($class, ':')) {
+        if (str_contains($class, ':')) {
             [$namespaceAlias, $simpleClassName] = explode(':', $class);
             $class = $this->em->getConfiguration()->getEntityNamespace($namespaceAlias) . '\\' . $simpleClassName;
         }

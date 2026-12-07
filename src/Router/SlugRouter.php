@@ -19,6 +19,9 @@ use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Routing\RouterInterface;
 
+use function count;
+use function in_array;
+
 /**
  * The SlugRouter takes care of routing the paths for slugs. It should have the
  * lowest priority as it's a catch-all router that routes (almost) all requests
@@ -31,6 +34,7 @@ class SlugRouter implements RouterInterface, VersatileGeneratorInterface
     public const string STRATEGY_CUSTOM = 'custom';
 
     public static string $SLUG = '_slug';
+
     public static string $SLUG_PREVIEW = '_slug_preview';
 
     protected ?RequestContext $context = null;
@@ -96,7 +100,7 @@ class SlugRouter implements RouterInterface, VersatileGeneratorInterface
     public function generate(string $name, array $parameters = [], int $referenceType = UrlGeneratorInterface::ABSOLUTE_PATH): string
     {
         $strategy = $this->getRouteConfig()['strategy'];
-        $prefixed = \in_array($strategy, [self::STRATEGY_PREFIX, self::STRATEGY_PREFIX_EXCEPT_DEFAULT], true);
+        $prefixed = in_array($strategy, [self::STRATEGY_PREFIX, self::STRATEGY_PREFIX_EXCEPT_DEFAULT], true);
         if (self::STRATEGY_PREFIX_EXCEPT_DEFAULT === $strategy
             && ((isset($parameters['_locale']) && $parameters['_locale'] === $this->hgabkaUtils->getDefaultLocale())
                 || !isset($parameters['_locale']) && $this->hgabkaUtils->getCurrentLocale() === $this->hgabkaUtils->getDefaultLocale())
@@ -104,7 +108,7 @@ class SlugRouter implements RouterInterface, VersatileGeneratorInterface
             $prefixed = false;
         }
 
-        if (\in_array($name, [self::$SLUG, self::$SLUG_PREVIEW], true) && \count($this->hgabkaUtils->getAvailableLocales()) > 1 && $prefixed) {
+        if (in_array($name, [self::$SLUG, self::$SLUG_PREVIEW], true) && count($this->hgabkaUtils->getAvailableLocales()) > 1 && $prefixed) {
             $lang = $parameters['_locale'] ?? $this->hgabkaUtils->getCurrentLocale();
             $name .= '_' . $lang;
         }
@@ -120,10 +124,10 @@ class SlugRouter implements RouterInterface, VersatileGeneratorInterface
     {
         if (null === $this->routeCollection) {
             $strategy = $this->getRouteConfig()['strategy'];
-            $prefixed = \in_array($strategy, [self::STRATEGY_PREFIX, self::STRATEGY_PREFIX_EXCEPT_DEFAULT], true);
+            $prefixed = in_array($strategy, [self::STRATEGY_PREFIX, self::STRATEGY_PREFIX_EXCEPT_DEFAULT], true);
             $this->routeCollection = new RouteCollection();
             $allLocales = $this->hgabkaUtils->getAvailableLocales();
-            if (\count($allLocales) < 2 || !$prefixed) {
+            if (count($allLocales) < 2 || !$prefixed) {
                 $this->addPreviewRoute(current($allLocales), false);
                 $this->addSlugRoute(current($allLocales), false);
             } else {
@@ -250,7 +254,7 @@ class SlugRouter implements RouterInterface, VersatileGeneratorInterface
             $slugPattern = $pattern['default'];
         }
 
-        return \count($this->hgabkaUtils->getAvailableLocales()) < 2
+        return count($this->hgabkaUtils->getAvailableLocales()) < 2
             ? str_replace('/{_locale}', '', $slugPattern)
             : $slugPattern;
     }

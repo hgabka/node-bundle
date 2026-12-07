@@ -2,6 +2,8 @@
 
 namespace Hgabka\NodeBundle\Helper\Menu;
 
+use function array_key_exists;
+
 /**
  * Class SimpleTreeView.
  */
@@ -36,7 +38,7 @@ class SimpleTreeView
      */
     public function getChildren(int $parentId): array
     {
-        if (\array_key_exists($parentId, $this->items)) {
+        if (array_key_exists($parentId, $this->items)) {
             return $this->items[$parentId];
         }
 

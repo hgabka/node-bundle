@@ -11,6 +11,7 @@ use Hgabka\NodeBundle\Event\PageNormalizeEvent;
 use Hgabka\PagePartBundle\Api\PagePartSerializer;
 use Hgabka\PagePartBundle\Helper\HasPagePartsInterface;
 use Hgabka\SeoBundle\Entity\Seo;
+use ReflectionClass;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
@@ -28,8 +29,9 @@ class PageSerializer
         private readonly PagePartSerializer $pagePartSerializer,
         #[AutowireIterator('hgabka_node.page_normalizer')]
         private readonly iterable $normalizers,
-        private readonly ?EventDispatcherInterface $eventDispatcher = null
-    ) {}
+        private readonly ?EventDispatcherInterface $eventDispatcher = null,
+    ) {
+    }
 
     /**
      * @return array<string, mixed>
@@ -74,7 +76,7 @@ class PageSerializer
      */
     public function getType(HasNodeInterface $page): string
     {
-        $name = (new \ReflectionClass($page))->getShortName();
+        $name = (new ReflectionClass($page))->getShortName();
 
         return strtolower((string) preg_replace('/(?<!^)[A-Z]/', '_$0', $name));
     }

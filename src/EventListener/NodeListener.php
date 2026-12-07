@@ -18,10 +18,11 @@ class NodeListener
      * @param PermissionMapInterface        $permissionMap        The permission map
      */
     public function __construct(
-        private readonly AuthorizationCheckerInterface $authorizationChecker, 
-        private readonly PermissionAdmin $permissionAdmin, 
-        private readonly PermissionMapInterface $permissionMap
-    ) {}
+        private readonly AuthorizationCheckerInterface $authorizationChecker,
+        private readonly PermissionAdmin $permissionAdmin,
+        private readonly PermissionMapInterface $permissionMap,
+    ) {
+    }
 
     public function adaptForm(AdaptFormEvent $event): void
     {

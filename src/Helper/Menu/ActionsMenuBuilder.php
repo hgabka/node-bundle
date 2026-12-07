@@ -3,7 +3,6 @@
 namespace Hgabka\NodeBundle\Helper\Menu;
 
 use Doctrine\ORM\EntityManager;
-use Hgabka\NodeBundle\Admin\NodeAdmin;
 use Hgabka\NodeBundle\Entity\NodeVersion;
 use Hgabka\NodeBundle\Entity\QueuedNodeTranslationAction;
 use Hgabka\NodeBundle\Event\ConfigureActionMenuEvent;
@@ -19,13 +18,15 @@ use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
+use function count;
+
 class ActionsMenuBuilder
 {
-protected ?\Sonata\AdminBundle\Admin\AdminInterface $nodeAdmin = null;
+    protected ?\Sonata\AdminBundle\Admin\AdminInterface $nodeAdmin = null;
 
     private ?NodeVersion $activeNodeVersion = null;
 
-private ?bool $isEditableNode = true;
+    private ?bool $isEditableNode = true;
 
     /**
      * @param FactoryInterface              $factory              The factory
@@ -175,7 +176,7 @@ private ?bool $isEditableNode = true;
                 'version' => $activeNodeVersion->getId(),
             ];
 
-            if (\count($this->utils->getAvailableLocales()) > 1) {
+            if (count($this->utils->getAvailableLocales()) > 1) {
                 $previewParams['_locale'] = $activeNodeTranslation->getLang();
             }
 
@@ -227,7 +228,7 @@ private ?bool $isEditableNode = true;
                     'url' => $activeNodeTranslation->getUrl(),
                 ];
 
-                if (\count($this->utils->getAvailableLocales()) > 1) {
+                if (count($this->utils->getAvailableLocales()) > 1) {
                     $previewParams['_locale'] = $activeNodeTranslation->getLang();
                 }
 

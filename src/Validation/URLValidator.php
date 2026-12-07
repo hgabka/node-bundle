@@ -2,14 +2,21 @@
 
 namespace Hgabka\NodeBundle\Validation;
 
+use function count;
+
+use const FILTER_VALIDATE_EMAIL;
+use const PREG_SET_ORDER;
+
 trait URLValidator
 {
     /**
      * Check if given text is e-mail address.
+     *
+     * @param mixed $link
      */
     public function isEmailAddress($link): bool
     {
-        return filter_var($link, \FILTER_VALIDATE_EMAIL);
+        return filter_var($link, FILTER_VALIDATE_EMAIL);
     }
 
     /**
@@ -17,9 +24,9 @@ trait URLValidator
      */
     public function isInternalLink(?string $link): bool
     {
-        preg_match_all("/\[(([a-z_A-Z]+):)?NT([0-9]+)\]/", (string) $link, $matches, \PREG_SET_ORDER);
+        preg_match_all("/\[(([a-z_A-Z]+):)?NT([0-9]+)\]/", (string) $link, $matches, PREG_SET_ORDER);
 
-        return \count($matches) > 0;
+        return count($matches) > 0;
     }
 
     /**
@@ -27,8 +34,8 @@ trait URLValidator
      */
     public function isInternalMediaLink(?string $link): bool
     {
-        preg_match_all("/\[(([a-z_A-Z]+):)?M([0-9]+)\]/", (string) $link, $matches, \PREG_SET_ORDER);
+        preg_match_all("/\[(([a-z_A-Z]+):)?M([0-9]+)\]/", (string) $link, $matches, PREG_SET_ORDER);
 
-        return \count($matches) > 0;
+        return count($matches) > 0;
     }
 }

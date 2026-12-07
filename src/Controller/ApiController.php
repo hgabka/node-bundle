@@ -16,6 +16,10 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
+use function in_array;
+
+use const DATE_ATOM;
+
 /**
  * Read-only JSON API of the published page tree (for headless frontends).
  *
@@ -31,8 +35,9 @@ class ApiController
         private readonly NodeMenu $nodeMenu,
         private readonly AuthorizationCheckerInterface $authorizationChecker,
         private readonly string $routeStrategy,
-        private readonly int $cacheMaxAge
-    ) {}
+        private readonly int $cacheMaxAge,
+    ) {
+    }
 
     #[Route('/locales', name: 'hgabka_node_api_locales', methods: ['GET'], defaults: ['_format' => 'json'], options: ['i18n' => false])]
     public function locales(Request $request): JsonResponse
@@ -91,7 +96,7 @@ class ApiController
         $translations = $this->em->getRepository(NodeTranslation::class)->getOnlineNodeTranslationsQueryBuilder()->getQuery()->getResult();
 
         foreach ($translations as $translation) {
-            if (!\in_array($translation->getLang(), $this->hgabkaUtils->getAvailableLocales(), true) || !$this->isVisible($translation)) {
+            if (!in_array($translation->getLang(), $this->hgabkaUtils->getAvailableLocales(), true) || !$this->isVisible($translation)) {
                 continue;
             }
 
@@ -100,7 +105,7 @@ class ApiController
                 'locale' => $translation->getLang(),
                 'url' => $this->pageSerializer->normalizeUrl($translation->getUrl()),
                 'title' => $translation->getTitle(),
-                'updated' => $translation->getUpdated()?->format(\DATE_ATOM),
+                'updated' => $translation->getUpdated()?->format(DATE_ATOM),
             ];
         }
 
@@ -136,7 +141,7 @@ class ApiController
      */
     private function assertLocale(Request $request, string $locale): void
     {
-        if (!\in_array($locale, $this->hgabkaUtils->getAvailableLocales(), true)) {
+        if (!in_array($locale, $this->hgabkaUtils->getAvailableLocales(), true)) {
             throw new NotFoundHttpException('Locale not enabled: ' . $locale);
         }
 

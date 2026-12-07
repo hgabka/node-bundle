@@ -13,6 +13,8 @@ use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
+use function is_array;
+
 class NodeManager
 {
     protected array $nodeDataByInternalName = [];
@@ -29,7 +31,8 @@ class NodeManager
         protected HgabkaUtils $hgabkaUtils,
         protected AclHelper $aclHelper,
         protected URLHelper $urlHelper,
-    ) {}
+    ) {
+    }
 
     public function getNodeDataByInternalName(string $internalName, ?string $locale = null)
     {
@@ -82,7 +85,7 @@ class NodeManager
 
         $routeParameters = $this->getRouteParametersByInternalName($internalName, $locale, $parameters);
 
-        if (!empty($routeParameters) && !\is_array($routeParameters)) {
+        if (!empty($routeParameters) && !is_array($routeParameters)) {
             return $routeParameters;
         }
 
@@ -105,7 +108,7 @@ class NodeManager
 
         $routeParameters = $this->getRouteParametersByInternalName($internalName, $locale, $parameters);
 
-        if (!empty($routeParameters) && !\is_array($routeParameters)) {
+        if (!empty($routeParameters) && !is_array($routeParameters)) {
             return $routeParameters;
         }
 
@@ -124,7 +127,7 @@ class NodeManager
     public function getPathByNodeTranslation(NodeTranslation $nodeTranslation, array $parameters = [], bool $relative = false): string
     {
         $routeParameters = $this->getRouteParametersByNodeTranslation($nodeTranslation, $parameters);
-        if (!empty($routeParameters) && !\is_array($routeParameters)) {
+        if (!empty($routeParameters) && !is_array($routeParameters)) {
             return $routeParameters;
         }
 
@@ -143,7 +146,7 @@ class NodeManager
     public function getUrlByNodeTranslation(NodeTranslation $nodeTranslation, array $parameters = [], bool $relative = false): string
     {
         $routeParameters = $this->getRouteParametersByNodeTranslation($nodeTranslation, $parameters);
-        if (!empty($routeParameters) && !\is_array($routeParameters)) {
+        if (!empty($routeParameters) && !is_array($routeParameters)) {
             return $routeParameters;
         }
 
@@ -199,6 +202,8 @@ class NodeManager
     }
 
     /**
+     * @param mixed $includeOffline
+     *
      * @return Node[]
      */
     public function getChildrenByNodeId(int $nodeId, string $lang, string|array|null $refEntityName = null, $includeOffline = true): array

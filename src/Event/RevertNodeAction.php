@@ -19,8 +19,7 @@ class RevertNodeAction extends NodeEvent
         HasNodeInterface $page,
         public NodeVersion $originNodeVersion,
         public HasNodeInterface $originPage,
-    )
-    {
+    ) {
         parent::__construct($node, $nodeTranslation, $nodeVersion, $page);
     }
 

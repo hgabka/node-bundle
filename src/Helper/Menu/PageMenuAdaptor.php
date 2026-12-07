@@ -14,6 +14,9 @@ use Hgabka\UtilsBundle\Helper\Security\Acl\AclNativeHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
 use Symfony\Component\HttpFoundation\Request;
 
+use function array_key_exists;
+use function in_array;
+
 /**
  * The Page Menu Adaptor.
  */
@@ -24,14 +27,15 @@ class PageMenuAdaptor implements MenuAdaptorInterface
     private ?array $activeNodeIds = null;
 
     /**
-     * @param EntityManagerInterface       $em                  The entity manager
-     * @param AclNativeHelper              $aclNativeHelper     The acl helper
+     * @param EntityManagerInterface $em              The entity manager
+     * @param AclNativeHelper        $aclNativeHelper The acl helper
      */
     public function __construct(
         private EntityManagerInterface $em,
         private AclNativeHelper $aclNativeHelper,
         private PagesConfiguration $pagesConfiguration,
-    ) {}
+    ) {
+    }
 
     /**
      * In this method you can add children for a specific parent, but also
@@ -79,7 +83,7 @@ class PageMenuAdaptor implements MenuAdaptorInterface
             } elseif ('HgabkaNodeBundle_nodes_edit' === $parent->getRoute()) {
                 $parentRouteParams = $parent->getRouteparams();
                 $parent_id = $parentRouteParams['id'];
-                if (\array_key_exists($parent_id, $treeNodes)) {
+                if (array_key_exists($parent_id, $treeNodes)) {
                     $this->processNodes(
                         $menu,
                         $children,
@@ -137,6 +141,8 @@ class PageMenuAdaptor implements MenuAdaptorInterface
     /**
      * Get an array with the id's off all nodes in the tree that should be
      * expanded.
+     *
+     * @param mixed $request
      *
      * @return array
      */
@@ -198,7 +204,7 @@ class PageMenuAdaptor implements MenuAdaptorInterface
                     ],
                 );
 
-            if (\in_array((string) $child['id'], $activeNodeIds, true)) {
+            if (in_array((string) $child['id'], $activeNodeIds, true)) {
                 $menuItem->setActive(true);
             }
             $children[] = $menuItem;

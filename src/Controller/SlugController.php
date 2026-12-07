@@ -32,8 +32,9 @@ class SlugController extends AbstractController
     public function __construct(
         protected readonly NodeMenu $nodeMenu,
         protected readonly EventDispatcherInterface $eventDispatcher,
-        protected readonly ManagerRegistry $doctrine
-    ) {}
+        protected readonly ManagerRegistry $doctrine,
+    ) {
+    }
 
     /**
      * Handle the page requests.
@@ -91,7 +92,7 @@ class SlugController extends AbstractController
         }
         // render page
         $renderContext = new RenderContext($params);
-        
+
         if (method_exists($entity, 'getDefaultView')) {
             // @noinspection PhpUndefinedMethodInspection
             $renderContext->setView($entity->getDefaultView());

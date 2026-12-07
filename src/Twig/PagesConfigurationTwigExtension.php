@@ -9,7 +9,9 @@ use Twig\TwigFunction;
 
 class PagesConfigurationTwigExtension extends AbstractExtension
 {
-    public function __construct(private PagesConfiguration $pagesConfiguration) {}
+    public function __construct(private PagesConfiguration $pagesConfiguration)
+    {
+    }
 
     /**
      * Returns a list of functions to add to the existing list.

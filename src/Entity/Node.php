@@ -18,16 +18,21 @@ use Symfony\Component\Validator\Constraints as Assert;
  * Node.
  *
  * @ORM\Entity(repositoryClass="Hgabka\NodeBundle\Repository\NodeRepository")
+ *
  * @ORM\Table(
  *      name="hg_node_nodes",
  *      indexes={
+ *
  *          @ORM\Index(name="idx_node_internal_name", columns={"internal_name"}),
  *          @ORM\Index(name="idx_node_ref_entity_name", columns={"ref_entity_name"}),
  *          @ORM\Index(name="idx_node_tree", columns={"deleted", "hidden_from_nav", "lft", "rgt"})
  *      }
  * )
+ *
  * @ORM\HasLifecycleCallbacks()
+ *
  * @ORM\ChangeTrackingPolicy("DEFERRED_EXPLICIT")
+ *
  * @Gedmo\Tree(type="nested")
  */
 #[ORM\Entity(repositoryClass: NodeRepository::class)]
@@ -134,7 +139,7 @@ class Node implements GedmoNode, EntityInterface
     public function getChildren(): Collection|array|null
     {
         return $this->children->filter(
-            function (self $entry) {
+            static function (self $entry) {
                 if ($entry->isDeleted()) {
                     return false;
                 }
@@ -145,6 +150,8 @@ class Node implements GedmoNode, EntityInterface
     }
 
     /**
+     * @param mixed $sortFields
+     *
      * @return ArrayCollection
      */
     public function getChildrenSorted($sortFields = ['lft' => 'ASC']): Collection|array|null
@@ -177,7 +184,7 @@ class Node implements GedmoNode, EntityInterface
     {
         return $this->nodeTranslations
             ->filter(
-                function (NodeTranslation $entry) use ($includeOffline) {
+                static function (NodeTranslation $entry) use ($includeOffline) {
                     if ($includeOffline || $entry->isOnline()) {
                         return true;
                     }
@@ -310,13 +317,6 @@ class Node implements GedmoNode, EntityInterface
         return $this->lvl;
     }
 
-    protected function setRefEntityName(?string $refEntityName): self
-    {
-        $this->refEntityName = $refEntityName;
-
-        return $this;
-    }
-
     public function getSibling(): ?self
     {
         return $this->sibling;
@@ -325,5 +325,12 @@ class Node implements GedmoNode, EntityInterface
     public function setSibling(self $sibling): void
     {
         $this->sibling = $sibling;
+    }
+
+    protected function setRefEntityName(?string $refEntityName): self
+    {
+        $this->refEntityName = $refEntityName;
+
+        return $this;
     }
 }

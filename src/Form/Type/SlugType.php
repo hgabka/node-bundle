@@ -13,7 +13,9 @@ use Symfony\Component\Form\FormView;
  */
 class SlugType extends AbstractType
 {
-    public function __construct(private SlugifierInterface $slugifier) {}
+    public function __construct(private SlugifierInterface $slugifier)
+    {
+    }
 
     public function getParent(): ?string
     {

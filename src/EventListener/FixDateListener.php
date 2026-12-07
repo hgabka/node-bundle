@@ -2,6 +2,7 @@
 
 namespace Hgabka\NodeBundle\EventListener;
 
+use DateTime;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 
 /**
@@ -20,7 +21,7 @@ class FixDateListener
         if ($response) {
             $date = $response->getDate();
             if (empty($date)) {
-                $response->setDate(new \DateTime());
+                $response->setDate(new DateTime());
             }
         }
     }

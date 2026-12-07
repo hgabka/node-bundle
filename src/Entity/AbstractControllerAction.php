@@ -13,7 +13,9 @@ abstract class AbstractControllerAction implements HasNodeInterface
 {
     /**
      * @ORM\Id
+     *
      * @ORM\Column(type="integer", name="id")
+     *
      * @ORM\GeneratedValue(strategy="AUTO")
      */
     #[ORM\Id]
@@ -23,6 +25,7 @@ abstract class AbstractControllerAction implements HasNodeInterface
 
     /**
      * @ORM\Column(type="string")
+     *
      * @Assert\NotBlank()
      */
     #[ORM\Column(name: 'title', type: 'string')]
