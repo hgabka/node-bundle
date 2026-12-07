@@ -47,7 +47,6 @@ class PageMenuAdaptor implements MenuAdaptorInterface
     /**
      * @param EntityManagerInterface       $em                  The entity manager
      * @param AclNativeHelper              $aclNativeHelper     The acl helper
-     * @param DomainConfigurationInterface $domainConfiguration
      */
     public function __construct(
         EntityManagerInterface $em,
@@ -121,10 +120,6 @@ class PageMenuAdaptor implements MenuAdaptorInterface
     /**
      * Get the list of nodes that is used in the admin menu.
      *
-     * @param string $lang
-     * @param string $permission
-     * @param bool   $includeHiddenFromNav
-     *
      * @return array
      */
     private function getTreeNodes(
@@ -167,8 +162,6 @@ class PageMenuAdaptor implements MenuAdaptorInterface
     /**
      * Get an array with the id's off all nodes in the tree that should be
      * expanded.
-     *
-     * @param $request
      *
      * @return array
      */

@@ -15,7 +15,6 @@ class SimpleTreeView
     /**
      * Add an item to the tree array.
      *
-     * @param int          $parentId
      * @param array|object $data
      */
     public function addItem(int $parentId, $data): void
@@ -29,8 +28,6 @@ class SimpleTreeView
 
     /**
      * Get the top tree items.
-     *
-     * @return array
      */
     public function getRootItems(): array
     {
@@ -39,10 +36,6 @@ class SimpleTreeView
 
     /**
      * Get the child items for a tree item.
-     *
-     * @param int $parentId
-     *
-     * @return array
      */
     public function getChildren(int $parentId): array
     {

@@ -14,19 +14,11 @@ abstract class AbstractFolderPage extends AbstractPage implements SlugActionInte
     #[ORM\Column(name: 'only_structure', type: 'boolean', nullable: true)]
     protected ?bool $onlyStructure = true;
 
-    /**
-     * @return null|string
-     */
     public function getRemoteUrl(): ?string
     {
         return $this->remoteUrl;
     }
 
-    /**
-     * @param null|string $remoteUrl
-     *
-     * @return AbstractFolderPage
-     */
     public function setRemoteUrl(?string $remoteUrl): self
     {
         $this->remoteUrl = $remoteUrl;
@@ -34,19 +26,11 @@ abstract class AbstractFolderPage extends AbstractPage implements SlugActionInte
         return $this;
     }
 
-    /**
-     * @return null|bool
-     */
     public function isOnlyStructure(): ?bool
     {
         return $this->onlyStructure;
     }
 
-    /**
-     * @param null|bool $onlyStructure
-     *
-     * @return AbstractFolderPage
-     */
     public function setOnlyStructure(?bool $onlyStructure): self
     {
         $this->onlyStructure = $onlyStructure;

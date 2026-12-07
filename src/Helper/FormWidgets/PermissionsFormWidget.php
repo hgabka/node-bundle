@@ -73,17 +73,11 @@ class PermissionsFormWidget extends FormWidget
     {
     }
 
-    /**
-     * @return array
-     */
     public function getFormErrors(FormView $formView): array
     {
         return [];
     }
 
-    /**
-     * @return string
-     */
     public function getTemplate(): string
     {
         return '@HgabkaNode/FormWidgets/PermissionsFormWidget/widget.html.twig';
@@ -101,17 +95,12 @@ class PermissionsFormWidget extends FormWidget
         return $this;
     }
 
-    /**
-     * @return string|null
-     */
     public function getIdentifier(): ?string
     {
         return $this->identifier;
     }
 
     /**
-     * @param HasNodeInterface $page
-     *
      * @return PermissionTab
      */
     public function setPage(?HasNodeInterface $page): static
@@ -121,17 +110,12 @@ class PermissionsFormWidget extends FormWidget
         return $this;
     }
 
-    /**
-     * @return HasNodeInterface
-     */
     public function getPage(): HasNodeInterface
     {
         return $this->page;
     }
 
     /**
-     * @param PermissionAdmin $permissionAdmin
-     *
      * @return PermissionTab
      */
     public function setPermissionAdmin(?PermissionAdmin $permissionAdmin): static
@@ -141,17 +125,12 @@ class PermissionsFormWidget extends FormWidget
         return $this;
     }
 
-    /**
-     * @return PermissionAdmin
-     */
     public function getPermissionAdmin(): PermissionAdmin
     {
         return $this->permissionAdmin;
     }
 
     /**
-     * @param PermissionMapInterface $permissionMap
-     *
      * @return PermissionTab
      */
     public function setPermissionMap(?PermissionMapInterface $permissionMap): static
@@ -161,17 +140,12 @@ class PermissionsFormWidget extends FormWidget
         return $this;
     }
 
-    /**
-     * @return PermissionMapInterface
-     */
     public function getPermissionMap(): PermissionMapInterface
     {
         return $this->permissionMap;
     }
 
     /**
-     * @param Node $node
-     *
      * @return PermissionsFormWidget
      */
     public function setNode(?Node $node): static
@@ -181,17 +155,11 @@ class PermissionsFormWidget extends FormWidget
         return $this;
     }
 
-    /**
-     * @return Node
-     */
     public function getNode(): Node
     {
         return $this->node;
     }
 
-    /**
-     * @return array
-     */
     public function getExtraParams(Request $request): array
     {
         return [];

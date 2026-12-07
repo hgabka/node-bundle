@@ -32,9 +32,6 @@ class NodeMenuTabAdminType extends AbstractType
         }
     }
 
-    /**
-     * @return string
-     */
     public function getBlockPrefix(): string
     {
         return 'menu';

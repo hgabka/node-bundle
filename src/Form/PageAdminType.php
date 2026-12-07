@@ -34,9 +34,6 @@ class PageAdminType extends AbstractType
         ]);
     }
 
-    /**
-     * @return string
-     */
     public function getBlockPrefix(): string
     {
         return 'page';

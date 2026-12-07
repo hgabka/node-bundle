@@ -69,8 +69,6 @@ class WidgetsController extends AbstractController
     /**
      * Get the parameters needed in the template. This is common for the
      * default link chooser and the cke link chooser.
-     *
-     * @return array
      */
     private function getTemplateParameters(Request $request): array
     {
@@ -120,10 +118,6 @@ class WidgetsController extends AbstractController
 
     /**
      * Determine if current node is a structure node.
-     *
-     * @param string $refEntityName
-     *
-     * @return bool
      */
     private function isStructureNode(string $refEntityName): bool
     {

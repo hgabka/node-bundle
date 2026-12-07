@@ -36,8 +36,6 @@ class NodeVersionRepository extends EntityRepository
      * @param NodeVersion       $origin          The nodeVersion this nodeVersion originated from
      * @param string            $type            (public|draft)
      * @param DateTimeImmutable $created         The date this node version is created
-     *
-     * @return NodeVersion
      */
     public function createNodeVersionFor(
         HasNodeInterface $hasNode,

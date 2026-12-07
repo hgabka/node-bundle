@@ -28,9 +28,6 @@ class ControllerActionAdminType extends AbstractType
         ]);
     }
 
-    /**
-     * @return string
-     */
     public function getBlockPrefix(): string
     {
         return 'controller_action';

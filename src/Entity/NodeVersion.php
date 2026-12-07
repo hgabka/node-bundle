@@ -176,8 +176,6 @@ class NodeVersion implements EntityInterface
     }
 
     /**
-     * @param NodeVersion $origin
-     *
      * @return NodeVersion
      */
     public function setOrigin(?NodeVersion $origin): static
@@ -187,9 +185,6 @@ class NodeVersion implements EntityInterface
         return $this;
     }
 
-    /**
-     * @return NodeVersion
-     */
     public function getOrigin(): ?\Hgabka\NodeBundle\Entity\NodeVersion
     {
         return $this->origin;
@@ -197,8 +192,6 @@ class NodeVersion implements EntityInterface
 
     /**
      * Set refId.
-     *
-     * @param int $refId
      *
      * @return NodeVersion
      */

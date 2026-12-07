@@ -255,17 +255,11 @@ class SlugRouter implements RouterInterface, VersatileGeneratorInterface
             : $slugPattern;
     }
 
-    /**
-     * @return string
-     */
     protected function getDefaultLocale(): string
     {
         return $this->hgabkaUtils->getDefaultLocale();
     }
 
-    /**
-     * @return string
-     */
     protected function getSlugPattern(): string
     {
         return $this->slugPattern;

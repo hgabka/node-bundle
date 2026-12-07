@@ -508,17 +508,12 @@ class ActionsMenuBuilder
 
     /**
      * Get activeNodeVersion.
-     *
-     * @return NodeVersion|null
      */
     public function getActiveNodeVersion(): ?NodeVersion
     {
         return $this->activeNodeVersion;
     }
 
-    /**
-     * @param bool $value
-     */
     public function setEditableNode(?bool $value): void
     {
         $this->isEditableNode = $value;

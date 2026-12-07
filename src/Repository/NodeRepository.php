@@ -51,12 +51,8 @@ class NodeRepository extends NestedTreeRepository
      * @param null|false|int $parentId                      The parent node id (false: no parent filter)
      * @param string         $lang                          The locale
      * @param bool           $includeHiddenFromNav          Include nodes hidden from navigation or not
-     * @param bool           $includeHiddenWithInternalName
      * @param null|Node      $rootNode                      Root node of the current tree
      * @param null|string    $refEntityName
-     * @param mixed          $includeOffline
-     *
-     * @return \Doctrine\ORM\QueryBuilder
      */
     public function getChildNodesQueryBuilder(
         $parentId,
@@ -127,10 +123,8 @@ class NodeRepository extends NestedTreeRepository
      * @param string      $permission                    The permission (read, write, ...)
      * @param AclHelper   $aclHelper                     The acl helper
      * @param bool        $includeHiddenFromNav          Include nodes hidden from navigation or not
-     * @param bool        $includeHiddenWithInternalName
      * @param null|Node   $rootNode                      Root node of the current tree
      * @param null|string $refEntityName
-     * @param mixed       $includeOffline
      *
      * @return Node[]
      */
@@ -158,9 +152,6 @@ class NodeRepository extends NestedTreeRepository
         return $query->getResult();
     }
 
-    /**
-     * @return null|Node
-     */
     public function getNodeFor(HasNodeInterface $hasNode): ?Node
     {
         // @var NodeVersion $nodeVersion
@@ -183,8 +174,6 @@ class NodeRepository extends NestedTreeRepository
     /**
      * @param int    $id         The id
      * @param string $entityName The class name
-     *
-     * @return null|Node
      */
     public function getNodeForIdAndEntityname(int $id, string $entityName): ?Node
     {
@@ -239,8 +228,6 @@ class NodeRepository extends NestedTreeRepository
      * @param string           $internalName The internal name (may be null)
      *
      * @throws \InvalidArgumentException
-     *
-     * @return Node
      */
     public function createNodeFor(
         HasNodeInterface $hasNode,
@@ -303,8 +290,6 @@ class NodeRepository extends NestedTreeRepository
      *                                              navigation or not
      * @param Node            $rootNode             The root node of the
      *                                              current site
-     *
-     * @return array
      */
     public function getAllMenuNodes(
         string $lang,
@@ -385,9 +370,6 @@ class NodeRepository extends NestedTreeRepository
     /**
      * Get all parents of a given node. We can go multiple levels up.
      *
-     * @param Node   $node
-     * @param string $lang
-     *
      * @return Node[]
      */
     public function getAllParents(?Node $node = null, ?string $lang = null): array
@@ -428,11 +410,6 @@ class NodeRepository extends NestedTreeRepository
 
     /**
      * Get the root node of a given node.
-     *
-     * @param Node   $node
-     * @param string $lang
-     *
-     * @return Node|null
      */
     public function getRootNodeFor(?Node $node = null, ?string $lang = null): ?Node
     {

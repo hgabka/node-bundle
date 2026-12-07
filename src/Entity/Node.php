@@ -94,9 +94,6 @@ class Node implements GedmoNode, EntityInterface
         $this->hiddenFromNav = false;
     }
 
-    /**
-     * @return string
-     */
     public function __toString(): string
     {
         return 'node ' . $this->getId() . ', refEntityName: ' . $this->getRefEntityName();
@@ -114,17 +111,11 @@ class Node implements GedmoNode, EntityInterface
         return $this;
     }
 
-    /**
-     * @return bool
-     */
     public function isHiddenFromNav(): bool
     {
         return $this->hiddenFromNav;
     }
 
-    /**
-     * @return bool
-     */
     public function getHiddenFromNav(): bool
     {
         return $this->hiddenFromNav;
@@ -154,8 +145,6 @@ class Node implements GedmoNode, EntityInterface
     }
 
     /**
-     * @param mixed $sortFields
-     *
      * @return ArrayCollection
      */
     public function getChildrenSorted($sortFields = ['lft' => 'ASC']): Collection|array|null
@@ -172,10 +161,6 @@ class Node implements GedmoNode, EntityInterface
 
     /**
      * Add children.
-     *
-     * @param Node $child
-     *
-     * @return Node
      */
     public function addNode(self $child): self
     {
@@ -186,8 +171,6 @@ class Node implements GedmoNode, EntityInterface
     }
 
     /**
-     * @param bool $includeOffline
-     *
      * @return ArrayCollection
      */
     public function getNodeTranslations(bool $includeOffline = false): Collection|array|null
@@ -214,8 +197,6 @@ class Node implements GedmoNode, EntityInterface
     /**
      * @param string $lang           The locale
      * @param bool   $includeOffline Include offline pages or not
-     *
-     * @return null|NodeTranslation
      */
     public function getNodeTranslation(string $lang, bool $includeOffline = false): ?NodeTranslation
     {

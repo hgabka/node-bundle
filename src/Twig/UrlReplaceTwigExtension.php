@@ -18,9 +18,6 @@ class UrlReplaceTwigExtension extends AbstractExtension
         $this->urlHelper = $urlHelper;
     }
 
-    /**
-     * @return array
-     */
     public function getFilters(): array
     {
         return [

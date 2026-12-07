@@ -136,8 +136,6 @@ class NodeAdminController extends CRUDController
     }
 
     /**
-     * @param Request $request
-     *
      * @return array
      */
     public function listAction(Request $request): Response
@@ -1072,8 +1070,6 @@ class NodeAdminController extends CRUDController
     }
 
     /**
-     * @param bool $isPublic
-     *
      * @return bool
      */
     private function isNodeVersionLocked(NodeTranslation $nodeTranslation, bool $isPublic)
@@ -1093,8 +1089,6 @@ class NodeAdminController extends CRUDController
      * @param HasNodeInterface $page            The page
      * @param NodeTranslation  $nodeTranslation The node translation
      * @param NodeVersion      $nodeVersion     The node version
-     *
-     * @return NodeVersion
      */
     private function createDraftVersion(
         HasNodeInterface $page,
@@ -1201,18 +1195,12 @@ class NodeAdminController extends CRUDController
         }
     }
 
-    /**
-     * @param $originalNode
-     * @param $nodeNewPage
-     */
     private function updateAcl($originalNode, $nodeNewPage): void
     {
         $this->aclHelper->updateAcl($originalNode, $nodeNewPage);
     }
 
     /**
-     * @param string $type
-     *
      * @return HasNodeInterface
      */
     private function createNewPage(Request $request, string $type): object
@@ -1233,8 +1221,6 @@ class NodeAdminController extends CRUDController
     }
 
     /**
-     * @param Request $request
-     *
      * @return string
      *
      * @throw InvalidArgumentException

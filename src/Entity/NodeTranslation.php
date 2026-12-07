@@ -174,8 +174,6 @@ class NodeTranslation implements EntityInterface
 
     /**
      * Get slug.
-     *
-     * @return string
      */
     public function getSlug(): ?string
     {

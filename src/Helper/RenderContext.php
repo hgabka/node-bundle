@@ -14,8 +14,6 @@ class RenderContext extends \ArrayObject
 
     /**
      * Get view.
-     *
-     * @return string|null
      */
     public function getView(): ?string
     {
@@ -24,8 +22,6 @@ class RenderContext extends \ArrayObject
 
     /**
      * Set view.
-     *
-     * @param string $view
      */
     public function setView(?string $view): void
     {
