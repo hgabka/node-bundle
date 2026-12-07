@@ -2,6 +2,7 @@
 
 namespace Hgabka\NodeBundle\Command;
 
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\NodeBundle\Entity\QueuedNodeTranslationAction;
 use Hgabka\NodeBundle\Helper\NodeAdmin\NodeAdminPublisher;
@@ -12,6 +13,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
+use function count;
+
 #[AsCommand(name: 'hgabka:nodes:cron', description: 'Does everything that needs to be run in a cron job', hidden: false)]
 class CronUpdateNodeCommand extends Command
 {
@@ -19,7 +22,7 @@ class CronUpdateNodeCommand extends Command
         private readonly EntityManagerInterface $entityManager,
         private readonly TokenStorageInterface $tokenStorage,
         private readonly NodeAdminPublisher $publisher,
-        private readonly string $adminFirewallName
+        private readonly string $adminFirewallName,
     ) {
         parent::__construct();
     }
@@ -42,9 +45,9 @@ class CronUpdateNodeCommand extends Command
 
         $queuedNodeTranslationActions = $em->getRepository(QueuedNodeTranslationAction::class)->findAll();
 
-        if (\count($queuedNodeTranslationActions)) {
+        if (count($queuedNodeTranslationActions)) {
             foreach ($queuedNodeTranslationActions as $queuedNodeTranslationAction) {
-                $now = new \DateTimeImmutable();
+                $now = new DateTimeImmutable();
                 if ($queuedNodeTranslationAction->getDate()->getTimestamp() < $now->getTimestamp()) {
                     $action = $queuedNodeTranslationAction->getAction();
 

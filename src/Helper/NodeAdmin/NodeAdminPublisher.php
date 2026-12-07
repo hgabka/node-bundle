@@ -2,6 +2,7 @@
 
 namespace Hgabka\NodeBundle\Helper\NodeAdmin;
 
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManager;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\Node;
@@ -56,7 +57,7 @@ class NodeAdminPublisher
         TokenStorageInterface $tokenStorage,
         AuthorizationCheckerInterface $authorizationChecker,
         EventDispatcherInterface $eventDispatcher,
-        CloneHelper $cloneHelper
+        CloneHelper $cloneHelper,
     ) {
         $this->em = $em;
         $this->tokenStorage = $tokenStorage;
@@ -72,7 +73,7 @@ class NodeAdminPublisher
      *
      * @throws AccessDeniedException
      */
-    public function publish(NodeTranslation $nodeTranslation, $user = null)
+    public function publish(NodeTranslation $nodeTranslation, $user = null): void
     {
         if (false === $this->authorizationChecker->isGranted(PermissionMap::PERMISSION_PUBLISH, $nodeTranslation->getNode())) {
             throw new AccessDeniedException();
@@ -87,7 +88,7 @@ class NodeAdminPublisher
         $nodeVersion = $nodeTranslation->getNodeVersion('draft');
         if (null !== $nodeVersion) {
             $page = $nodeVersion->getRef($this->em);
-            /** @var $nodeVersion NodeVersion */
+            /** @var NodeVersion $nodeVersion */
             $nodeVersion = $this->createPublicVersion($page, $nodeTranslation, $nodeVersion, $user);
             $nodeTranslation = $nodeVersion->getNodeTranslation();
         } else {
@@ -103,7 +104,7 @@ class NodeAdminPublisher
         $nodeTranslation
             ->setOnline(true)
             ->setPublicNodeVersion($nodeVersion)
-            ->setUpdated(new \DateTimeImmutable());
+            ->setUpdated(new DateTimeImmutable());
         $this->em->persist($nodeTranslation);
         $this->em->flush();
 
@@ -117,12 +118,12 @@ class NodeAdminPublisher
     }
 
     /**
-     * @param NodeTranslation    $nodeTranslation The NodeTranslation
-     * @param \DateTimeImmutable $date            The date to publish
+     * @param NodeTranslation   $nodeTranslation The NodeTranslation
+     * @param DateTimeImmutable $date            The date to publish
      *
      * @throws AccessDeniedException
      */
-    public function publishLater(NodeTranslation $nodeTranslation, \DateTimeImmutable $date)
+    public function publishLater(NodeTranslation $nodeTranslation, DateTimeImmutable $date): void
     {
         $node = $nodeTranslation->getNode();
         if (false === $this->authorizationChecker->isGranted(PermissionMap::PERMISSION_PUBLISH, $node)) {
@@ -146,7 +147,7 @@ class NodeAdminPublisher
     /**
      * @throws AccessDeniedException
      */
-    public function unPublish(NodeTranslation $nodeTranslation)
+    public function unPublish(NodeTranslation $nodeTranslation): void
     {
         if (false === $this->authorizationChecker->isGranted(PermissionMap::PERMISSION_UNPUBLISH, $nodeTranslation->getNode())) {
             throw new AccessDeniedException();
@@ -174,12 +175,12 @@ class NodeAdminPublisher
     }
 
     /**
-     * @param NodeTranslation    $nodeTranslation The NodeTranslation
-     * @param \DateTimeImmutable $date            The date to unpublish
+     * @param NodeTranslation   $nodeTranslation The NodeTranslation
+     * @param DateTimeImmutable $date            The date to unpublish
      *
      * @throws AccessDeniedException
      */
-    public function unPublishLater(NodeTranslation $nodeTranslation, \DateTimeImmutable $date)
+    public function unPublishLater(NodeTranslation $nodeTranslation, DateTimeImmutable $date): void
     {
         $node = $nodeTranslation->getNode();
         if (false === $this->authorizationChecker->isGranted(PermissionMap::PERMISSION_UNPUBLISH, $node)) {
@@ -199,7 +200,7 @@ class NodeAdminPublisher
         $this->em->flush();
     }
 
-    public function unSchedulePublish(NodeTranslation $nodeTranslation)
+    public function unSchedulePublish(NodeTranslation $nodeTranslation): void
     {
         // @var Node $node
         $queuedNodeTranslationAction = $this->em->getRepository(QueuedNodeTranslationAction::class)
@@ -225,7 +226,7 @@ class NodeAdminPublisher
         HasNodeInterface $page,
         NodeTranslation $nodeTranslation,
         NodeVersion $nodeVersion,
-        $user
+        $user,
     ) {
         $newPublicPage = $this->cloneHelper->deepCloneAndSave($page);
         $newNodeVersion = $this->em->getRepository(NodeVersion::class)->createNodeVersionFor(
@@ -242,7 +243,7 @@ class NodeAdminPublisher
 
         $nodeVersion
             ->setOwner($user)
-            ->setCreated(new \DateTimeImmutable())
+            ->setCreated(new DateTimeImmutable())
             ->setOrigin($newNodeVersion);
 
         $this->em->persist($newNodeVersion);

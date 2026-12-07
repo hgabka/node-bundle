@@ -2,13 +2,14 @@
 
 namespace Hgabka\NodeBundle\Helper\NodeAdmin;
 
-use Doctrine\Persistence\ObjectManager;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Entity\NodeVersionLock;
 use Hgabka\NodeBundle\Repository\NodeVersionLockRepository;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+
+use function count;
 
 class NodeVersionLockHelper
 {
@@ -28,7 +29,7 @@ class NodeVersionLockHelper
             $this->createNodeVersionLock($user, $nodeTranslation, $isPublicNodeVersion); // refresh lock
             $locks = $this->getNodeVersionLocksByNodeTranslation($nodeTranslation, $isPublicNodeVersion, $user);
 
-            return \count($locks) ? true : false;
+            return count($locks) ? true : false;
         }
 
         return false;
@@ -44,7 +45,7 @@ class NodeVersionLockHelper
     {
         return array_reduce(
             $this->getNodeVersionLocksByNodeTranslation($nodeTranslation, $isPublicNodeVersion, $userToExclude),
-            function ($return, NodeVersionLock $item) {
+            static function ($return, NodeVersionLock $item) {
                 $return[] = $item->getOwner();
 
                 return $return;
@@ -53,7 +54,7 @@ class NodeVersionLockHelper
         );
     }
 
-    protected function removeExpiredLocks(NodeTranslation $nodeTranslation)
+    protected function removeExpiredLocks(NodeTranslation $nodeTranslation): void
     {
         $threshold = $this->params->get('hg_node.lock_threshold');
         $locks = $this->objectManager->getRepository(NodeVersionLock::class)->getExpiredLocks($nodeTranslation, $threshold);
@@ -67,7 +68,7 @@ class NodeVersionLockHelper
      *
      * @param bool $isPublicVersion
      */
-    protected function createNodeVersionLock(BaseUser $user, NodeTranslation $nodeTranslation, $isPublicVersion)
+    protected function createNodeVersionLock(BaseUser $user, NodeTranslation $nodeTranslation, $isPublicVersion): void
     {
         $lock = $this->objectManager->getRepository(NodeVersionLock::class)->findOneBy([
             'owner' => $user->getUserIdentifier(),
@@ -80,7 +81,7 @@ class NodeVersionLockHelper
         $lock->setOwner($user->getUserIdentifier());
         $lock->setNodeTranslation($nodeTranslation);
         $lock->setPublicVersion($isPublicVersion);
-        $lock->setCreatedAt(new \DateTimeImmutable());
+        $lock->setCreatedAt(new DateTimeImmutable());
 
         $this->objectManager->persist($lock);
         $this->objectManager->flush();
