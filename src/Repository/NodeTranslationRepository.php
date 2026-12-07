@@ -12,6 +12,8 @@ use Hgabka\UtilsBundle\Helper\ClassLookup;
 
 /**
  * NodeRepository.
+ *
+ * @extends EntityRepository<NodeTranslation>
  */
 class NodeTranslationRepository extends EntityRepository
 {

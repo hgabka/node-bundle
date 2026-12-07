@@ -16,6 +16,8 @@ use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionDefinition;
 
 /**
  * NodeRepository.
+ *
+ * @extends NestedTreeRepository<Node>
  */
 class NodeRepository extends NestedTreeRepository
 {
