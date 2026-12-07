@@ -204,9 +204,9 @@ class NodeManager
     /**
      * Get the node translation object based on node id and language.
      *
-     * @return NodeTranslation
+     * @return NodeTranslation|null
      */
-    public function getNodeTranslationByNodeId(int $nodeId, string $lang): NodeTranslation
+    public function getNodeTranslationByNodeId(int $nodeId, string $lang): ?NodeTranslation
     {
         $repo = $this->manager->getRepository(NodeTranslation::class);
 
