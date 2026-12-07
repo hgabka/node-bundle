@@ -2,7 +2,7 @@
 
 namespace Hgabka\NodeBundle\Controller;
 
-use DateTime;
+use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManager;
 use Doctrine\Persistence\ManagerRegistry;
@@ -37,6 +37,7 @@ use Hgabka\UtilsBundle\Helper\Security\Acl\AclHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
 use InvalidArgumentException;
 use Sonata\AdminBundle\Controller\CRUDController;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -45,9 +46,10 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+
+use function is_string;
 
 /**
  * NodeAdminController.
@@ -117,7 +119,7 @@ class NodeAdminController extends CRUDController
         ManagerRegistry $doctrine,
         TranslatorInterface $translator,
         RequestStack $requestStack,
-        UrlGeneratorInterface $router
+        UrlGeneratorInterface $router,
     ) {
         $this->aclHelper = $aclHelper;
         $this->security = $security;
@@ -159,7 +161,7 @@ class NodeAdminController extends CRUDController
 
         $locale = $this->locale;
         $acl = $this->security;
-        $itemRoute = function (EntityInterface $item) use ($locale, $acl) {
+        $itemRoute = static function (EntityInterface $item) use ($locale, $acl) {
             if ($acl->isGranted(PermissionMap::PERMISSION_VIEW, $item->getNode())) {
                 return [
                     'path' => '_slug_preview',
@@ -320,7 +322,7 @@ class NodeAdminController extends CRUDController
         $request = $this->requestStack->getCurrentRequest();
 
         if (\Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'pub_date')) {
-            $date = new \DateTime(
+            $date = new DateTimeImmutable(
                 \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'pub_date') . ' ' . \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'pub_time')
             );
             $this->nodeAdminPublisher->publishLater(
@@ -361,7 +363,7 @@ class NodeAdminController extends CRUDController
         $request = $this->requestStack->getCurrentRequest();
 
         if (\Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'unpub_date')) {
-            $date = new \DateTime(\Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'unpub_date') . ' ' . \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'unpub_time'));
+            $date = new DateTimeImmutable(\Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'unpub_date') . ' ' . \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'unpub_time'));
             $this->nodeAdminPublisher->unPublishLater($nodeTranslation, $date);
             $this->addFlash(
                 FlashTypes::SUCCESS,
@@ -498,7 +500,7 @@ class NodeAdminController extends CRUDController
 
         // set the title
         $title = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'title');
-        if (\is_string($title) && !empty($title)) {
+        if (is_string($title) && !empty($title)) {
             $newPage->setTitle($title);
         } else {
             $newPage->setTitle('New page');
@@ -942,7 +944,7 @@ class NodeAdminController extends CRUDController
                 if ($isStructureNode) {
                     $nodeTranslation->setSlug('');
                 }
-                $nodeVersion->setUpdated(new DateTime());
+                $nodeVersion->setUpdated(new DateTimeImmutable());
                 if ('public' === $nodeVersion->getType()) {
                     $nodeTranslation->setUpdated($nodeVersion->getUpdated());
                 }
@@ -1051,7 +1053,7 @@ class NodeAdminController extends CRUDController
         return new JsonResponse(['lock' => $nodeVersionIsLocked, 'message' => $message]);
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this->getRequest()->attributes->set('_sonata_admin', 'hgabka_node.admin.node');
         parent::configure();
@@ -1060,7 +1062,7 @@ class NodeAdminController extends CRUDController
     /**
      * init.
      */
-    protected function init(Request $request)
+    protected function init(Request $request): void
     {
         $this->em = $this->doctrine->getManager();
         $nodeLocale = $request->attributes->get('nodeLocale');
@@ -1097,7 +1099,7 @@ class NodeAdminController extends CRUDController
     private function createDraftVersion(
         HasNodeInterface $page,
         NodeTranslation $nodeTranslation,
-        NodeVersion $nodeVersion
+        NodeVersion $nodeVersion,
     ) {
         $publicPage = $this->cloneHelper
             ->deepCloneAndSave($page);
@@ -1117,7 +1119,7 @@ class NodeAdminController extends CRUDController
         $nodeTranslation->setPublicNodeVersion($publicNodeVersion);
         $nodeVersion->setType('draft');
         $nodeVersion->setOrigin($publicNodeVersion);
-        $nodeVersion->setCreated(new DateTime());
+        $nodeVersion->setCreated(new DateTimeImmutable());
 
         $this->em->persist($nodeTranslation);
         $this->em->persist($nodeVersion);
@@ -1142,7 +1144,7 @@ class NodeAdminController extends CRUDController
      *
      * @throws AccessDeniedException
      */
-    private function checkPermission(Node $node, $permission)
+    private function checkPermission(Node $node, $permission): void
     {
         if (false === $this->security->isGranted($permission, $node)) {
             throw new AccessDeniedException();
@@ -1159,8 +1161,8 @@ class NodeAdminController extends CRUDController
         EntityManager $em,
         $user,
         $locale,
-        ArrayCollection $children
-    ) {
+        ArrayCollection $children,
+    ): void {
         // @var Node $childNode
         foreach ($children as $childNode) {
             $childNodeTranslation = $childNode->getNodeTranslation(
@@ -1203,7 +1205,7 @@ class NodeAdminController extends CRUDController
      * @param $originalNode
      * @param $nodeNewPage
      */
-    private function updateAcl($originalNode, $nodeNewPage)
+    private function updateAcl($originalNode, $nodeNewPage): void
     {
         $this->aclHelper->updateAcl($originalNode, $nodeNewPage);
     }
@@ -1219,7 +1221,7 @@ class NodeAdminController extends CRUDController
         $newPage = new $type();
 
         $title = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'title');
-        if (\is_string($title) && !empty($title)) {
+        if (is_string($title) && !empty($title)) {
             $newPage->setTitle($title);
         } else {
             $newPage->setTitle($this->translator->trans('hg_node.admin.new_page.title.default'));
@@ -1234,6 +1236,7 @@ class NodeAdminController extends CRUDController
      * @param Request $request
      *
      * @return string
+     *
      * @throw InvalidArgumentException
      */
     private function validatePageType($request)
@@ -1248,7 +1251,7 @@ class NodeAdminController extends CRUDController
     }
 
     /**
-     * @return \Symfony\Component\HttpFoundation\Response
+     * @return Response
      */
     private function renderNodeNotTranslatedPage(Node $node)
     {

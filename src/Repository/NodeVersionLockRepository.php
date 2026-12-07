@@ -2,6 +2,7 @@
 
 namespace Hgabka\NodeBundle\Repository;
 
+use DateTimeImmutable;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Entity\NodeVersionLock;
 
@@ -31,7 +32,7 @@ class NodeVersionLockRepository extends \Doctrine\ORM\EntityRepository
             ->andWhere('nvl.createdAt > :date')
             ->setParameter('nt', $nodeTranslation)
             ->setParameter('pub', $isPublicVersion)
-            ->setParameter('date', new \DateTime(sprintf('-%s seconds', $threshold)))
+            ->setParameter('date', new DateTimeImmutable(sprintf('-%s seconds', $threshold)))
         ;
 
         if (null !== $userToExclude && method_exists($userToExclude, 'getUserIdentifier')) {
@@ -57,7 +58,7 @@ class NodeVersionLockRepository extends \Doctrine\ORM\EntityRepository
             ->where('nvl.nodeTranslation = :nt')
             ->andWhere('nvl.createdAt < :date')
             ->setParameter('nt', $nodeTranslation)
-            ->setParameter('date', new \DateTime(sprintf('-%s seconds', $threshold)));
+            ->setParameter('date', new DateTimeImmutable(sprintf('-%s seconds', $threshold)));
 
         return $qb->getQuery()->getResult();
     }

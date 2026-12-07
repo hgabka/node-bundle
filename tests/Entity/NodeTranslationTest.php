@@ -23,8 +23,8 @@ class NodeTranslationTest extends TestCase
         $translation = new NodeTranslation();
 
         $this->assertFalse($translation->isOnline());
-        $this->assertInstanceOf(\DateTime::class, $translation->getCreated());
-        $this->assertInstanceOf(\DateTime::class, $translation->getUpdated());
+        $this->assertInstanceOf(\DateTimeImmutable::class, $translation->getCreated());
+        $this->assertInstanceOf(\DateTimeImmutable::class, $translation->getUpdated());
         $this->assertCount(0, $translation->getNodeVersions());
         $this->assertNull($translation->getPublicNodeVersion());
         $this->assertSame(NodeTranslationAdminType::class, $translation->getDefaultAdminType());

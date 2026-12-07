@@ -192,3 +192,15 @@ slug és az offline oldal JSON 404. A válaszok publikusak, sütimentesek és ET
 alapértelmezetten 300 mp). A kérés nyelve az URL nyelvére áll be. A `parts` a pagepart-bundle `PagePartSerializer`-éből jön; az oldaltípus-specifikus
 mezőket a `page` kulcsba egy `PageNormalizerInterface` (autoconfigure, `hgabka_node.page_normalizer` tag) teszi, a teljes választ pedig a
 `PageNormalizeEvent` módosíthatja.
+
+## 8.2.0: `\DateTimeImmutable` (nem visszafelé kompatibilis)
+
+A Doctrine DBAL 4.6 elavultnak jelölte a módosítható `datetime` típust, ezért a mezők `datetime_immutable` típusúak lettek (az SQL oszloptípus ugyanaz, migráció nem kell). A getter `\DateTimeImmutable`-t ad, a setter ilyet vár:
+
+- `Entity\NodeTranslation`, `Entity\NodeVersion`: `getCreated()`/`setCreated()`, `getUpdated()`/`setUpdated()`;
+- `Entity\NodeVersionLock`: `getCreatedAt()`/`setCreatedAt()`;
+- `Entity\QueuedNodeTranslationAction`: `getDate()`/`setDate()`;
+- `Helper\NodeAdmin\NodeAdminPublisher::publishLater()` és `unPublishLater()` a dátumot `\DateTimeImmutable`-ként várja;
+- `Repository\NodeVersionRepository::createNodeVersionFor()` `$created` paramétere `\DateTimeImmutable`.
+
+A `hgabka/utils-bundle` és a `hgabka/pagepart-bundle` minimum verziója `^8.2`.

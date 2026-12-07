@@ -2,6 +2,7 @@
 
 namespace Hgabka\NodeBundle\Entity;
 
+use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Hgabka\NodeBundle\Repository\NodeVersionLockRepository;
 use Hgabka\UtilsBundle\Entity\EntityInterface;
@@ -26,8 +27,8 @@ class NodeVersionLock implements EntityInterface
     #[ORM\Column(name: 'public_version', type: 'boolean')]
     private ?bool $publicVersion = null;
 
-    #[ORM\Column(name: 'created_at', type: 'datetime')]
-    private ?\DateTime $createdAt;
+    #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
+    private ?DateTimeImmutable $createdAt;
 
     public function getId(): ?int
     {
@@ -41,14 +42,14 @@ class NodeVersionLock implements EntityInterface
         return $this;
     }
 
-    public function setCreatedAt(?\DateTime $createdAt): self
+    public function setCreatedAt(?DateTimeImmutable $createdAt): self
     {
         $this->createdAt = $createdAt;
 
         return $this;
     }
 
-    public function getCreatedAt(): ?\DateTime
+    public function getCreatedAt(): ?DateTimeImmutable
     {
         return $this->createdAt;
     }
