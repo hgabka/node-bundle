@@ -221,8 +221,8 @@ class NodeTranslationRepository extends EntityRepository
      * @return array
      */
     public function getAllNodeTranslationsForUrl(
-        string $urlSlug,
-        string $locale = '',
+        ?string $urlSlug,
+        ?string $locale = '',
         bool $includeDeleted = false,
         ?NodeTranslation $toExclude = null,
         ?Node $rootNode = null

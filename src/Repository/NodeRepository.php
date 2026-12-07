@@ -64,7 +64,7 @@ class NodeRepository extends NestedTreeRepository
         bool $includeHiddenFromNav = false,
         bool $includeHiddenWithInternalName = false,
         ?Node $rootNode = null,
-        ?string $refEntityName = null,
+        $refEntityName = null,
         $includeOffline = true
     ): \Doctrine\ORM\QueryBuilder {
         $qb = $this->createQueryBuilder('b')
@@ -135,14 +135,14 @@ class NodeRepository extends NestedTreeRepository
      * @return Node[]
      */
     public function getChildNodes(
-        ?int $parentId,
+        $parentId,
         string $lang,
         string $permission,
         AclHelper $aclHelper,
         bool $includeHiddenFromNav = false,
         bool $includeHiddenWithInternalName = false,
         ?Node $rootNode = null,
-        ?string $refEntityName = null,
+        $refEntityName = null,
         $includeOffline = true
     ): mixed {
         $qb = $this->getChildNodesQueryBuilder($parentId, $lang, $includeHiddenFromNav, $includeHiddenWithInternalName, $rootNode, $refEntityName, $includeOffline);
@@ -503,7 +503,7 @@ class NodeRepository extends NestedTreeRepository
      */
     public function getNodesByInternalName(
         string $internalName,
-        string $lang,
+        ?string $lang,
         $parentId = false,
         bool $includeOffline = false
     ): mixed {

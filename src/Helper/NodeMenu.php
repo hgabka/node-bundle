@@ -598,7 +598,7 @@ class NodeMenu
      *
      * @return bool
      */
-    public function getActive(string $slug): bool
+    public function getActive(?string $slug): bool
     {
         $bc = $this->getBreadCrumb();
         foreach ($bc as $bcItem) {

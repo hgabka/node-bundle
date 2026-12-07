@@ -216,7 +216,7 @@ class NodeVersion implements EntityInterface
      *
      * @return NodeVersion
      */
-    protected function setRefEntityName(?string $refEntityName): static
+    protected function setRefEntityName($refEntityName): static
     {
         $this->refEntityName = $refEntityName;
 
