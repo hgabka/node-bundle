@@ -430,7 +430,7 @@ class NodeRepository extends NestedTreeRepository
      * @param Node   $node
      * @param string $lang
      *
-     * @return Node
+     * @return Node|null
      */
     public function getRootNodeFor(?Node $node = null, $lang = null): ?Node
     {

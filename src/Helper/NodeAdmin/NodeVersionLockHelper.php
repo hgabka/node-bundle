@@ -39,7 +39,7 @@ class NodeVersionLockHelper
      * @param BaseUser $userToExclude
      * @param bool     $isPublicNodeVersion
      *
-     * @return array
+     * @return array|null
      */
     public function getUsersWithNodeVersionLock(NodeTranslation $nodeTranslation, $isPublicNodeVersion, ?BaseUser $userToExclude = null): ?array
     {

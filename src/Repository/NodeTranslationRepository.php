@@ -164,7 +164,7 @@ class NodeTranslationRepository extends EntityRepository
     /**
      * Get the node translation for a node.
      *
-     * @return NodeTranslation
+     * @return NodeTranslation|null
      */
     public function getNodeTranslationFor(HasNodeInterface $hasNode): ?NodeTranslation
     {
@@ -419,7 +419,7 @@ class NodeTranslationRepository extends EntityRepository
      * @param string $urlSlug The slug
      * @param string $locale  The locale
      *
-     * @return NodeTranslation
+     * @return NodeTranslation|null
      */
     public function getBestMatchForUrl($urlSlug, $locale): ?NodeTranslation
     {

@@ -59,7 +59,7 @@ class NodeMenuItem
     }
 
     /**
-     * @return int
+     * @return int|null
      */
     public function getId(): ?int
     {
@@ -122,15 +122,15 @@ class NodeMenuItem
     }
 
     /**
-     * @return string
+     * @return string|null
      */
-    public function getSlug(): string
+    public function getSlug(): ?string
     {
         return $this->getUrl();
     }
 
     /**
-     * @return string
+     * @return string|null
      */
     public function getUrl(): ?string
     {
@@ -255,7 +255,7 @@ class NodeMenuItem
      *
      * @param string $class
      *
-     * @return NodeMenuItem
+     * @return NodeMenuItem|null
      */
     public function getChildOfClass($class): ?NodeMenuItem
     {
@@ -274,7 +274,7 @@ class NodeMenuItem
     }
 
     /**
-     * @return HasNodeInterface
+     * @return HasNodeInterface|null
      */
     public function getPage(): ?HasNodeInterface
     {

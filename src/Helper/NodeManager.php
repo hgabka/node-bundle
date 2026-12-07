@@ -222,7 +222,7 @@ class NodeManager
     }
 
     /**
-     * @return Node
+     * @return Node|null
      */
     public function getNodeFor(PageInterface $page): ?Node
     {
@@ -275,7 +275,7 @@ class NodeManager
      * @param array       $parameters (optional) extra parameters
      * @param bool        $relative   (optional) return relative path?
      *
-     * @return string
+     * @return string|null
      */
     public function getPathByNode(Node $node, ?string $locale = null, array $parameters = [], bool $relative = false): ?string
     {
@@ -294,7 +294,7 @@ class NodeManager
      * @param array       $parameters (optional) extra parameters
      * @param bool        $relative   (optional) return relative path?
      *
-     * @return string
+     * @return string|null
      */
     public function getUrlByNode(Node $node, ?string $locale = null, array $parameters = [], bool $relative = false): ?string
     {
@@ -312,7 +312,7 @@ class NodeManager
      * @param array         $parameters (optional) extra parameters
      * @param bool          $relative   (optional) return relative path?
      *
-     * @return string
+     * @return string|null
      */
     public function getPathByPage(PageInterface $page, array $parameters = [], bool $relative = false): ?string
     {
@@ -330,7 +330,7 @@ class NodeManager
      * @param array         $parameters (optional) extra parameters
      * @param bool          $relative   (optional) return relative path?
      *
-     * @return string
+     * @return string|null
      */
     public function getUrlByPage(PageInterface $page, array $parameters = [], bool $relative = false): ?string
     {

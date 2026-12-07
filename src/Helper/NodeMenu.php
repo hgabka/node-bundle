@@ -329,7 +329,7 @@ class NodeMenu
     /**
      * @param bool $includeHiddenFromNav
      *
-     * @return NodeMenuItem
+     * @return NodeMenuItem|false
      */
     public function getPreviousSibling(Node $node, $includeHiddenFromNav = true): NodeMenuItem|false
     {
@@ -394,7 +394,7 @@ class NodeMenu
      * @param NodeTranslation $parentNode The parent node
      * @param string          $slug       The slug
      *
-     * @return NodeTranslation
+     * @return NodeTranslation|null
      */
     public function getNodeBySlug(NodeTranslation $parentNode, $slug): ?NodeTranslation
     {

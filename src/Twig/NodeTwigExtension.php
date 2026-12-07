@@ -161,15 +161,15 @@ class NodeTwigExtension extends AbstractExtension
     }
 
     /**
-     * @return Node
+     * @return Node|null
      */
-    public function getNodeFor(PageInterface $page): Node
+    public function getNodeFor(PageInterface $page): ?Node
     {
         return $this->nodeManager->getNodeFor($page);
     }
 
     /**
-     * @return NodeTranslation
+     * @return NodeTranslation|null
      */
     public function getNodeTranslationFor(PageInterface $page): ?NodeTranslation
     {
@@ -243,9 +243,9 @@ class NodeTwigExtension extends AbstractExtension
      * @param array       $parameters (optional) extra parameters
      * @param bool        $relative   (optional) return relative path?
      *
-     * @return string
+     * @return string|null
      */
-    public function getPathByNode(Node $node, ?string $locale = null, array $parameters = [], bool $relative = false): string
+    public function getPathByNode(Node $node, ?string $locale = null, array $parameters = [], bool $relative = false): ?string
     {
         return $this->nodeManager->getPathByNode($node, $locale, $parameters, $relative);
     }
@@ -256,7 +256,7 @@ class NodeTwigExtension extends AbstractExtension
      * @param array       $parameters (optional) extra parameters
      * @param bool        $relative   (optional) return relative path?
      *
-     * @return string
+     * @return string|null
      */
     public function getUrlByNode(Node $node, ?string $locale = null, array $parameters = [], bool $relative = false): ?string
     {
@@ -268,7 +268,7 @@ class NodeTwigExtension extends AbstractExtension
      * @param array         $parameters (optional) extra parameters
      * @param bool          $relative   (optional) return relative path?
      *
-     * @return string
+     * @return string|null
      */
     public function getPathByPage(PageInterface $page, array $parameters = [], bool $relative = false): ?string
     {
@@ -280,7 +280,7 @@ class NodeTwigExtension extends AbstractExtension
      * @param array         $parameters (optional) extra parameters
      * @param bool          $relative   (optional) return relative path?
      *
-     * @return string
+     * @return string|null
      */
     public function getUrlByPage(PageInterface $page, array $parameters = [], bool $relative = false): ?string
     {
