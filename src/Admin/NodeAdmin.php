@@ -29,9 +29,9 @@ class NodeAdmin extends AbstractAdmin
     ];
 
     /**
-     * @return NodeSearcher
+     * @return NodeSearcher|null
      */
-    public function getNodeSearcher(): NodeSearcher
+    public function getNodeSearcher(): ?NodeSearcher
     {
         return $this->nodeSearcher;
     }

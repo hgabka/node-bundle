@@ -161,9 +161,9 @@ class NodeMenu
     }
 
     /**
-     * @return NodeMenuItem[]
+     * @return NodeMenuItem[]|null
      */
-    public function getTopNodes(): array
+    public function getTopNodes(): ?array
     {
         $this->init();
         if (!\is_array($this->topNodeMenuItems)) {
@@ -193,9 +193,9 @@ class NodeMenu
     }
 
     /**
-     * @return NodeMenuItem[]
+     * @return NodeMenuItem[]|null
      */
-    public function getBreadCrumb(): array
+    public function getBreadCrumb(): ?array
     {
         $this->init();
         if (!\is_array($this->breadCrumb)) {
@@ -576,9 +576,9 @@ class NodeMenu
     }
 
     /**
-     * @return string
+     * @return string|null
      */
-    public function getLocale(): string
+    public function getLocale(): ?string
     {
         return $this->locale;
     }
