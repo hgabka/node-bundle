@@ -163,7 +163,7 @@ class NodeMenu
     /**
      * @return NodeMenuItem[]
      */
-    public function getTopNodes()
+    public function getTopNodes(): array
     {
         $this->init();
         if (!\is_array($this->topNodeMenuItems)) {
@@ -195,7 +195,7 @@ class NodeMenu
     /**
      * @return NodeMenuItem[]
      */
-    public function getBreadCrumb()
+    public function getBreadCrumb(): array
     {
         $this->init();
         if (!\is_array($this->breadCrumb)) {
@@ -248,7 +248,7 @@ class NodeMenu
      *
      * @return null|NodeMenuItem
      */
-    public function getActiveForDepth($depth)
+    public function getActiveForDepth($depth): ?NodeMenuItem
     {
         $breadCrumb = $this->getBreadCrumb();
         if (\count($breadCrumb) >= $depth) {
@@ -308,7 +308,7 @@ class NodeMenu
      *
      * @return array|NodeMenuItem[]
      */
-    public function getSiblings(Node $node, $includeHiddenFromNav = true)
+    public function getSiblings(Node $node, $includeHiddenFromNav = true): array
     {
         $this->init();
         $siblings = [];
@@ -329,9 +329,9 @@ class NodeMenu
     /**
      * @param bool $includeHiddenFromNav
      *
-     * @return NodeMenuItem
+     * @return NodeMenuItem|false
      */
-    public function getPreviousSibling(Node $node, $includeHiddenFromNav = true)
+    public function getPreviousSibling(Node $node, $includeHiddenFromNav = true): NodeMenuItem|false
     {
         $this->init();
 
@@ -394,9 +394,9 @@ class NodeMenu
      * @param NodeTranslation $parentNode The parent node
      * @param string          $slug       The slug
      *
-     * @return NodeTranslation
+     * @return NodeTranslation|null
      */
-    public function getNodeBySlug(NodeTranslation $parentNode, $slug)
+    public function getNodeBySlug(NodeTranslation $parentNode, $slug): ?NodeTranslation
     {
         return $this->em->getRepository(NodeTranslation::class)
             ->getNodeTranslationForSlug($slug, $parentNode);
@@ -530,7 +530,7 @@ class NodeMenu
     /**
      * @return bool
      */
-    public function isIncludeOffline()
+    public function isIncludeOffline(): bool
     {
         return $this->includeOffline;
     }
@@ -538,7 +538,7 @@ class NodeMenu
     /**
      * @return string
      */
-    public function getPermission()
+    public function getPermission(): string
     {
         return $this->permission;
     }
@@ -554,7 +554,7 @@ class NodeMenu
     /**
      * @return EntityManagerInterface
      */
-    public function getEntityManager()
+    public function getEntityManager(): EntityManagerInterface
     {
         return $this->em;
     }
@@ -562,7 +562,7 @@ class NodeMenu
     /**
      * @return TokenStorageInterface
      */
-    public function getTokenStorage()
+    public function getTokenStorage(): TokenStorageInterface
     {
         return $this->tokenStorage;
     }
@@ -570,7 +570,7 @@ class NodeMenu
     /**
      * @return AclHelper
      */
-    public function getAclHelper()
+    public function getAclHelper(): AclHelper
     {
         return $this->aclHelper;
     }
@@ -578,7 +578,7 @@ class NodeMenu
     /**
      * @return string
      */
-    public function getLocale()
+    public function getLocale(): string
     {
         return $this->locale;
     }
@@ -586,7 +586,7 @@ class NodeMenu
     /**
      * @return bool
      */
-    public function isIncludeHiddenFromNav()
+    public function isIncludeHiddenFromNav(): bool
     {
         return $this->includeHiddenFromNav;
     }
@@ -613,7 +613,7 @@ class NodeMenu
     /**
      * @return bool
      */
-    public function isInitialized()
+    public function isInitialized(): bool
     {
         return $this->initialized;
     }

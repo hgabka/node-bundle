@@ -76,7 +76,7 @@ class PermissionsFormWidget extends FormWidget
     /**
      * @return array
      */
-    public function getFormErrors(FormView $formView)
+    public function getFormErrors(FormView $formView): array
     {
         return [];
     }
@@ -84,7 +84,7 @@ class PermissionsFormWidget extends FormWidget
     /**
      * @return string
      */
-    public function getTemplate()
+    public function getTemplate(): string
     {
         return '@HgabkaNode/FormWidgets/PermissionsFormWidget/widget.html.twig';
     }
@@ -104,7 +104,7 @@ class PermissionsFormWidget extends FormWidget
     /**
      * @return string
      */
-    public function getIdentifier()
+    public function getIdentifier(): string
     {
         return $this->identifier;
     }
@@ -124,7 +124,7 @@ class PermissionsFormWidget extends FormWidget
     /**
      * @return HasNodeInterface
      */
-    public function getPage()
+    public function getPage(): HasNodeInterface
     {
         return $this->page;
     }
@@ -144,7 +144,7 @@ class PermissionsFormWidget extends FormWidget
     /**
      * @return PermissionAdmin
      */
-    public function getPermissionAdmin()
+    public function getPermissionAdmin(): PermissionAdmin
     {
         return $this->permissionAdmin;
     }
@@ -164,7 +164,7 @@ class PermissionsFormWidget extends FormWidget
     /**
      * @return PermissionMapInterface
      */
-    public function getPermissionMap()
+    public function getPermissionMap(): PermissionMapInterface
     {
         return $this->permissionMap;
     }
@@ -184,7 +184,7 @@ class PermissionsFormWidget extends FormWidget
     /**
      * @return Node
      */
-    public function getNode()
+    public function getNode(): Node
     {
         return $this->node;
     }
@@ -192,7 +192,7 @@ class PermissionsFormWidget extends FormWidget
     /**
      * @return array
      */
-    public function getExtraParams(Request $request)
+    public function getExtraParams(Request $request): array
     {
         return [];
     }

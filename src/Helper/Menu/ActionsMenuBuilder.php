@@ -509,9 +509,9 @@ class ActionsMenuBuilder
     /**
      * Get activeNodeVersion.
      *
-     * @return NodeVersion
+     * @return NodeVersion|null
      */
-    public function getActiveNodeVersion()
+    public function getActiveNodeVersion(): ?NodeVersion
     {
         return $this->activeNodeVersion;
     }

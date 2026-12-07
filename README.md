@@ -204,3 +204,9 @@ A Doctrine DBAL 4.6 elavultnak jelölte a módosítható `datetime` típust, ez�
 - `Repository\NodeVersionRepository::createNodeVersionFor()` `$created` paramétere `\DateTimeImmutable`.
 
 A `hgabka/utils-bundle` és a `hgabka/pagepart-bundle` minimum verziója `^8.2`.
+
+## 8.3.0: visszatérési típusok (a bővíthető osztályokban is)
+
+- A korábban típus nélküli metódusok kb. kétharmada natív visszatérési típust kapott, a bővített osztályokban is (pl. `NodeManager`, `NodeMenu`, `NodeMenuItem`, `NodeRepository`, `NodeTranslationRepository`, `NodeTwigExtension`). **Aki ezek valamelyikét örökli és felülírja, annak a felülírt metódusnak is kompatibilis visszatérési típust kell adnia.** A hgabka projektekben (portfolio, bap-sf8, autowallis-sf8, tranzit-sf8, sf8scratch) nincs ilyen felülírás.
+- A típusok a docblockokból jönnek, de csak ahol a PHPStan (9-es szint, Doctrine-bővítménnyel) nem talált ellentmondást a kóddal. Ahol a kód `null`-t vagy `false`-t is adhat, a típus ezt tükrözi: `NodeManager::getNodeFor()`, `getNodeTranslationFor()`, `getNodeTranslationByNodeId()`, `NodeMenu::getNodeBySlug()`, `NodeMenuItem::getUrl()`, `getSlug()`, `getPage()`, `getChildOfClass()`, `NodeRepository::getRootNodeFor()`, `NodeTranslationRepository::getBestMatchForUrl()`, `ActionsMenuBuilder::getActiveNodeVersion()`, `NodeTwigExtension::getNodeFor()`, `getPathByNode()`, `getNodeTranslationByNodeId()` nullable (`?T`), `NodeMenu::getPreviousSibling()` `NodeMenuItem|false`.
+- Eltávolítva: `Helper\Routing\DynamicUrlMatcher` (halott kód, a Symfony 8-on nem is töltődött be, sehol nem volt használva).

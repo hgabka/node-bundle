@@ -152,7 +152,7 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
      *
      * @return array
      */
-    public function getEditUrlFor($item)
+    public function getEditUrlFor($item): array
     {
         // @var Node $node
         $node = $item->getNode();
@@ -166,7 +166,7 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
     /**
      * @return bool
      */
-    public function canAdd()
+    public function canAdd(): bool
     {
         return false;
     }
@@ -183,7 +183,7 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
      *
      * @return bool
      */
-    public function canDelete($item)
+    public function canDelete($item): bool
     {
         return false;
     }
@@ -193,7 +193,7 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
      *
      * @return array
      */
-    public function getDeleteUrlFor($item)
+    public function getDeleteUrlFor($item): array
     {
         return [];
     }
@@ -226,7 +226,7 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
      *
      * @return string
      */
-    public function getPathByConvention(?string $suffix = null)
+    public function getPathByConvention(?string $suffix = null): string
     {
         if (empty($suffix)) {
             return sprintf('%s_nodes', $this->getBundleName());
@@ -241,7 +241,7 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
      *
      * @return string
      */
-    public function getControllerPath()
+    public function getControllerPath(): string
     {
         return NodeAdminController::class;
     }
@@ -284,7 +284,7 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
      *
      * @return array
      */
-    public function getIndexUrl()
+    public function getIndexUrl(): array
     {
         $params = $this->getExtraParameters();
 

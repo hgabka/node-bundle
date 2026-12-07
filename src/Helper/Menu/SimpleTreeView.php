@@ -32,7 +32,7 @@ class SimpleTreeView
      *
      * @return array
      */
-    public function getRootItems()
+    public function getRootItems(): array
     {
         return $this->getChildren(0);
     }
@@ -44,7 +44,7 @@ class SimpleTreeView
      *
      * @return array
      */
-    public function getChildren($parentId)
+    public function getChildren($parentId): array
     {
         if (\array_key_exists($parentId, $this->items)) {
             return $this->items[$parentId];

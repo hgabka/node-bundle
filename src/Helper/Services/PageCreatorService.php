@@ -94,7 +94,7 @@ class PageCreatorService
      *
      * @return Node the new node for the page
      */
-    public function createPage(HasNodeInterface $pageTypeInstance, array $translations, array $options = [])
+    public function createPage(HasNodeInterface $pageTypeInstance, array $translations, array $options = []): Node
     {
         if (null === $options) {
             $options = [];

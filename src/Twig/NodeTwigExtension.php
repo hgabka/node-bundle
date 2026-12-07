@@ -52,7 +52,7 @@ class NodeTwigExtension extends AbstractExtension
      *
      * @return array An array of functions
      */
-    public function getFunctions()
+    public function getFunctions(): array
     {
         return [
             new TwigFunction(
@@ -145,9 +145,9 @@ class NodeTwigExtension extends AbstractExtension
     /**
      * Get the node translation object based on node id and language.
      *
-     * @return NodeTranslation
+     * @return NodeTranslation|null
      */
-    public function getNodeTranslationByNodeId(int $nodeId, string $lang)
+    public function getNodeTranslationByNodeId(int $nodeId, string $lang): ?NodeTranslation
     {
         return $this->nodeManager->getNodeTranslationByNodeId($nodeId, $lang);
     }
@@ -155,23 +155,23 @@ class NodeTwigExtension extends AbstractExtension
     /**
      * @return null|object
      */
-    public function getPageByNodeTranslation(NodeTranslation $nodeTranslation)
+    public function getPageByNodeTranslation(NodeTranslation $nodeTranslation): mixed
     {
         return $this->nodeManager->getPageByNodeTranslation($nodeTranslation);
     }
 
     /**
-     * @return Node
+     * @return Node|null
      */
-    public function getNodeFor(PageInterface $page)
+    public function getNodeFor(PageInterface $page): ?Node
     {
         return $this->nodeManager->getNodeFor($page);
     }
 
     /**
-     * @return NodeTranslation
+     * @return NodeTranslation|null
      */
-    public function getNodeTranslationFor(PageInterface $page)
+    public function getNodeTranslationFor(PageInterface $page): ?NodeTranslation
     {
         return $this->nodeManager->getNodeTranslationFor($page);
     }
@@ -181,7 +181,7 @@ class NodeTwigExtension extends AbstractExtension
      *
      * @return null|Node
      */
-    public function getNodeByInternalName(string $internalName, ?string $locale = null)
+    public function getNodeByInternalName(string $internalName, ?string $locale = null): ?Node
     {
         return $this->nodeManager->getNodeByInternalName($internalName, $locale);
     }
@@ -194,7 +194,7 @@ class NodeTwigExtension extends AbstractExtension
      *
      * @return string
      */
-    public function getPathByInternalName(string $internalName, ?string $locale = null, array $parameters = [], bool $relative = false)
+    public function getPathByInternalName(string $internalName, ?string $locale = null, array $parameters = [], bool $relative = false): string
     {
         return $this->nodeManager->getPathByInternalName($internalName, $locale, $parameters, $relative);
     }
@@ -207,7 +207,7 @@ class NodeTwigExtension extends AbstractExtension
      *
      * @return string
      */
-    public function getUrlByInternalName(string $internalName, ?string $locale = null, array $parameters = [], bool $schemeRelative = false)
+    public function getUrlByInternalName(string $internalName, ?string $locale = null, array $parameters = [], bool $schemeRelative = false): string
     {
         return $this->nodeManager->getUrlByInternalName($internalName, $locale, $parameters, $schemeRelative);
     }
@@ -220,7 +220,7 @@ class NodeTwigExtension extends AbstractExtension
      *
      * @return string
      */
-    public function getPathByNodeTranslation(NodeTranslation $nodeTranslation, array $parameters = [], bool $relative = false)
+    public function getPathByNodeTranslation(NodeTranslation $nodeTranslation, array $parameters = [], bool $relative = false): string
     {
         return $this->nodeManager->getPathByNodeTranslation($nodeTranslation, $parameters, $relative);
     }
@@ -232,7 +232,7 @@ class NodeTwigExtension extends AbstractExtension
      *
      * @return string
      */
-    public function getUrlByNodeTranslation(NodeTranslation $nodeTranslation, array $parameters = [], bool $relative = false)
+    public function getUrlByNodeTranslation(NodeTranslation $nodeTranslation, array $parameters = [], bool $relative = false): string
     {
         return $this->nodeManager->getUrlByNodeTranslation($nodeTranslation, $parameters, $relative);
     }
@@ -243,9 +243,9 @@ class NodeTwigExtension extends AbstractExtension
      * @param array       $parameters (optional) extra parameters
      * @param bool        $relative   (optional) return relative path?
      *
-     * @return string
+     * @return string|null
      */
-    public function getPathByNode(Node $node, ?string $locale = null, array $parameters = [], bool $relative = false)
+    public function getPathByNode(Node $node, ?string $locale = null, array $parameters = [], bool $relative = false): ?string
     {
         return $this->nodeManager->getPathByNode($node, $locale, $parameters, $relative);
     }
@@ -256,7 +256,7 @@ class NodeTwigExtension extends AbstractExtension
      * @param array       $parameters (optional) extra parameters
      * @param bool        $relative   (optional) return relative path?
      *
-     * @return string
+     * @return string|null
      */
     public function getUrlByNode(Node $node, ?string $locale = null, array $parameters = [], bool $relative = false): ?string
     {
@@ -268,7 +268,7 @@ class NodeTwigExtension extends AbstractExtension
      * @param array         $parameters (optional) extra parameters
      * @param bool          $relative   (optional) return relative path?
      *
-     * @return string
+     * @return string|null
      */
     public function getPathByPage(PageInterface $page, array $parameters = [], bool $relative = false): ?string
     {
@@ -280,7 +280,7 @@ class NodeTwigExtension extends AbstractExtension
      * @param array         $parameters (optional) extra parameters
      * @param bool          $relative   (optional) return relative path?
      *
-     * @return string
+     * @return string|null
      */
     public function getUrlByPage(PageInterface $page, array $parameters = [], bool $relative = false): ?string
     {
@@ -294,7 +294,7 @@ class NodeTwigExtension extends AbstractExtension
      *
      * @return NodeMenu
      */
-    public function getNodeMenu(?string $locale = null, ?Node $node = null, bool $includeHiddenFromNav = false)
+    public function getNodeMenu(?string $locale = null, ?Node $node = null, bool $includeHiddenFromNav = false): NodeMenu
     {
         if (null === $locale) {
             $locale = $this->hgabkaUtils->getAdminLocale();
@@ -319,7 +319,7 @@ class NodeTwigExtension extends AbstractExtension
         return file_exists($filename);
     }
 
-    public function getChildrenByNodeId($nodeId, $lang)
+    public function getChildrenByNodeId($nodeId, $lang): array
     {
         return
             $this

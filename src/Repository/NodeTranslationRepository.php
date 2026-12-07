@@ -78,7 +78,7 @@ class NodeTranslationRepository extends EntityRepository
      *
      * @return \Doctrine\ORM\QueryBuilder
      */
-    public function getNodeTranslationsQueryBuilder(?string $lang = null)
+    public function getNodeTranslationsQueryBuilder(?string $lang = null): \Doctrine\ORM\QueryBuilder
     {
         $queryBuilder = $this->createQueryBuilder('nt')
             ->select('nt,n,v')
@@ -164,9 +164,9 @@ class NodeTranslationRepository extends EntityRepository
     /**
      * Get the node translation for a node.
      *
-     * @return NodeTranslation
+     * @return NodeTranslation|null
      */
-    public function getNodeTranslationFor(HasNodeInterface $hasNode)
+    public function getNodeTranslationFor(HasNodeInterface $hasNode): ?NodeTranslation
     {
         // @var NodeVersion $nodeVersion
         $nodeVersion = $this->getEntityManager()
@@ -191,7 +191,7 @@ class NodeTranslationRepository extends EntityRepository
     public function getNodeTranslationForSlug(
         $slug,
         ?NodeTranslation $parentNode = null
-    ) {
+    ): ?NodeTranslation {
         if (empty($slug)) {
             return $this->getNodeTranslationForSlugPart(null, $slug);
         }
@@ -289,7 +289,7 @@ class NodeTranslationRepository extends EntityRepository
         $includeDeleted = false,
         ?NodeTranslation $toExclude = null,
         ?Node $rootNode = null
-    ) {
+    ): ?NodeTranslation {
         $translations = $this->getAllNodeTranslationsForUrl($urlSlug, $locale, $includeDeleted, $toExclude, $rootNode);
 
         if (empty($translations)) {
@@ -419,9 +419,9 @@ class NodeTranslationRepository extends EntityRepository
      * @param string $urlSlug The slug
      * @param string $locale  The locale
      *
-     * @return NodeTranslation
+     * @return NodeTranslation|null
      */
-    public function getBestMatchForUrl($urlSlug, $locale)
+    public function getBestMatchForUrl($urlSlug, $locale): ?NodeTranslation
     {
         $em = $this->getEntityManager();
 
@@ -459,7 +459,7 @@ class NodeTranslationRepository extends EntityRepository
     public function hasParentNodeTranslationsForLanguage(
         NodeTranslation $nodeTranslation,
         $language
-    ) {
+    ): bool {
         $parentNode = $nodeTranslation->getNode()->getParent();
         if (null !== $parentNode) {
             $parentNodeTranslation = $parentNode->getNodeTranslation(
