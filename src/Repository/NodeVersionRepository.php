@@ -28,12 +28,12 @@ class NodeVersionRepository extends EntityRepository
     }
 
     /**
-     * @param HasNodeInterface $hasNode         The object
-     * @param NodeTranslation  $nodeTranslation The node translation
-     * @param BaseUser         $owner           The user
-     * @param NodeVersion      $origin          The nodeVersion this nodeVersion originated from
-     * @param string           $type            (public|draft)
-     * @param DateTimeImmutable         $created         The date this node version is created
+     * @param HasNodeInterface  $hasNode         The object
+     * @param NodeTranslation   $nodeTranslation The node translation
+     * @param BaseUser          $owner           The user
+     * @param NodeVersion       $origin          The nodeVersion this nodeVersion originated from
+     * @param string            $type            (public|draft)
+     * @param DateTimeImmutable $created         The date this node version is created
      *
      * @return NodeVersion
      */

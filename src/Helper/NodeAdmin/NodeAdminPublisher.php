@@ -117,8 +117,8 @@ class NodeAdminPublisher
     }
 
     /**
-     * @param NodeTranslation $nodeTranslation The NodeTranslation
-     * @param \DateTimeImmutable       $date            The date to publish
+     * @param NodeTranslation    $nodeTranslation The NodeTranslation
+     * @param \DateTimeImmutable $date            The date to publish
      *
      * @throws AccessDeniedException
      */
@@ -174,8 +174,8 @@ class NodeAdminPublisher
     }
 
     /**
-     * @param NodeTranslation $nodeTranslation The NodeTranslation
-     * @param \DateTimeImmutable       $date            The date to unpublish
+     * @param NodeTranslation    $nodeTranslation The NodeTranslation
+     * @param \DateTimeImmutable $date            The date to unpublish
      *
      * @throws AccessDeniedException
      */
