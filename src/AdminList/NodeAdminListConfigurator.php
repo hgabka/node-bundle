@@ -219,7 +219,7 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
             ->innerJoin('b.node', 'n', 'WITH', 'b.node = n.id')
             ->andWhere('b.lang = :lang')
             ->andWhere('n.deleted = 0')
-            ->addOrderBy('b.updated', 'DESC')
+            ->addOrderBy('b.updated', \SortDirection::Descending)
             ->setParameter('lang', $this->locale);
 
         if (!$this->domainConfiguration) {

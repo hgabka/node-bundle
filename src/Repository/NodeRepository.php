@@ -141,8 +141,8 @@ class NodeRepository extends NestedTreeRepository
     ): mixed {
         $qb = $this->getChildNodesQueryBuilder($parentId, $lang, $includeHiddenFromNav, $includeHiddenWithInternalName, $rootNode, $refEntityName, $includeOffline);
         $qb
-            ->addOrderBy('t.weight', 'ASC')
-            ->addOrderBy('t.title', 'ASC');
+            ->addOrderBy('t.weight', \SortDirection::Ascending)
+            ->addOrderBy('t.title', \SortDirection::Ascending);
 
         $query = $aclHelper->apply(
             $qb,
@@ -339,8 +339,8 @@ class NodeRepository extends NestedTreeRepository
             )
             ->where('n.deleted = 0')
             ->addGroupBy('n.id')
-            ->addOrderBy('t.weight', 'ASC')
-            ->addOrderBy('t.title', 'ASC');
+            ->addOrderBy('t.weight', \SortDirection::Ascending)
+            ->addOrderBy('t.title', \SortDirection::Ascending);
 
         if (!$includeHiddenFromNav) {
             $qb->andWhere('n.hidden_from_nav <> 0');
@@ -403,7 +403,7 @@ class NodeRepository extends NestedTreeRepository
             )
         );
 
-        $qb->addOrderBy('node.lft', 'ASC');
+        $qb->addOrderBy('node.lft', \SortDirection::Ascending);
 
         return $qb->getQuery()->getResult();
     }
@@ -498,8 +498,8 @@ class NodeRepository extends NestedTreeRepository
             ->setParameter('internalName', $internalName)
             ->andWhere('t.lang = :lang')
             ->setParameter('lang', $lang)
-            ->addOrderBy('t.weight', 'ASC')
-            ->addOrderBy('t.title', 'ASC');
+            ->addOrderBy('t.weight', \SortDirection::Ascending)
+            ->addOrderBy('t.title', \SortDirection::Ascending);
 
         if (!$includeOffline) {
             $qb->andWhere('t.online = true');

@@ -7,9 +7,9 @@ use Hgabka\NodeBundle\Controller\SlugActionInterface;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Event\Events;
 use Hgabka\NodeBundle\Event\SlugSecurityEvent;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpKernel\Controller\ControllerResolverInterface;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class SlugListener
 {
