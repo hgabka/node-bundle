@@ -18,16 +18,6 @@ class NodeMenuItem
     private $em;
 
     /**
-     * @var Node
-     */
-    private $node;
-
-    /**
-     * @var NodeTranslation
-     */
-    private $nodeTranslation;
-
-    /**
      * @var NodeMenuItem[]
      */
     private $children;
@@ -38,23 +28,20 @@ class NodeMenuItem
     private $parent;
 
     /**
-     * @var NodeMenu
-     */
-    private $menu;
-
-    /**
      * @param Node                    $node            The node
      * @param NodeTranslation         $nodeTranslation The nodetranslation
      * @param null|false|NodeMenuItem $parent          The parent nodemenuitem
      * @param NodeMenu                $menu            The menu
      */
-    public function __construct(Node $node, NodeTranslation $nodeTranslation, $parent, NodeMenu $menu)
-    {
-        $this->node = $node;
-        $this->nodeTranslation = $nodeTranslation;
+    public function __construct(
+        private Node $node,
+        private NodeTranslation $nodeTranslation,
+        $parent,
+        private NodeMenu $menu,
+    ) {
         // false = look up parent later if required (default); null = top menu item; NodeMenuItem = parent item already fetched
         $this->parent = $parent;
-        $this->menu = $menu;
+
         $this->em = $menu->getEntityManager();
     }
 

@@ -21,51 +21,13 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class ActionsMenuBuilder
 {
-    /** @var HgabkaUtils */
-    protected $utils;
-
-    /** @var RequestStack */
-    protected $requestStack;
-
-    /** @var Pool */
-    protected $adminPool;
-
     /** @var NodeAdmin */
     protected $nodeAdmin;
-    /**
-     * @var FactoryInterface
-     */
-    private $factory;
 
     /**
      * @var NodeVersion
      */
     private $activeNodeVersion;
-
-    /**
-     * @var EntityManager
-     */
-    private $em;
-
-    /**
-     * @var RouterInterface
-     */
-    private $router;
-
-    /**
-     * @var EventDispatcherInterface
-     */
-    private $dispatcher;
-
-    /**
-     * @var AuthorizationCheckerInterface
-     */
-    private $authorizationChecker;
-
-    /**
-     * @var PagesConfiguration
-     */
-    private $pagesConfiguration;
 
     /**
      * @var bool
@@ -80,26 +42,17 @@ class ActionsMenuBuilder
      * @param AuthorizationCheckerInterface $authorizationChecker The security authorization checker
      */
     public function __construct(
-        FactoryInterface $factory,
-        EntityManager $em,
-        RouterInterface $router,
-        EventDispatcherInterface $dispatcher,
-        AuthorizationCheckerInterface $authorizationChecker,
-        PagesConfiguration $pagesConfiguration,
-        Pool $adminPool,
-        HgabkaUtils $utils,
-        RequestStack $requestStack
+        private FactoryInterface $factory,
+        private EntityManager $em,
+        private RouterInterface $router,
+        private EventDispatcherInterface $dispatcher,
+        private AuthorizationCheckerInterface $authorizationChecker,
+        private PagesConfiguration $pagesConfiguration,
+        protected Pool $adminPool,
+        protected HgabkaUtils $utils,
+        protected RequestStack $requestStack,
     ) {
-        $this->factory = $factory;
-        $this->em = $em;
-        $this->router = $router;
-        $this->dispatcher = $dispatcher;
-        $this->authorizationChecker = $authorizationChecker;
-        $this->pagesConfiguration = $pagesConfiguration;
-        $this->adminPool = $adminPool;
         $this->nodeAdmin = $adminPool->getAdminByAdminCode('hgabka_node.admin.node');
-        $this->utils = $utils;
-        $this->requestStack = $requestStack;
     }
 
     /**
@@ -116,7 +69,7 @@ class ActionsMenuBuilder
             $menu->addChild(
                 'subaction.langversions',
                 [
-                ]
+                ],
             );
         }
         if (null !== $activeNodeVersion && $this->isEditableNode) {
@@ -128,7 +81,7 @@ class ActionsMenuBuilder
                         'data-keyboard' => 'true',
                         'data-target' => '#versions',
                     ],
-                ]
+                ],
             );
         }
 
@@ -136,9 +89,9 @@ class ActionsMenuBuilder
             new ConfigureActionMenuEvent(
                 $this->factory,
                 $menu,
-                $activeNodeVersion
+                $activeNodeVersion,
             ),
-            Events::CONFIGURE_SUB_ACTION_MENU
+            Events::CONFIGURE_SUB_ACTION_MENU,
         );
 
         return $menu;
@@ -164,11 +117,11 @@ class ActionsMenuBuilder
         $menu = $this->factory->createItem('root');
         $menu->setChildrenAttribute(
             'class',
-            'page-main-actions js-auto-collapse-buttons'
+            'page-main-actions js-auto-collapse-buttons',
         );
         $menu->setChildrenAttribute(
             'data-visible-buttons',
-            '3'
+            '3',
         );
 
         if (null === $activeNodeVersion) {
@@ -176,9 +129,9 @@ class ActionsMenuBuilder
                 new ConfigureActionMenuEvent(
                     $this->factory,
                     $menu,
-                    $activeNodeVersion
+                    $activeNodeVersion,
                 ),
-                Events::CONFIGURE_ACTION_MENU
+                Events::CONFIGURE_ACTION_MENU,
             );
 
             return $menu;
@@ -187,7 +140,7 @@ class ActionsMenuBuilder
         $activeNodeTranslation = $activeNodeVersion->getNodeTranslation();
         $node = $activeNodeTranslation->getNode();
         $queuedNodeTranslationAction = $this->em->getRepository(
-            QueuedNodeTranslationAction::class
+            QueuedNodeTranslationAction::class,
         )->findOneBy(['nodeTranslation' => $activeNodeTranslation]);
 
         $isFirst = true;
@@ -206,7 +159,7 @@ class ActionsMenuBuilder
                             'name' => 'save',
                         ],
                         'extras' => ['renderType' => 'button'],
-                    ]
+                    ],
                 );
                 if ($canRecopy) {
                     $menu->addChild(
@@ -218,7 +171,7 @@ class ActionsMenuBuilder
                                 'data-keyboard' => 'true',
                                 'data-target' => '#recopy',
                             ],
-                        ]
+                        ],
                     );
                 }
                 $isFirst = false;
@@ -238,13 +191,13 @@ class ActionsMenuBuilder
                 [
                     'uri' => $this->router->generate(
                         '_slug_preview',
-                        $previewParams
+                        $previewParams,
                     ),
                     'linkAttributes' => [
                         'target' => '_blank',
                         'class' => 'btn btn-default btn--raise-on-hover',
                     ],
-                ]
+                ],
             );
 
             if (empty($queuedNodeTranslationAction) && $canPublish) {
@@ -256,7 +209,7 @@ class ActionsMenuBuilder
                             'data-target' => '#pub',
                             'class' => 'btn btn--raise-on-hover' . ($isFirst ? ' btn-primary btn-save' : ' btn-default'),
                         ],
-                    ]
+                    ],
                 );
             }
         } else {
@@ -271,7 +224,7 @@ class ActionsMenuBuilder
                             'name' => 'save',
                         ],
                         'extras' => ['renderType' => 'button'],
-                    ]
+                    ],
                 );
                 $isFirst = false;
             }
@@ -290,20 +243,20 @@ class ActionsMenuBuilder
                     [
                         'uri' => $this->router->generate(
                             '_slug_preview',
-                            $previewParams
+                            $previewParams,
                         ),
                         'linkAttributes' => [
                             'target' => '_blank',
                             'class' => 'btn btn-default btn--raise-on-hover',
                         ],
-                    ]
+                    ],
                 );
 
                 if (empty($queuedNodeTranslationAction)
                     && $activeNodeTranslation->isOnline()
                     && $this->authorizationChecker->isGranted(
                         PermissionMap::PERMISSION_UNPUBLISH,
-                        $node
+                        $node,
                     )
                     && $this->nodeAdmin->hasAccess('unpublish')
                 ) {
@@ -316,7 +269,7 @@ class ActionsMenuBuilder
                                 'data-keyboard' => 'true',
                                 'data-target' => '#unpub',
                             ],
-                        ]
+                        ],
                     );
                 } elseif (empty($queuedNodeTranslationAction)
                     && !$activeNodeTranslation->isOnline()
@@ -331,7 +284,7 @@ class ActionsMenuBuilder
                                 'data-keyboard' => 'true',
                                 'data-target' => '#pub',
                             ],
-                        ]
+                        ],
                     );
                 }
 
@@ -346,7 +299,7 @@ class ActionsMenuBuilder
                                 'name' => 'saveasdraft',
                             ],
                             'extras' => ['renderType' => 'button'],
-                        ]
+                        ],
                     );
                     if ($canRecopy) {
                         $menu->addChild(
@@ -358,7 +311,7 @@ class ActionsMenuBuilder
                                     'data-keyboard' => 'true',
                                     'data-target' => '#recopy',
                                 ],
-                            ]
+                            ],
                         );
                     }
                 }
@@ -366,7 +319,7 @@ class ActionsMenuBuilder
         }
 
         if ($this->pagesConfiguration->getPossibleChildTypes(
-            $node->getRefEntityName()
+            $node->getRefEntityName(),
         )
             && $this->nodeAdmin->hasAccess('create')
         ) {
@@ -381,7 +334,7 @@ class ActionsMenuBuilder
                         'data-target' => '#add-subpage-modal',
                     ],
                     'extras' => ['renderType' => 'button'],
-                ]
+                ],
             );
         }
 
@@ -397,14 +350,14 @@ class ActionsMenuBuilder
                         'data-target' => '#duplicate-page-modal',
                     ],
                     'extras' => ['renderType' => 'button'],
-                ]
+                ],
             );
         }
 
         if ((null !== $node->getParent() || $node->getChildren()->isEmpty())
             && $this->authorizationChecker->isGranted(
                 PermissionMap::PERMISSION_DELETE,
-                $node
+                $node,
             )
             && $this->nodeAdmin->hasAccess('delete')
             && (empty($node->getInternalName()) || $this->authorizationChecker->isGranted('ROLE_SUPER_ADMIN'))
@@ -421,7 +374,7 @@ class ActionsMenuBuilder
                         'data-target' => '#delete-page-modal',
                     ],
                     'extras' => ['renderType' => 'button'],
-                ]
+                ],
             );
         }
 
@@ -429,9 +382,9 @@ class ActionsMenuBuilder
             new ConfigureActionMenuEvent(
                 $this->factory,
                 $menu,
-                $activeNodeVersion
+                $activeNodeVersion,
             ),
-            Events::CONFIGURE_ACTION_MENU
+            Events::CONFIGURE_ACTION_MENU,
         );
 
         return $menu;
@@ -446,7 +399,7 @@ class ActionsMenuBuilder
         $menu->setChildrenAttribute('id', 'page-main-actions-top');
         $menu->setChildrenAttribute(
             'class',
-            'page-main-actions page-main-actions--top'
+            'page-main-actions page-main-actions--top',
         );
 
         return $menu;
@@ -460,7 +413,7 @@ class ActionsMenuBuilder
         $menu = $this->factory->createItem('root');
         $menu->setChildrenAttribute(
             'class',
-            'page-main-actions js-auto-collapse-buttons'
+            'page-main-actions js-auto-collapse-buttons',
         );
         $menu->addChild(
             'action.addhomepage',
@@ -473,7 +426,7 @@ class ActionsMenuBuilder
                     'data-target' => '#add-homepage-modal',
                 ],
                 'extras' => ['renderType' => 'button'],
-            ]
+            ],
         );
 
         return $menu;
@@ -488,7 +441,7 @@ class ActionsMenuBuilder
         $menu->setChildrenAttribute('id', 'page-main-actions-top');
         $menu->setChildrenAttribute(
             'class',
-            'page-main-actions page-main-actions--top'
+            'page-main-actions page-main-actions--top',
         );
 
         return $menu;

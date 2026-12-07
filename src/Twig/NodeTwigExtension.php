@@ -19,33 +19,12 @@ use Twig\TwigFunction;
  */
 class NodeTwigExtension extends AbstractExtension
 {
-    /** @var HgabkaUtils */
-    protected $hgabkaUtils;
-
-    /**
-     * @var NodeMenu
-     */
-    private $nodeMenu;
-
-    /**
-     * @var RequestStack
-     */
-    private $requestStack;
-
-    /** @var NodeManager */
-    private $nodeManager;
-
     public function __construct(
-        NodeMenu $nodeMenu,
-        RequestStack $requestStack,
-        HgabkaUtils $hgabkaUtils,
-        NodeManager $nodeManager
-    ) {
-        $this->nodeMenu = $nodeMenu;
-        $this->requestStack = $requestStack;
-        $this->hgabkaUtils = $hgabkaUtils;
-        $this->nodeManager = $nodeManager;
-    }
+        private NodeMenu $nodeMenu,
+        private RequestStack $requestStack,
+        protected HgabkaUtils $hgabkaUtils,
+        private NodeManager $nodeManager,
+    ) {}
 
     /**
      * Returns a list of functions to add to the existing list.
@@ -109,7 +88,7 @@ class NodeTwigExtension extends AbstractExtension
             ),
             new TwigFunction(
                 'is_structure_node',
-                $this->isStructureNode(...)
+                $this->isStructureNode(...),
             ),
             new TwigFunction(
                 'file_exists',

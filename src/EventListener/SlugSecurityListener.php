@@ -13,28 +13,16 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 class SlugSecurityListener
 {
     /**
-     * @var AuthorizationCheckerInterface
-     */
-    protected $authorizationChecker;
-
-    /**
      * @var EntityManager
      */
     protected $em;
 
-    /**
-     * @var NodeMenu
-     */
-    protected $nodeMenu;
-
     public function __construct(
         EntityManager $entityManager,
-        AuthorizationCheckerInterface $authorizationChecker,
-        NodeMenu $nodeMenu
+        protected AuthorizationCheckerInterface $authorizationChecker,
+        protected NodeMenu $nodeMenu,
     ) {
         $this->em = $entityManager;
-        $this->authorizationChecker = $authorizationChecker;
-        $this->nodeMenu = $nodeMenu;
     }
 
     /**

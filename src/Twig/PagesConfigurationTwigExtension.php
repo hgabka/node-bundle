@@ -9,13 +9,7 @@ use Twig\TwigFunction;
 
 class PagesConfigurationTwigExtension extends AbstractExtension
 {
-    /** @var PagesConfiguration */
-    private $pagesConfiguration;
-
-    public function __construct(PagesConfiguration $pagesConfiguration)
-    {
-        $this->pagesConfiguration = $pagesConfiguration;
-    }
+    public function __construct(private PagesConfiguration $pagesConfiguration) {}
 
     /**
      * Returns a list of functions to add to the existing list.

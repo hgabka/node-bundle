@@ -8,15 +8,7 @@ use Twig\TwigFilter;
 
 class UrlReplaceTwigExtension extends AbstractExtension
 {
-    /**
-     * @var URLHelper
-     */
-    private $urlHelper;
-
-    public function __construct(URLHelper $urlHelper)
-    {
-        $this->urlHelper = $urlHelper;
-    }
+    public function __construct(private URLHelper $urlHelper) {}
 
     public function getFilters(): array
     {

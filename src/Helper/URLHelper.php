@@ -17,21 +17,6 @@ class URLHelper
     use URLValidator;
 
     /**
-     * @var EntityManager
-     */
-    private $em;
-
-    /**
-     * @var RouterInterface
-     */
-    private $router;
-
-    /**
-     * @var LoggerInterface
-     */
-    private $logger;
-
-    /**
      * @var null|array
      */
     private $nodeTranslationMap;
@@ -41,24 +26,13 @@ class URLHelper
      */
     private $mediaMap;
 
-    /**
-     * @var RequestStack
-     */
-    private $requestStack;
-
-    /**
-     * @var HgabkaUtils
-     */
-    private $hgabkaUtils;
-
-    public function __construct(EntityManager $em, RouterInterface $router, LoggerInterface $logger, RequestStack $requestStack, HgabkaUtils $hgabkaUtils)
-    {
-        $this->em = $em;
-        $this->router = $router;
-        $this->logger = $logger;
-        $this->requestStack = $requestStack;
-        $this->hgabkaUtils = $hgabkaUtils;
-    }
+    public function __construct(
+        private EntityManager $em,
+        private RouterInterface $router,
+        private LoggerInterface $logger,
+        private RequestStack $requestStack,
+        private HgabkaUtils $hgabkaUtils,
+    ) {}
 
     /**
      * Replace a given text, according to the node translation id and the multidomain site id.

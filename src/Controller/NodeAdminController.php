@@ -61,21 +61,6 @@ class NodeAdminController extends CRUDController
      */
     protected $em;
 
-    /** @var AclHelper */
-    protected $aclHelper;
-
-    /** @var Security */
-    protected $security;
-
-    /** @var AdminListFactory */
-    protected $adminListFactory;
-
-    /** @var EventDispatcherInterface */
-    protected $eventDispatcher;
-
-    /** @var ActionsMenuBuilder */
-    protected $actionsMenuBuilder;
-
     /**
      * @var string
      */
@@ -86,54 +71,20 @@ class NodeAdminController extends CRUDController
      */
     protected $user;
 
-    /** @var NodeVersionLockHelper */
-    protected $nodeVersionLockHelper;
-
-    /** @var NodeAdminPublisher */
-    protected $nodeAdminPublisher;
-
-    /** @var CloneHelper */
-    protected $cloneHelper;
-
-    /** @var ManagerRegistry */
-    protected $doctrine;
-
-    /** @var TranslatorInterface */
-    protected $translator;
-
-    /** @var RequestStack */
-    protected $requestStack;
-
-    /** @var UrlGeneratorInterface */
-    protected $router;
-
     public function __construct(
-        AclHelper $aclHelper,
-        Security $security,
-        AdminListFactory $adminListFactory,
-        EventDispatcherInterface $eventDispatcher,
-        ActionsMenuBuilder $actionsMenuBuilder,
-        NodeVersionLockHelper $nodeVersionLockHelper,
-        NodeAdminPublisher $nodeAdminPublisher,
-        CloneHelper $cloneHelper,
-        ManagerRegistry $doctrine,
-        TranslatorInterface $translator,
-        RequestStack $requestStack,
-        UrlGeneratorInterface $router,
-    ) {
-        $this->aclHelper = $aclHelper;
-        $this->security = $security;
-        $this->adminListFactory = $adminListFactory;
-        $this->eventDispatcher = $eventDispatcher;
-        $this->actionsMenuBuilder = $actionsMenuBuilder;
-        $this->nodeVersionLockHelper = $nodeVersionLockHelper;
-        $this->nodeAdminPublisher = $nodeAdminPublisher;
-        $this->cloneHelper = $cloneHelper;
-        $this->doctrine = $doctrine;
-        $this->translator = $translator;
-        $this->requestStack = $requestStack;
-        $this->router = $router;
-    }
+        protected AclHelper $aclHelper,
+        protected Security $security,
+        protected AdminListFactory $adminListFactory,
+        protected EventDispatcherInterface $eventDispatcher,
+        protected ActionsMenuBuilder $actionsMenuBuilder,
+        protected NodeVersionLockHelper $nodeVersionLockHelper,
+        protected NodeAdminPublisher $nodeAdminPublisher,
+        protected CloneHelper $cloneHelper,
+        protected ManagerRegistry $doctrine,
+        protected TranslatorInterface $translator,
+        protected RequestStack $requestStack,
+        protected UrlGeneratorInterface $router,
+    ) {}
 
     /**
      * @return array
@@ -154,7 +105,7 @@ class NodeAdminController extends CRUDController
             $this->locale,
             PermissionMap::PERMISSION_VIEW,
             $this->security,
-            $this->admin
+            $this->admin,
         );
 
         $locale = $this->locale;
@@ -184,7 +135,7 @@ class NodeAdminController extends CRUDController
         '/{id}/copyfromotherlanguage',
         name: 'HgabkaNodeBundle_nodes_copyfromotherlanguage',
         requirements: ['id' => '\d+'],
-        methods: ['GET']
+        methods: ['GET'],
     )]
     public function copyFromOtherLanguageAction(Request $request, int $id): Response
     {
@@ -216,9 +167,9 @@ class NodeAdminController extends CRUDController
                 $otherLanguageNodeTranslation,
                 $otherLanguageNodeNodeVersion,
                 $otherLanguagePage,
-                $originalLanguage
+                $originalLanguage,
             ),
-            Events::COPY_PAGE_TRANSLATION
+            Events::COPY_PAGE_TRANSLATION,
         );
 
         return $this->redirect($this->generateUrl('HgabkaNodeBundle_nodes_edit', ['id' => $id]));
@@ -228,7 +179,7 @@ class NodeAdminController extends CRUDController
         '/{id}/recopyfromotherlanguage',
         name: 'HgabkaNodeBundle_nodes_recopyfromotherlanguage',
         requirements: ['id' => '\d+'],
-        methods: ['POST']
+        methods: ['POST'],
     )]
     public function recopyFromOtherLanguageAction(Request $request, int $id): Response
     {
@@ -260,9 +211,9 @@ class NodeAdminController extends CRUDController
                 $otherLanguageNodeTranslation,
                 $otherLanguageNodeNodeVersion,
                 $otherLanguagePage,
-                $otherLanguageNodeTranslation->getLang()
+                $otherLanguageNodeTranslation->getLang(),
             ),
-            Events::RECOPY_PAGE_TRANSLATION
+            Events::RECOPY_PAGE_TRANSLATION,
         );
 
         return $this->redirect($this->generateUrl('HgabkaNodeBundle_nodes_edit', ['id' => $id, 'subaction' => NodeVersion::DRAFT_VERSION]));
@@ -272,7 +223,7 @@ class NodeAdminController extends CRUDController
         '/{id}/createemptypage',
         name: 'HgabkaNodeBundle_nodes_createemptypage',
         requirements: ['id' => '\d+'],
-        methods: ['GET']
+        methods: ['GET'],
     )]
     public function createEmptyPageAction(Request $request, int $id): Response
     {
@@ -297,7 +248,7 @@ class NodeAdminController extends CRUDController
 
         $this->eventDispatcher->dispatch(
             new NodeEvent($node, $nodeTranslation, $nodeVersion, $myLanguagePage),
-            Events::ADD_EMPTY_PAGE_TRANSLATION
+            Events::ADD_EMPTY_PAGE_TRANSLATION,
         );
 
         return $this->redirect($this->generateUrl('HgabkaNodeBundle_nodes_edit', ['id' => $id]));
@@ -307,7 +258,7 @@ class NodeAdminController extends CRUDController
         '/{id}/publish',
         name: 'HgabkaNodeBundle_nodes_publish',
         requirements: ['id' => '\d+'],
-        methods: ['GET', 'POST']
+        methods: ['GET', 'POST'],
     )]
     public function publishAction(Request $request, int $id): Response
     {
@@ -321,23 +272,23 @@ class NodeAdminController extends CRUDController
 
         if (\Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'pub_date')) {
             $date = new DateTimeImmutable(
-                \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'pub_date') . ' ' . \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'pub_time')
+                \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'pub_date') . ' ' . \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'pub_time'),
             );
             $this->nodeAdminPublisher->publishLater(
                 $nodeTranslation,
-                $date
+                $date,
             );
             $this->addFlash(
                 FlashTypes::SUCCESS,
-                $this->translator->trans('hg_node.admin.publish.flash.success_scheduled')
+                $this->translator->trans('hg_node.admin.publish.flash.success_scheduled'),
             );
         } else {
             $this->nodeAdminPublisher->publish(
-                $nodeTranslation
+                $nodeTranslation,
             );
             $this->addFlash(
                 FlashTypes::SUCCESS,
-                $this->translator->trans('hg_node.admin.publish.flash.success_published')
+                $this->translator->trans('hg_node.admin.publish.flash.success_published'),
             );
         }
 
@@ -348,7 +299,7 @@ class NodeAdminController extends CRUDController
         '/{id}/unpublish',
         name: 'HgabkaNodeBundle_nodes_unpublish',
         requirements: ['id' => '\d+'],
-        methods: ['GET', 'POST']
+        methods: ['GET', 'POST'],
     )]
     public function unPublishAction(Request $request, int $id): Response
     {
@@ -365,13 +316,13 @@ class NodeAdminController extends CRUDController
             $this->nodeAdminPublisher->unPublishLater($nodeTranslation, $date);
             $this->addFlash(
                 FlashTypes::SUCCESS,
-                $this->translator->trans('hg_node.admin.unpublish.flash.success_scheduled')
+                $this->translator->trans('hg_node.admin.unpublish.flash.success_scheduled'),
             );
         } else {
             $this->nodeAdminPublisher->unPublish($nodeTranslation);
             $this->addFlash(
                 FlashTypes::SUCCESS,
-                $this->translator->trans('hg_node.admin.unpublish.flash.success_unpublished')
+                $this->translator->trans('hg_node.admin.unpublish.flash.success_unpublished'),
             );
         }
 
@@ -382,7 +333,7 @@ class NodeAdminController extends CRUDController
         '/{id}/unschedulepublish',
         name: 'HgabkaNodeBundle_nodes_unschedule_publish',
         requirements: ['id' => '\d+'],
-        methods: ['GET', 'POST']
+        methods: ['GET', 'POST'],
     )]
     public function unSchedulePublishAction(Request $request, int $id): Response
     {
@@ -397,7 +348,7 @@ class NodeAdminController extends CRUDController
 
         $this->addFlash(
             FlashTypes::SUCCESS,
-            $this->translator->trans('hg_node.admin.unschedule.flash.success')
+            $this->translator->trans('hg_node.admin.unschedule.flash.success'),
         );
 
         return $this->redirect($this->generateUrl('HgabkaNodeBundle_nodes_edit', ['id' => $id]));
@@ -407,7 +358,7 @@ class NodeAdminController extends CRUDController
         '/{id}/delete',
         name: 'HgabkaNodeBundle_nodes_delete',
         requirements: ['id' => '\d+'],
-        methods: ['POST']
+        methods: ['POST'],
     )]
     public function deleteAction(Request $request): Response
     {
@@ -425,7 +376,7 @@ class NodeAdminController extends CRUDController
         if (!empty($node->getInternalName()) && !$this->security->isGranted('ROLE_SUPER_ADMIN')) {
             $this->addFlash(
                 FlashTypes::ERROR,
-                $this->translator->trans('hg_node.admin.delete.flash.not_possible')
+                $this->translator->trans('hg_node.admin.delete.flash.not_possible'),
             );
 
             return $this->redirectToRoute('HgabkaNodeBundle_nodes_edit', ['id' => $node->getId()]);
@@ -437,7 +388,7 @@ class NodeAdminController extends CRUDController
 
         $this->eventDispatcher->dispatch(
             new NodeEvent($node, $nodeTranslation, $nodeVersion, $page),
-            Events::PRE_DELETE
+            Events::PRE_DELETE,
         );
 
         $node->setDeleted(true);
@@ -455,7 +406,7 @@ class NodeAdminController extends CRUDController
             if ($nodeParent) {
                 $url = $this->router->generate(
                     'HgabkaNodeBundle_nodes_edit',
-                    ['id' => $nodeParent->getId()]
+                    ['id' => $nodeParent->getId()],
                 );
             } else {
                 $url = $this->admin->generateUrl('list');
@@ -465,7 +416,7 @@ class NodeAdminController extends CRUDController
 
         $this->addFlash(
             FlashTypes::SUCCESS,
-            $this->translator->trans('hg_node.admin.delete.flash.success')
+            $this->translator->trans('hg_node.admin.delete.flash.success'),
         );
 
         return $response;
@@ -475,7 +426,7 @@ class NodeAdminController extends CRUDController
         '/{id}/duplicate',
         name: 'HgabkaNodeBundle_nodes_duplicate',
         requirements: ['id' => '\d+'],
-        methods: ['POST']
+        methods: ['POST'],
     )]
     public function duplicateAction(Request $request, int $id): Response
     {
@@ -515,7 +466,7 @@ class NodeAdminController extends CRUDController
         $nodeNewPage = $this->em->getRepository(Node::class)->createNodeFor(
             $newPage,
             $this->locale,
-            $this->user
+            $this->user,
         );
 
         $nodeTranslation = $nodeNewPage->getNodeTranslation($this->locale, true);
@@ -529,11 +480,11 @@ class NodeAdminController extends CRUDController
 
         $this->addFlash(
             FlashTypes::SUCCESS,
-            $this->translator->trans('hg_node.admin.duplicate.flash.success')
+            $this->translator->trans('hg_node.admin.duplicate.flash.success'),
         );
 
         return $this->redirect(
-            $this->generateUrl('HgabkaNodeBundle_nodes_edit', ['id' => $nodeNewPage->getId()])
+            $this->generateUrl('HgabkaNodeBundle_nodes_edit', ['id' => $nodeNewPage->getId()]),
         );
     }
 
@@ -541,7 +492,7 @@ class NodeAdminController extends CRUDController
         '/{id}/revert',
         name: 'HgabkaNodeBundle_nodes_revert',
         requirements: ['id' => '\d+'],
-        methods: ['GET']
+        methods: ['GET'],
     )]
     public function revertAction(Request $request, int $id): Response
     {
@@ -579,7 +530,7 @@ class NodeAdminController extends CRUDController
             $nodeTranslation,
             $this->user,
             $nodeVersion,
-            'draft'
+            'draft',
         );
 
         $nodeTranslation->setTitle($clonedPage->getTitle());
@@ -593,14 +544,14 @@ class NodeAdminController extends CRUDController
                 $newNodeVersion,
                 $clonedPage,
                 $nodeVersion,
-                $page
+                $page,
             ),
-            Events::REVERT
+            Events::REVERT,
         );
 
         $this->addFlash(
             FlashTypes::SUCCESS,
-            $this->translator->trans('hg_node.admin.revert.flash.success')
+            $this->translator->trans('hg_node.admin.revert.flash.success'),
         );
 
         return $this->redirect(
@@ -609,8 +560,8 @@ class NodeAdminController extends CRUDController
                 [
                     'id' => $id,
                     'subaction' => 'draft',
-                ]
-            )
+                ],
+            ),
         );
     }
 
@@ -618,7 +569,7 @@ class NodeAdminController extends CRUDController
         '/{id}/add',
         name: 'HgabkaNodeBundle_nodes_add',
         requirements: ['id' => '\d+'],
-        methods: ['POST']
+        methods: ['POST'],
     )]
     public function addAction(Request $request, int $id): Response
     {
@@ -644,7 +595,7 @@ class NodeAdminController extends CRUDController
                                 ->createNodeFor($newPage, $this->locale, $this->user);
         $nodeTranslation = $nodeNewPage->getNodeTranslation(
             $this->locale,
-            true
+            true,
         );
         $weight = $this->em->getRepository(NodeTranslation::class)
                            ->getMaxChildrenWeight($parentNode, $this->locale) + 1;
@@ -666,23 +617,23 @@ class NodeAdminController extends CRUDController
                 $nodeNewPage,
                 $nodeTranslation,
                 $nodeVersion,
-                $newPage
+                $newPage,
             ),
-            Events::ADD_NODE
+            Events::ADD_NODE,
         );
 
         return $this->redirect(
             $this->generateUrl(
                 'HgabkaNodeBundle_nodes_edit',
-                ['id' => $nodeNewPage->getId()]
-            )
+                ['id' => $nodeNewPage->getId()],
+            ),
         );
     }
 
     #[Route(
         'add-homepage',
         name: 'HgabkaNodeBundle_nodes_add_homepage',
-        methods: ['POST']
+        methods: ['POST'],
     )]
     public function addHomepageAction(Request $request, ACLPermissionCreatorService $ACLPermissionCreator): Response
     {
@@ -700,7 +651,7 @@ class NodeAdminController extends CRUDController
                                 ->createNodeFor($newPage, $this->locale, $this->user);
         $nodeTranslation = $nodeNewPage->getNodeTranslation(
             $this->locale,
-            true
+            true,
         );
         $this->em->flush();
 
@@ -715,23 +666,23 @@ class NodeAdminController extends CRUDController
                 $nodeNewPage,
                 $nodeTranslation,
                 $nodeVersion,
-                $newPage
+                $newPage,
             ),
-            Events::ADD_NODE
+            Events::ADD_NODE,
         );
 
         return $this->redirect(
             $this->generateUrl(
                 'HgabkaNodeBundle_nodes_edit',
-                ['id' => $nodeNewPage->getId()]
-            )
+                ['id' => $nodeNewPage->getId()],
+            ),
         );
     }
 
     #[Route(
         '/reorder',
         name: 'HgabkaNodeBundle_nodes_reorder',
-        methods: ['POST']
+        methods: ['POST'],
     )]
     public function reorderAction(Request $request): Response
     {
@@ -768,7 +719,7 @@ class NodeAdminController extends CRUDController
 
                 $this->eventDispatcher->dispatch(
                     new NodeEvent($node, $nodeTranslation, $nodeVersion, $page),
-                    Events::PRE_PERSIST
+                    Events::PRE_PERSIST,
                 );
 
                 $nodeTranslation->setWeight($weight);
@@ -777,7 +728,7 @@ class NodeAdminController extends CRUDController
 
                 $this->eventDispatcher->dispatch(
                     new NodeEvent($node, $nodeTranslation, $nodeVersion, $page),
-                    Events::POST_PERSIST
+                    Events::POST_PERSIST,
                 );
 
                 ++$weight;
@@ -787,7 +738,7 @@ class NodeAdminController extends CRUDController
         return new JsonResponse(
             [
                 'Success' => 'The node-translations for [' . $this->locale . '] have got new weight values',
-            ]
+            ],
         );
     }
 
@@ -802,7 +753,7 @@ class NodeAdminController extends CRUDController
         '/{id}/{subaction}',
         name: 'HgabkaNodeBundle_nodes_edit',
         requirements: ['id' => '\d+'],
-        methods: ['GET', 'POST']
+        methods: ['GET', 'POST'],
     )]
     public function editCustomAction(Request $request, int $id, string $subaction = 'public'): Response
     {
@@ -823,7 +774,7 @@ class NodeAdminController extends CRUDController
         $tabPane = new TabPane(
             'todo',
             $request,
-            $this->container->get('form.factory')
+            $this->container->get('form.factory'),
         );
 
         $nodeTranslation = $node->getNodeTranslation($this->locale, true);
@@ -847,7 +798,7 @@ class NodeAdminController extends CRUDController
             $nodeVersion = $this->createDraftVersion(
                 $page,
                 $nodeTranslation,
-                $nodeVersion
+                $nodeVersion,
             );
             $draftNodeVersion = $nodeVersion;
         } elseif ($draft) {
@@ -861,12 +812,12 @@ class NodeAdminController extends CRUDController
                 $thresholdDate = date(
                     'Y-m-d H:i:s',
                     time() - $this->getParameter(
-                        'hgabka_node.version_timeout'
-                    )
+                        'hgabka_node.version_timeout',
+                    ),
                 );
                 $updatedDate = date(
                     'Y-m-d H:i:s',
-                    strtotime($nodeVersion->getUpdated()->format('Y-m-d H:i:s'))
+                    strtotime($nodeVersion->getUpdated()->format('Y-m-d H:i:s')),
                 );
                 if ($thresholdDate >= $updatedDate || $nodeVersionIsLocked) {
                     $page = $nodeVersion->getRef($this->em);
@@ -876,13 +827,13 @@ class NodeAdminController extends CRUDController
                                 $page,
                                 $nodeTranslation,
                                 $nodeVersion,
-                                $this->user
+                                $this->user,
                             );
                     } else {
                         $this->createDraftVersion(
                             $page,
                             $nodeTranslation,
-                            $nodeVersion
+                            $nodeVersion,
                         );
                     }
                 }
@@ -909,7 +860,7 @@ class NodeAdminController extends CRUDController
             'menunodetranslation',
             NodeMenuTabTranslationAdminType::class,
             $nodeTranslation,
-            ['slugable' => !$isStructureNode]
+            ['slugable' => !$isStructureNode],
         );
         $menuWidget->addType('menunode', NodeMenuTabAdminType::class, $node, ['available_in_nav' => !$isStructureNode]);
         $tabPane->addTab(new Tab('hg_node.tab.menu.title', $menuWidget));
@@ -921,9 +872,9 @@ class NodeAdminController extends CRUDController
                 $page,
                 $node,
                 $nodeTranslation,
-                $nodeVersion
+                $nodeVersion,
             ),
-            Events::ADAPT_FORM
+            Events::ADAPT_FORM,
         );
 
         $tabPane->buildForm();
@@ -935,7 +886,7 @@ class NodeAdminController extends CRUDController
             if ($tabPane->isValid() && !$request->isXmlHttpRequest()) {
                 $this->eventDispatcher->dispatch(
                     new NodeEvent($node, $nodeTranslation, $nodeVersion, $page),
-                    Events::PRE_PERSIST
+                    Events::PRE_PERSIST,
                 );
 
                 $nodeTranslation->setTitle($page->getTitle());
@@ -953,18 +904,18 @@ class NodeAdminController extends CRUDController
 
                 $this->eventDispatcher->dispatch(
                     new NodeEvent($node, $nodeTranslation, $nodeVersion, $page),
-                    Events::POST_PERSIST
+                    Events::POST_PERSIST,
                 );
 
                 if ($nodeVersionIsLocked) {
                     $this->addFlash(
                         FlashTypes::SUCCESS,
-                        $this->translator->trans('hg_node.admin.edit.flash.locked_success')
+                        $this->translator->trans('hg_node.admin.edit.flash.locked_success'),
                     );
                 } else {
                     $this->addFlash(
                         FlashTypes::SUCCESS,
-                        $this->translator->trans('hg_node.admin.edit.flash.success')
+                        $this->translator->trans('hg_node.admin.edit.flash.success'),
                     );
                 }
 
@@ -975,26 +926,26 @@ class NodeAdminController extends CRUDController
                 ];
                 $params = array_merge(
                     $params,
-                    $tabPane->getExtraParams($request)
+                    $tabPane->getExtraParams($request),
                 );
 
                 return $this->redirect(
                     $this->generateUrl(
                         'HgabkaNodeBundle_nodes_edit',
-                        $params
-                    )
+                        $params,
+                    ),
                 );
             }
         }
 
         $nodeVersions = $this->em->getRepository(
-            NodeVersion::class
+            NodeVersion::class,
         )->findBy(
             ['nodeTranslation' => $nodeTranslation],
-            ['updated' => 'ASC']
+            ['updated' => 'ASC'],
         );
         $queuedNodeTranslationAction = $this->em->getRepository(
-            QueuedNodeTranslationAction::class
+            QueuedNodeTranslationAction::class,
         )->findOneBy(['nodeTranslation' => $nodeTranslation]);
 
         $params = [
@@ -1020,7 +971,7 @@ class NodeAdminController extends CRUDController
     #[Route(
         'checkNodeVersionLock/{id}/{public}',
         name: 'HgabkaNodeBundle_nodes_versionlock_check',
-        requirements: ['id' => '\d+', 'public' => '(0|1)']
+        requirements: ['id' => '\d+', 'public' => '(0|1)'],
     )]
     public function checkNodeVersionLockAction(Request $request, NodeVersionLockHelper $nodeVersionLockHelper, int $id, int $public): Response
     {
@@ -1100,14 +1051,14 @@ class NodeAdminController extends CRUDController
         // @var NodeVersion $publicNodeVersion
 
         $publicNodeVersion = $this->em->getRepository(
-            NodeVersion::class
+            NodeVersion::class,
         )->createNodeVersionFor(
             $publicPage,
             $nodeTranslation,
             $this->user,
             $nodeVersion->getOrigin(),
             'public',
-            $nodeVersion->getCreated()
+            $nodeVersion->getCreated(),
         );
 
         $nodeTranslation->setPublicNodeVersion($publicNodeVersion);
@@ -1124,9 +1075,9 @@ class NodeAdminController extends CRUDController
                 $nodeTranslation->getNode(),
                 $nodeTranslation,
                 $nodeVersion,
-                $page
+                $page,
             ),
-            Events::CREATE_DRAFT_VERSION
+            Events::CREATE_DRAFT_VERSION,
         );
 
         return $nodeVersion;
@@ -1161,7 +1112,7 @@ class NodeAdminController extends CRUDController
         foreach ($children as $childNode) {
             $childNodeTranslation = $childNode->getNodeTranslation(
                 $this->locale,
-                true
+                true,
             );
 
             $childNodeVersion = $childNodeTranslation->getPublicNodeVersion();
@@ -1172,9 +1123,9 @@ class NodeAdminController extends CRUDController
                     $childNode,
                     $childNodeTranslation,
                     $childNodeVersion,
-                    $childNodePage
+                    $childNodePage,
                 ),
-                Events::PRE_DELETE
+                Events::PRE_DELETE,
             );
 
             $childNode->setDeleted(true);
@@ -1188,9 +1139,9 @@ class NodeAdminController extends CRUDController
                     $childNode,
                     $childNodeTranslation,
                     $childNodeVersion,
-                    $childNodePage
+                    $childNodePage,
                 ),
-                Events::POST_DELETE
+                Events::POST_DELETE,
             );
         }
     }
@@ -1247,19 +1198,19 @@ class NodeAdminController extends CRUDController
         if ($parentNode) {
             $parentNodeTranslation = $parentNode->getNodeTranslation(
                 $this->locale,
-                true
+                true,
             );
             $parentsAreOk = false;
 
             if ($parentNodeTranslation) {
                 $parentsAreOk = $this->em->getRepository(
-                    NodeTranslation::class
+                    NodeTranslation::class,
                 )->hasParentNodeTranslationsForLanguage(
                     $node->getParent()->getNodeTranslation(
                         $this->locale,
-                        true
+                        true,
                     ),
-                    $this->locale
+                    $this->locale,
                 );
             }
         } else {
@@ -1271,10 +1222,10 @@ class NodeAdminController extends CRUDController
             [
                 'node' => $node,
                 'nodeTranslations' => $node->getNodeTranslations(
-                    true
+                    true,
                 ),
                 'copyfromotherlanguages' => $parentsAreOk,
-            ]
+            ],
         );
     }
 }
