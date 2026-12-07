@@ -103,7 +103,7 @@ class NodeAdminPublisher
         $nodeTranslation
             ->setOnline(true)
             ->setPublicNodeVersion($nodeVersion)
-            ->setUpdated(new \DateTime());
+            ->setUpdated(new \DateTimeImmutable());
         $this->em->persist($nodeTranslation);
         $this->em->flush();
 
@@ -118,11 +118,11 @@ class NodeAdminPublisher
 
     /**
      * @param NodeTranslation $nodeTranslation The NodeTranslation
-     * @param \DateTime       $date            The date to publish
+     * @param \DateTimeImmutable       $date            The date to publish
      *
      * @throws AccessDeniedException
      */
-    public function publishLater(NodeTranslation $nodeTranslation, \DateTime $date)
+    public function publishLater(NodeTranslation $nodeTranslation, \DateTimeImmutable $date)
     {
         $node = $nodeTranslation->getNode();
         if (false === $this->authorizationChecker->isGranted(PermissionMap::PERMISSION_PUBLISH, $node)) {
@@ -175,11 +175,11 @@ class NodeAdminPublisher
 
     /**
      * @param NodeTranslation $nodeTranslation The NodeTranslation
-     * @param \DateTime       $date            The date to unpublish
+     * @param \DateTimeImmutable       $date            The date to unpublish
      *
      * @throws AccessDeniedException
      */
-    public function unPublishLater(NodeTranslation $nodeTranslation, \DateTime $date)
+    public function unPublishLater(NodeTranslation $nodeTranslation, \DateTimeImmutable $date)
     {
         $node = $nodeTranslation->getNode();
         if (false === $this->authorizationChecker->isGranted(PermissionMap::PERMISSION_UNPUBLISH, $node)) {
@@ -242,7 +242,7 @@ class NodeAdminPublisher
 
         $nodeVersion
             ->setOwner($user)
-            ->setCreated(new \DateTime())
+            ->setCreated(new \DateTimeImmutable())
             ->setOrigin($newNodeVersion);
 
         $this->em->persist($newNodeVersion);

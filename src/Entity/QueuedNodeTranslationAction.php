@@ -2,7 +2,7 @@
 
 namespace Hgabka\NodeBundle\Entity;
 
-use DateTime;
+use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Hgabka\UtilsBundle\Entity\EntityInterface;
 use Hgabka\UtilsBundle\Model\AbstractUser;
@@ -29,8 +29,8 @@ class QueuedNodeTranslationAction implements EntityInterface
 
     protected ?AbstractUser $user = null;
 
-    #[ORM\Column(name: '`date`', type: 'datetime')]
-    protected ?DateTime $date = null;
+    #[ORM\Column(name: '`date`', type: 'datetime_immutable')]
+    protected ?DateTimeImmutable $date = null;
 
     public function getId(): ?int
     {
@@ -80,14 +80,14 @@ class QueuedNodeTranslationAction implements EntityInterface
         return $this->user;
     }
 
-    public function setDate(?DateTime $date): self
+    public function setDate(?DateTimeImmutable $date): self
     {
         $this->date = $date;
 
         return $this;
     }
 
-    public function getDate(): ?DateTime
+    public function getDate(): ?DateTimeImmutable
     {
         return $this->date;
     }

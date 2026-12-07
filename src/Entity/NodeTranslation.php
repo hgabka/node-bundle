@@ -56,11 +56,11 @@ class NodeTranslation implements EntityInterface
     #[ORM\Column(name: 'weight', type: 'smallint', nullable: true)]
     protected ?int $weight = null;
 
-    #[ORM\Column(name: 'created', type: 'datetime', nullable: true)]
-    protected ?\DateTime $created = null;
+    #[ORM\Column(name: 'created', type: 'datetime_immutable', nullable: true)]
+    protected ?\DateTimeImmutable $created = null;
 
-    #[ORM\Column(name: 'updated', type: 'datetime', nullable: true)]
-    protected ?\DateTime $updated = null;
+    #[ORM\Column(name: 'updated', type: 'datetime_immutable', nullable: true)]
+    protected ?\DateTimeImmutable $updated = null;
 
     /**
      * contructor.
@@ -68,8 +68,8 @@ class NodeTranslation implements EntityInterface
     public function __construct()
     {
         $this->nodeVersions = new ArrayCollection();
-        $this->setCreated(new \DateTime());
-        $this->setUpdated(new \DateTime());
+        $this->setCreated(new \DateTimeImmutable());
+        $this->setUpdated(new \DateTimeImmutable());
     }
 
     public function getId(): ?int
@@ -286,24 +286,24 @@ class NodeTranslation implements EntityInterface
         return $this->weight;
     }
 
-    public function getCreated(): ?\DateTime
+    public function getCreated(): ?\DateTimeImmutable
     {
         return $this->created;
     }
 
-    public function setCreated(?\DateTime $created): self
+    public function setCreated(?\DateTimeImmutable $created): self
     {
         $this->created = $created;
 
         return $this;
     }
 
-    public function getUpdated(): ?\DateTime
+    public function getUpdated(): ?\DateTimeImmutable
     {
         return $this->updated;
     }
 
-    public function setUpdated(?\DateTime $updated): self
+    public function setUpdated(?\DateTimeImmutable $updated): self
     {
         $this->updated = $updated;
 

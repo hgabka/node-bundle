@@ -2,7 +2,7 @@
 
 namespace Hgabka\NodeBundle\Controller;
 
-use DateTime;
+use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManager;
 use Doctrine\Persistence\ManagerRegistry;
@@ -320,7 +320,7 @@ class NodeAdminController extends CRUDController
         $request = $this->requestStack->getCurrentRequest();
 
         if (\Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'pub_date')) {
-            $date = new \DateTime(
+            $date = new \DateTimeImmutable(
                 \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'pub_date') . ' ' . \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'pub_time')
             );
             $this->nodeAdminPublisher->publishLater(
@@ -361,7 +361,7 @@ class NodeAdminController extends CRUDController
         $request = $this->requestStack->getCurrentRequest();
 
         if (\Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'unpub_date')) {
-            $date = new \DateTime(\Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'unpub_date') . ' ' . \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'unpub_time'));
+            $date = new \DateTimeImmutable(\Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'unpub_date') . ' ' . \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'unpub_time'));
             $this->nodeAdminPublisher->unPublishLater($nodeTranslation, $date);
             $this->addFlash(
                 FlashTypes::SUCCESS,
@@ -942,7 +942,7 @@ class NodeAdminController extends CRUDController
                 if ($isStructureNode) {
                     $nodeTranslation->setSlug('');
                 }
-                $nodeVersion->setUpdated(new DateTime());
+                $nodeVersion->setUpdated(new DateTimeImmutable());
                 if ('public' === $nodeVersion->getType()) {
                     $nodeTranslation->setUpdated($nodeVersion->getUpdated());
                 }
@@ -1117,7 +1117,7 @@ class NodeAdminController extends CRUDController
         $nodeTranslation->setPublicNodeVersion($publicNodeVersion);
         $nodeVersion->setType('draft');
         $nodeVersion->setOrigin($publicNodeVersion);
-        $nodeVersion->setCreated(new DateTime());
+        $nodeVersion->setCreated(new DateTimeImmutable());
 
         $this->em->persist($nodeTranslation);
         $this->em->persist($nodeVersion);

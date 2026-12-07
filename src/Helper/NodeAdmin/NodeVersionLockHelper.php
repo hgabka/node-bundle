@@ -80,7 +80,7 @@ class NodeVersionLockHelper
         $lock->setOwner($user->getUserIdentifier());
         $lock->setNodeTranslation($nodeTranslation);
         $lock->setPublicVersion($isPublicVersion);
-        $lock->setCreatedAt(new \DateTime());
+        $lock->setCreatedAt(new \DateTimeImmutable());
 
         $this->objectManager->persist($lock);
         $this->objectManager->flush();

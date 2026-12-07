@@ -2,7 +2,7 @@
 
 namespace Hgabka\NodeBundle\Repository;
 
-use DateTime;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityRepository;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
@@ -33,7 +33,7 @@ class NodeVersionRepository extends EntityRepository
      * @param BaseUser         $owner           The user
      * @param NodeVersion      $origin          The nodeVersion this nodeVersion originated from
      * @param string           $type            (public|draft)
-     * @param DateTime         $created         The date this node version is created
+     * @param DateTimeImmutable         $created         The date this node version is created
      *
      * @return NodeVersion
      */

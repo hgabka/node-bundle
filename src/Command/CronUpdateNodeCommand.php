@@ -44,7 +44,7 @@ class CronUpdateNodeCommand extends Command
 
         if (\count($queuedNodeTranslationActions)) {
             foreach ($queuedNodeTranslationActions as $queuedNodeTranslationAction) {
-                $now = new \DateTime();
+                $now = new \DateTimeImmutable();
                 if ($queuedNodeTranslationAction->getDate()->getTimestamp() < $now->getTimestamp()) {
                     $action = $queuedNodeTranslationAction->getAction();
 
