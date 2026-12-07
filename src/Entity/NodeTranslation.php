@@ -5,8 +5,8 @@ namespace Hgabka\NodeBundle\Entity;
 use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping as ORM;
+use Doctrine\Persistence\ObjectManager;
 use Hgabka\NodeBundle\Form\NodeTranslationAdminType;
 use Hgabka\NodeBundle\Repository\NodeTranslationRepository;
 use Hgabka\UtilsBundle\Entity\EntityInterface;
@@ -250,12 +250,12 @@ class NodeTranslation implements EntityInterface
     }
 
     /**
-     * @param EntityManagerInterface $em   The entity manager
-     * @param string                 $type The type
+     * @param ObjectManager $em   The entity manager
+     * @param string        $type The type
      *
      * @return null|object
      */
-    public function getRef(EntityManagerInterface $em, string $type = 'public'): mixed
+    public function getRef(ObjectManager $em, string $type = 'public'): mixed
     {
         $nodeVersion = $this->getNodeVersion($type);
         if ($nodeVersion) {

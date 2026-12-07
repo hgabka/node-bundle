@@ -11,6 +11,8 @@ use Hgabka\UtilsBundle\Helper\ClassLookup;
 
 /**
  * NodeRepository.
+ *
+ * @extends EntityRepository<NodeVersion>
  */
 class NodeVersionRepository extends EntityRepository
 {
