@@ -73,7 +73,7 @@ class NodeSearchFilterType extends AbstractORMFilterType
     /**
      * @return string
      */
-    public function getTemplate()
+    public function getTemplate(): string
     {
         return '@HgabkaNode/FilterType/nodeSearchFilter.html.twig';
     }

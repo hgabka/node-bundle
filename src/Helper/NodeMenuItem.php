@@ -69,7 +69,7 @@ class NodeMenuItem
     /**
      * @return Node
      */
-    public function getNode()
+    public function getNode(): Node
     {
         return $this->node;
     }
@@ -77,7 +77,7 @@ class NodeMenuItem
     /**
      * @return NodeTranslation
      */
-    public function getNodeTranslation()
+    public function getNodeTranslation(): NodeTranslation
     {
         return $this->nodeTranslation;
     }
@@ -98,7 +98,7 @@ class NodeMenuItem
     /**
      * @return bool
      */
-    public function getOnline()
+    public function getOnline(): bool
     {
         $nodeTranslation = $this->getNodeTranslation();
         if ($nodeTranslation) {
@@ -111,7 +111,7 @@ class NodeMenuItem
     /**
      * @return null|string
      */
-    public function getSlugPart()
+    public function getSlugPart(): ?string
     {
         $nodeTranslation = $this->getNodeTranslation();
         if ($nodeTranslation) {
@@ -124,7 +124,7 @@ class NodeMenuItem
     /**
      * @return string
      */
-    public function getSlug()
+    public function getSlug(): string
     {
         return $this->getUrl();
     }
@@ -132,7 +132,7 @@ class NodeMenuItem
     /**
      * @return string
      */
-    public function getUrl()
+    public function getUrl(): ?string
     {
         $nodeTranslation = $this->getNodeTranslation();
         if ($nodeTranslation) {
@@ -145,7 +145,7 @@ class NodeMenuItem
     /**
      * @return null|NodeMenuItem
      */
-    public function getParent()
+    public function getParent(): ?NodeMenuItem
     {
         if (false === $this->parent) {
             // We need to calculate the parent
@@ -168,7 +168,7 @@ class NodeMenuItem
      *
      * @return null|NodeMenuItem
      */
-    public function getParentOfClass($class)
+    public function getParentOfClass($class): ?NodeMenuItem
     {
         // Check for namespace alias
         if (false !== strpos($class, ':')) {
@@ -205,7 +205,7 @@ class NodeMenuItem
      *
      * @return NodeMenuItem[]
      */
-    public function getChildren($includeHiddenFromNav = true)
+    public function getChildren($includeHiddenFromNav = true): array
     {
         if (null === $this->children) {
             $children = $this->menu->getChildren($this->node, true);
@@ -257,7 +257,7 @@ class NodeMenuItem
      *
      * @return NodeMenuItem
      */
-    public function getChildOfClass($class)
+    public function getChildOfClass($class): ?NodeMenuItem
     {
         // Check for namespace alias
         if (false !== strpos($class, ':')) {
@@ -276,7 +276,7 @@ class NodeMenuItem
     /**
      * @return HasNodeInterface
      */
-    public function getPage()
+    public function getPage(): ?HasNodeInterface
     {
         return $this->getNodeTranslation()->getPublicNodeVersion()->getRef($this->em);
     }

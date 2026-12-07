@@ -33,7 +33,7 @@ class NodeRepository extends NestedTreeRepository
         $permission,
         AclHelper $aclHelper,
         $includeHiddenFromNav = false
-    ) {
+    ): array {
         $result = $this->getChildNodes(
             null,
             $lang,
@@ -64,7 +64,7 @@ class NodeRepository extends NestedTreeRepository
         $rootNode = null,
         $refEntityName = null,
         $includeOffline = true
-    ) {
+    ): \Doctrine\ORM\QueryBuilder {
         $qb = $this->createQueryBuilder('b')
                    ->select('b', 't', 'v')
                    ->leftJoin('b.nodeTranslations', 't', 'WITH', 't.lang = :lang')
@@ -159,7 +159,7 @@ class NodeRepository extends NestedTreeRepository
     /**
      * @return null|Node
      */
-    public function getNodeFor(HasNodeInterface $hasNode)
+    public function getNodeFor(HasNodeInterface $hasNode): ?Node
     {
         // @var NodeVersion $nodeVersion
         $nodeVersion = $this->getEntityManager()->getRepository(
@@ -184,7 +184,7 @@ class NodeRepository extends NestedTreeRepository
      *
      * @return null|Node
      */
-    public function getNodeForIdAndEntityname($id, $entityName)
+    public function getNodeForIdAndEntityname($id, $entityName): ?Node
     {
         // @var NodeVersion $nodeVersion
         $nodeVersion = $this->getEntityManager()->getRepository(
@@ -388,7 +388,7 @@ class NodeRepository extends NestedTreeRepository
      *
      * @return Node[]
      */
-    public function getAllParents(?Node $node = null, $lang = null)
+    public function getAllParents(?Node $node = null, $lang = null): array
     {
         if (null === $node) {
             return [];
@@ -432,7 +432,7 @@ class NodeRepository extends NestedTreeRepository
      *
      * @return Node
      */
-    public function getRootNodeFor(?Node $node = null, $lang = null)
+    public function getRootNodeFor(?Node $node = null, $lang = null): ?Node
     {
         if (null === $node) {
             return null;
@@ -470,7 +470,7 @@ class NodeRepository extends NestedTreeRepository
     /**
      * @return Node[]
      */
-    public function getAllTopNodes()
+    public function getAllTopNodes(): array
     {
         $qb = $this->createQueryBuilder('b')
             ->select('b', 't', 'v')

@@ -121,7 +121,7 @@ class NodeManager
      *
      * @return string
      */
-    public function getPathByInternalName(string $internalName, ?string $locale = null, array $parameters = [], bool $relative = false)
+    public function getPathByInternalName(string $internalName, ?string $locale = null, array $parameters = [], bool $relative = false): string
     {
         $locale = $this->hgabkaUtils->getCurrentLocale($locale);
 
@@ -145,7 +145,7 @@ class NodeManager
      *
      * @return string
      */
-    public function getPathByNodeTranslation(NodeTranslation $nodeTranslation, array $parameters = [], bool $relative = false)
+    public function getPathByNodeTranslation(NodeTranslation $nodeTranslation, array $parameters = [], bool $relative = false): string
     {
         $routeParameters = $this->getRouteParametersByNodeTranslation($nodeTranslation, $parameters);
         if (!empty($routeParameters) && !\is_array($routeParameters)) {
@@ -166,7 +166,7 @@ class NodeManager
      *
      * @return string
      */
-    public function getUrlByNodeTranslation(NodeTranslation $nodeTranslation, array $parameters = [], bool $relative = false)
+    public function getUrlByNodeTranslation(NodeTranslation $nodeTranslation, array $parameters = [], bool $relative = false): string
     {
         $routeParameters = $this->getRouteParametersByNodeTranslation($nodeTranslation, $parameters);
         if (!empty($routeParameters) && !\is_array($routeParameters)) {
@@ -185,7 +185,7 @@ class NodeManager
      *
      * @return null|Node
      */
-    public function getNodeByInternalName(string $internalName, ?string $locale = null)
+    public function getNodeByInternalName(string $internalName, ?string $locale = null): ?Node
     {
         $locale = $this->hgabkaUtils->getCurrentLocale($locale);
 
@@ -206,7 +206,7 @@ class NodeManager
      *
      * @return NodeTranslation
      */
-    public function getNodeTranslationByNodeId(int $nodeId, string $lang)
+    public function getNodeTranslationByNodeId(int $nodeId, string $lang): NodeTranslation
     {
         $repo = $this->manager->getRepository(NodeTranslation::class);
 
@@ -224,7 +224,7 @@ class NodeManager
     /**
      * @return Node
      */
-    public function getNodeFor(PageInterface $page)
+    public function getNodeFor(PageInterface $page): ?Node
     {
         return $this->manager->getRepository(Node::class)->getNodeFor($page);
     }
@@ -232,7 +232,7 @@ class NodeManager
     /**
      * @return null|NodeTranslation
      */
-    public function getNodeTranslationFor(PageInterface $page)
+    public function getNodeTranslationFor(PageInterface $page): ?NodeTranslation
     {
         return $this->manager->getRepository(NodeTranslation::class)->getNodeTranslationFor($page);
     }
@@ -242,7 +242,7 @@ class NodeManager
      *
      * @return Node[]
      */
-    public function getChildrenByNodeId(int $nodeId, string $lang, string|array|null $refEntityName = null, $includeOffline = true)
+    public function getChildrenByNodeId(int $nodeId, string $lang, string|array|null $refEntityName = null, $includeOffline = true): array
     {
         return $this
             ->manager
@@ -277,7 +277,7 @@ class NodeManager
      *
      * @return string
      */
-    public function getPathByNode(Node $node, ?string $locale = null, array $parameters = [], bool $relative = false)
+    public function getPathByNode(Node $node, ?string $locale = null, array $parameters = [], bool $relative = false): ?string
     {
         $nodeTranslation = $this->getNodeTranslationByNodeId($node->getId(), $this->hgabkaUtils->getCurrentLocale($locale));
 

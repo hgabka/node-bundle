@@ -22,7 +22,7 @@ class PagesConfigurationTwigExtension extends AbstractExtension
      *
      * @return array An array of functions
      */
-    public function getFunctions()
+    public function getFunctions(): array
     {
         return [
             'get_possible_child_types' => new TwigFunction(
@@ -41,7 +41,7 @@ class PagesConfigurationTwigExtension extends AbstractExtension
      *
      * @return array
      */
-    public function getPossibleChildTypes($reference)
+    public function getPossibleChildTypes($reference): array
     {
         return $this->pagesConfiguration->getPossibleChildTypes($reference);
     }
@@ -49,7 +49,7 @@ class PagesConfigurationTwigExtension extends AbstractExtension
     /**
      * @return array
      */
-    public function getHomepageTypes()
+    public function getHomepageTypes(): array
     {
         return $this->pagesConfiguration->getHomepageTypes();
     }

@@ -17,7 +17,7 @@ class RenderContext extends \ArrayObject
      *
      * @return string
      */
-    public function getView()
+    public function getView(): string
     {
         return $this->view;
     }
