@@ -11,6 +11,9 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
+use function call_user_func;
+use function is_callable;
+
 class NodeChoiceType extends AbstractType
 {
     public function __construct(private readonly RequestStack $requestStack, private readonly NodeManager $nodeManager)
@@ -26,7 +29,7 @@ class NodeChoiceType extends AbstractType
                 'online' => true,
                 'class' => Node::class,
                 'choice_label' => 'nodeTranslations[0].title',
-                'query_builder' => function (NodeRepository $er) {
+                'query_builder' => static function (NodeRepository $er) {
                     return $er->createQueryBuilder('n');
                 },
                 'root_node' => null,
@@ -34,8 +37,8 @@ class NodeChoiceType extends AbstractType
         );
 
         $queryBuilderNormalizer = function (Options $options, $queryBuilder) {
-            if (\is_callable($queryBuilder)) {
-                $queryBuilder = \call_user_func($queryBuilder, $options['em']->getRepository($options['class']));
+            if (is_callable($queryBuilder)) {
+                $queryBuilder = call_user_func($queryBuilder, $options['em']->getRepository($options['class']));
             }
 
             if (!empty($options['page_class'])) {

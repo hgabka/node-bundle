@@ -268,7 +268,7 @@ class NodeSearcher
         $md = $this->doctrine->getClassMetadata($class);
 
         if ($md) {
-            if (!empty(($fields = $md->fieldMappings))) {
+            if (!empty($fields = $md->fieldMappings)) {
                 foreach ($fields as $name => $fieldData) {
                     $type = $fieldData['type'] ?? null;
 

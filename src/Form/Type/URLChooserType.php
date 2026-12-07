@@ -10,6 +10,8 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
+use function in_array;
+
 /**
  * URLChooserType.
  */
@@ -40,7 +42,7 @@ class URLChooserType extends AbstractType
 
         if ($types = $options['link_types']) {
             foreach ($choices as $key => $choice) {
-                if (!\in_array($choice, $types, true)) {
+                if (!in_array($choice, $types, true)) {
                     unset($choices[$key]);
                 }
             }

@@ -9,6 +9,8 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
+use function count;
+
 #[AsCommand(name: 'hgabka:nodes:updateurls', description: 'Updates all urls for all translations', hidden: false)]
 class UpdateUrlsCommand extends Command
 {
@@ -34,7 +36,7 @@ class UpdateUrlsCommand extends Command
         $em = $this->entityManager;
 
         $mainNodes = $em->getRepository(NodeTranslation::class)->getTopNodeTranslations();
-        if (\count($mainNodes)) {
+        if (count($mainNodes)) {
             // @var NodeTranslation $mainNode
             foreach ($mainNodes as $mainNode) {
                 $mainNode->setUrl('');

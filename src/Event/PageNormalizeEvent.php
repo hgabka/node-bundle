@@ -17,8 +17,9 @@ class PageNormalizeEvent extends Event
         private readonly HasNodeInterface $page,
         private readonly NodeTranslation $nodeTranslation,
         private readonly string $locale,
-        private array $data
-    ) {}
+        private array $data,
+    ) {
+    }
 
     public function getPage(): HasNodeInterface
     {

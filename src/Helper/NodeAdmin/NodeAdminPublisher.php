@@ -13,10 +13,10 @@ use Hgabka\NodeBundle\Event\Events;
 use Hgabka\NodeBundle\Event\NodeEvent;
 use Hgabka\UtilsBundle\Helper\CloneHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class NodeAdminPublisher
 {
@@ -33,7 +33,8 @@ class NodeAdminPublisher
         private AuthorizationCheckerInterface $authorizationChecker,
         private EventDispatcherInterface $eventDispatcher,
         private CloneHelper $cloneHelper,
-    ) {}
+    ) {
+    }
 
     /**
      * If there is a draft version it'll try to publish the draft first. Makse snese because if you want to publish the public version you don't publish but you save.

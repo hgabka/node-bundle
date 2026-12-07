@@ -3,13 +3,14 @@
 namespace Hgabka\NodeBundle\EventListener;
 
 use Doctrine\ORM\EntityManager;
+use Exception;
 use Hgabka\NodeBundle\Controller\SlugActionInterface;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Event\Events;
 use Hgabka\NodeBundle\Event\SlugSecurityEvent;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpKernel\Controller\ControllerResolverInterface;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class SlugListener
 {
@@ -17,13 +18,14 @@ class SlugListener
      * SlugListener constructor.
      */
     public function __construct(
-        protected readonly EntityManager $em, 
-        protected readonly ControllerResolverInterface $resolver, 
-        protected readonly EventDispatcherInterface $eventDispatcher
-    ) {}
-    
+        protected readonly EntityManager $em,
+        protected readonly ControllerResolverInterface $resolver,
+        protected readonly EventDispatcherInterface $eventDispatcher,
+    ) {
+    }
+
     /**
-     * @throws \Exception
+     * @throws Exception
      */
     public function onKernelController(ControllerEvent $event): void
     {
@@ -35,8 +37,8 @@ class SlugListener
         }
 
         $nodeTranslation = $request->attributes->get('_nodeTranslation');
-        if (!($nodeTranslation instanceof NodeTranslation)) {
-            throw new \Exception('Invalid _nodeTranslation value found in request attributes');
+        if (!$nodeTranslation instanceof NodeTranslation) {
+            throw new Exception('Invalid _nodeTranslation value found in request attributes');
         }
         $entity = $nodeTranslation->getRef($this->em);
 

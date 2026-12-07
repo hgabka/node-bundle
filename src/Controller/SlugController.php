@@ -15,11 +15,11 @@ use Hgabka\NodeBundle\Helper\NodeMenu;
 use Hgabka\NodeBundle\Helper\RenderContext;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\FrameworkBundle\Controller\Controller;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * This controller is for showing frontend pages based on slugs.
@@ -32,8 +32,9 @@ class SlugController extends AbstractController
     public function __construct(
         protected readonly NodeMenu $nodeMenu,
         protected readonly EventDispatcherInterface $eventDispatcher,
-        protected readonly ManagerRegistry $doctrine
-    ) {}
+        protected readonly ManagerRegistry $doctrine,
+    ) {
+    }
 
     /**
      * Handle the page requests.
@@ -91,7 +92,7 @@ class SlugController extends AbstractController
         }
         // render page
         $renderContext = new RenderContext($params);
-        
+
         if (method_exists($entity, 'getDefaultView')) {
             // @noinspection PhpUndefinedMethodInspection
             $renderContext->setView($entity->getDefaultView());

@@ -12,7 +12,7 @@ class NodeSearchFilterType extends AbstractORMFilterType
     protected ?NodeSearcher $nodeSearcher = null;
 
     /**
-     * @param string $alias      The alias
+     * @param string $alias The alias
      */
     public function __construct(NodeSearcher $searcher, $alias = 'b')
     {

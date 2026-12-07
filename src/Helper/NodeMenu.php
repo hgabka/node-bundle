@@ -12,6 +12,10 @@ use Hgabka\UtilsBundle\Helper\Security\Acl\AclHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
+use function array_key_exists;
+use function count;
+use function is_array;
+
 class NodeMenu
 {
     private ?string $locale = null;
@@ -23,9 +27,9 @@ class NodeMenu
      */
     private $permission = PermissionMap::PERMISSION_VIEW;
 
-private ?bool $includeOffline = false;
+    private ?bool $includeOffline = false;
 
-private ?bool $includeHiddenFromNav = false;
+    private ?bool $includeHiddenFromNav = false;
 
     /**
      * @var NodeMenuItem[]
@@ -42,9 +46,9 @@ private ?bool $includeHiddenFromNav = false;
      */
     private array $allNodes = [];
 
-private array $childNodes = [];
+    private array $childNodes = [];
 
-private array $nodesByInternalName = [];
+    private array $nodesByInternalName = [];
 
     private bool $initialized = false;
 
@@ -61,7 +65,8 @@ private array $nodesByInternalName = [];
         private TokenStorageInterface $tokenStorage,
         private AclHelper $aclHelper,
         private HgabkaUtils $hgabkaUtils,
-    ) {}
+    ) {
+    }
 
     public function setLocale(?string $locale): void
     {
@@ -97,24 +102,24 @@ private array $nodesByInternalName = [];
     }
 
     /**
-     * @return NodeMenuItem[]|null
+     * @return null|NodeMenuItem[]
      */
     public function getTopNodes(): ?array
     {
         $this->init();
-        if (!\is_array($this->topNodeMenuItems)) {
+        if (!is_array($this->topNodeMenuItems)) {
             $this->topNodeMenuItems = [];
 
             // To be backwards compatible we need to create the top node MenuItems
-            if (\array_key_exists(0, $this->childNodes)) {
+            if (array_key_exists(0, $this->childNodes)) {
                 $topNodeMenuItems = $this->getTopNodeMenuItems();
 
                 $includeHiddenFromNav = $this->includeHiddenFromNav;
                 $this->topNodeMenuItems = array_filter(
                     $topNodeMenuItems,
-                    function (NodeMenuItem $entry) use ($includeHiddenFromNav) {
+                    static function (NodeMenuItem $entry) use ($includeHiddenFromNav) {
                         if ($entry->getNode()->isHiddenFromNav(
-                            ) && !$includeHiddenFromNav
+                        ) && !$includeHiddenFromNav
                         ) {
                             return false;
                         }
@@ -129,12 +134,12 @@ private array $nodesByInternalName = [];
     }
 
     /**
-     * @return NodeMenuItem[]|null
+     * @return null|NodeMenuItem[]
      */
     public function getBreadCrumb(): ?array
     {
         $this->init();
-        if (!\is_array($this->breadCrumb)) {
+        if (!is_array($this->breadCrumb)) {
             $this->breadCrumb = [];
 
             // @var NodeRepository $repo
@@ -165,12 +170,12 @@ private array $nodesByInternalName = [];
         return $this->breadCrumb;
     }
 
-    public function getCurrent(): ?\Hgabka\NodeBundle\Helper\NodeMenuItem
+    public function getCurrent(): ?NodeMenuItem
     {
         $this->init();
         $breadCrumb = $this->getBreadCrumb();
-        if (\count($breadCrumb) > 0) {
-            return $breadCrumb[\count($breadCrumb) - 1];
+        if (count($breadCrumb) > 0) {
+            return $breadCrumb[count($breadCrumb) - 1];
         }
 
         return null;
@@ -179,7 +184,7 @@ private array $nodesByInternalName = [];
     public function getActiveForDepth(int $depth): ?NodeMenuItem
     {
         $breadCrumb = $this->getBreadCrumb();
-        if (\count($breadCrumb) >= $depth) {
+        if (count($breadCrumb) >= $depth) {
             return $breadCrumb[$depth - 1];
         }
 
@@ -194,7 +199,7 @@ private array $nodesByInternalName = [];
         $this->init();
         $children = [];
 
-        if (\array_key_exists($node->getId(), $this->childNodes)) {
+        if (array_key_exists($node->getId(), $this->childNodes)) {
             $nodes = $this->childNodes[$node->getId()];
             // @var Node $childNode
             foreach ($nodes as $childNode) {
@@ -214,9 +219,9 @@ private array $nodesByInternalName = [];
 
             $children = array_filter(
                 $children,
-                function (NodeMenuItem $entry) use ($includeHiddenFromNav) {
+                static function (NodeMenuItem $entry) use ($includeHiddenFromNav) {
                     if ($entry->getNode()->isHiddenFromNav(
-                        ) && !$includeHiddenFromNav
+                    ) && !$includeHiddenFromNav
                     ) {
                         return false;
                     }
@@ -278,7 +283,7 @@ private array $nodesByInternalName = [];
             $siblings = $this->getChildren($parent, $includeHiddenFromNav);
 
             foreach ($siblings as $index => $child) {
-                if ($child->getNode() === $node && (($index + 1) < \count(
+                if ($child->getNode() === $node && (($index + 1) < count(
                     $siblings,
                 ))
                 ) {
@@ -296,7 +301,7 @@ private array $nodesByInternalName = [];
     public function getParent(Node $node)
     {
         $this->init();
-        if ($node->getParent() && \array_key_exists(
+        if ($node->getParent() && array_key_exists(
             $node->getParent()->getId(),
             $this->allNodes,
         )
@@ -318,17 +323,17 @@ private array $nodesByInternalName = [];
     }
 
     /**
-     * @param string                                        $internalName   The
-     *                                                                      internal
-     *                                                                      name
-     * @param HasNodeInterface|NodeMenuItem|NodeTranslation $parent         The
-     *                                                                      parent
+     * @param string                                        $internalName The
+     *                                                                    internal
+     *                                                                    name
+     * @param HasNodeInterface|NodeMenuItem|NodeTranslation $parent       The
+     *                                                                    parent
      */
     public function getNodeByInternalName(
         string $internalName,
         $parent = null,
         ?bool $includeOffline = null,
-    ): ?\Hgabka\NodeBundle\Helper\NodeMenuItem {
+    ): ?NodeMenuItem {
         $this->init();
         $resultNode = null;
 
@@ -336,11 +341,11 @@ private array $nodesByInternalName = [];
             $includeOffline = $this->includeOffline;
         }
 
-        if (\array_key_exists($internalName, $this->nodesByInternalName)) {
+        if (array_key_exists($internalName, $this->nodesByInternalName)) {
             $nodes = $this->nodesByInternalName[$internalName];
             $nodes = array_filter(
                 $nodes,
-                function (Node $entry) use ($includeOffline) {
+                static function (Node $entry) use ($includeOffline) {
                     if ($entry->isDeleted() && !$includeOffline) {
                         return false;
                     }
@@ -389,7 +394,7 @@ private array $nodesByInternalName = [];
                     }
                 }
             } else {
-                if (\count($nodes) > 0) {
+                if (count($nodes) > 0) {
                     $resultNode = $nodes[0];
                 }
             }

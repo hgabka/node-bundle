@@ -56,12 +56,12 @@ use function is_string;
  */
 class NodeAdminController extends CRUDController
 {
-protected ?\Doctrine\Persistence\ObjectManager $em = null;
+    protected ?\Doctrine\Persistence\ObjectManager $em = null;
 
     /**
      * @var string
      */
-    protected $locale = null;
+    protected $locale;
 
     /**
      * @var BaseUser
@@ -81,7 +81,8 @@ protected ?\Doctrine\Persistence\ObjectManager $em = null;
         protected TranslatorInterface $translator,
         protected RequestStack $requestStack,
         protected UrlGeneratorInterface $router,
-    ) {}
+    ) {
+    }
 
     /**
      * @return array

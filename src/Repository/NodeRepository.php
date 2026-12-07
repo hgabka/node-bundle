@@ -13,6 +13,8 @@ use Hgabka\UtilsBundle\Helper\ClassLookup;
 use Hgabka\UtilsBundle\Helper\Security\Acl\AclHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\AclNativeHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionDefinition;
+use InvalidArgumentException;
+use SortDirection;
 
 /**
  * NodeRepository.
@@ -34,7 +36,7 @@ class NodeRepository extends NestedTreeRepository
         string $lang,
         string $permission,
         AclHelper $aclHelper,
-        bool $includeHiddenFromNav = false
+        bool $includeHiddenFromNav = false,
     ): array {
         $result = $this->getChildNodes(
             null,
@@ -48,11 +50,12 @@ class NodeRepository extends NestedTreeRepository
     }
 
     /**
-     * @param null|false|int $parentId                      The parent node id (false: no parent filter)
-     * @param string         $lang                          The locale
-     * @param bool           $includeHiddenFromNav          Include nodes hidden from navigation or not
-     * @param null|Node      $rootNode                      Root node of the current tree
+     * @param null|false|int $parentId             The parent node id (false: no parent filter)
+     * @param string         $lang                 The locale
+     * @param bool           $includeHiddenFromNav Include nodes hidden from navigation or not
+     * @param null|Node      $rootNode             Root node of the current tree
      * @param null|string    $refEntityName
+     * @param mixed          $includeOffline
      */
     public function getChildNodesQueryBuilder(
         $parentId,
@@ -61,7 +64,7 @@ class NodeRepository extends NestedTreeRepository
         bool $includeHiddenWithInternalName = false,
         ?Node $rootNode = null,
         $refEntityName = null,
-        $includeOffline = true
+        $includeOffline = true,
     ): \Doctrine\ORM\QueryBuilder {
         $qb = $this->createQueryBuilder('b')
                    ->select('b', 't', 'v')
@@ -118,13 +121,14 @@ class NodeRepository extends NestedTreeRepository
     }
 
     /**
-     * @param null|int    $parentId                      The parent node id
-     * @param string      $lang                          The locale
-     * @param string      $permission                    The permission (read, write, ...)
-     * @param AclHelper   $aclHelper                     The acl helper
-     * @param bool        $includeHiddenFromNav          Include nodes hidden from navigation or not
-     * @param null|Node   $rootNode                      Root node of the current tree
+     * @param null|int    $parentId             The parent node id
+     * @param string      $lang                 The locale
+     * @param string      $permission           The permission (read, write, ...)
+     * @param AclHelper   $aclHelper            The acl helper
+     * @param bool        $includeHiddenFromNav Include nodes hidden from navigation or not
+     * @param null|Node   $rootNode             Root node of the current tree
      * @param null|string $refEntityName
+     * @param mixed       $includeOffline
      *
      * @return Node[]
      */
@@ -137,12 +141,12 @@ class NodeRepository extends NestedTreeRepository
         bool $includeHiddenWithInternalName = false,
         ?Node $rootNode = null,
         $refEntityName = null,
-        $includeOffline = true
+        $includeOffline = true,
     ): mixed {
         $qb = $this->getChildNodesQueryBuilder($parentId, $lang, $includeHiddenFromNav, $includeHiddenWithInternalName, $rootNode, $refEntityName, $includeOffline);
         $qb
-            ->addOrderBy('t.weight', 'ASC')
-            ->addOrderBy('t.title', 'ASC');
+            ->addOrderBy('t.weight', SortDirection::Ascending)
+            ->addOrderBy('t.title', SortDirection::Ascending);
 
         $query = $aclHelper->apply(
             $qb,
@@ -227,19 +231,19 @@ class NodeRepository extends NestedTreeRepository
      * @param object           $owner        The user
      * @param string           $internalName The internal name (may be null)
      *
-     * @throws \InvalidArgumentException
+     * @throws InvalidArgumentException
      */
     public function createNodeFor(
         HasNodeInterface $hasNode,
         string $lang,
         $owner,
-        ?string $internalName = null
-    ): \Hgabka\NodeBundle\Entity\Node {
+        ?string $internalName = null,
+    ): Node {
         $em = $this->getEntityManager();
         $node = new Node();
         $node->setRef($hasNode);
         if (!$hasNode->getId() > 0) {
-            throw new \InvalidArgumentException('the entity of class ' . $node->getRefEntityName() . ' has no id, maybe you forgot to flush first');
+            throw new InvalidArgumentException('the entity of class ' . $node->getRefEntityName() . ' has no id, maybe you forgot to flush first');
         }
         $node->setDeleted(false);
         $node->setInternalName($internalName);
@@ -296,19 +300,19 @@ class NodeRepository extends NestedTreeRepository
         string $permission,
         AclNativeHelper $aclNativeHelper,
         bool $includeHiddenFromNav = false,
-        ?Node $rootNode = null
+        ?Node $rootNode = null,
     ): array {
         $connection = $this->getEntityManager()->getConnection();
         $qb = $connection->createQueryBuilder();
         $databasePlatform = $connection->getDatabasePlatform();
-        $createIfStatement = function (
+        $createIfStatement = static function (
             $expression,
             $trueValue,
-            $falseValue
+            $falseValue,
         ) use ($databasePlatform) {
             $statement = match (true) {
                 $databasePlatform instanceof SqlitePlatform => 'CASE WHEN %s THEN %s ELSE %s END',
-                default => 'IF(%s, %s, %s)'
+                default => 'IF(%s, %s, %s)',
             };
 
             return sprintf($statement, $expression, $trueValue, $falseValue);
@@ -339,8 +343,8 @@ class NodeRepository extends NestedTreeRepository
             )
             ->where('n.deleted = 0')
             ->addGroupBy('n.id')
-            ->addOrderBy('t.weight', 'ASC')
-            ->addOrderBy('t.title', 'ASC');
+            ->addOrderBy('t.weight', SortDirection::Ascending)
+            ->addOrderBy('t.title', SortDirection::Ascending);
 
         if (!$includeHiddenFromNav) {
             $qb->andWhere('n.hidden_from_nav <> 0');
@@ -403,7 +407,7 @@ class NodeRepository extends NestedTreeRepository
             )
         );
 
-        $qb->addOrderBy('node.lft', 'ASC');
+        $qb->addOrderBy('node.lft', SortDirection::Ascending);
 
         return $qb->getQuery()->getResult();
     }
@@ -482,7 +486,7 @@ class NodeRepository extends NestedTreeRepository
         string $internalName,
         ?string $lang,
         $parentId = false,
-        bool $includeOffline = false
+        bool $includeOffline = false,
     ): mixed {
         $qb = $this->createQueryBuilder('n')
             ->select('n', 't', 'v')
@@ -498,8 +502,8 @@ class NodeRepository extends NestedTreeRepository
             ->setParameter('internalName', $internalName)
             ->andWhere('t.lang = :lang')
             ->setParameter('lang', $lang)
-            ->addOrderBy('t.weight', 'ASC')
-            ->addOrderBy('t.title', 'ASC');
+            ->addOrderBy('t.weight', SortDirection::Ascending)
+            ->addOrderBy('t.title', SortDirection::Ascending);
 
         if (!$includeOffline) {
             $qb->andWhere('t.online = true');

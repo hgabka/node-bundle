@@ -13,6 +13,7 @@ use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Datagrid\ProxyQueryInterface;
 use Sonata\AdminBundle\Route\RouteCollectionInterface;
 use Sonata\DoctrineORMAdminBundle\Datagrid\ProxyQuery;
+use SortDirection;
 
 class NodeAdmin extends AbstractAdmin
 {
@@ -58,7 +59,7 @@ class NodeAdmin extends AbstractAdmin
             ->innerJoin('b.node', 'n', 'WITH', 'b.node = n.id')
             ->andWhere('b.lang = :lang')
             ->andWhere('n.deleted = 0')
-            ->addOrderBy('b.updated', 'DESC')
+            ->addOrderBy('b.updated', SortDirection::Descending)
             ->setParameter('lang', $this->getConfigurationPool()->getContainer()->get(HgabkaUtils::class)->getAdminLocale())
         ;
 

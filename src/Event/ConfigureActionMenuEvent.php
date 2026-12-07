@@ -16,8 +16,7 @@ class ConfigureActionMenuEvent extends Event
         private readonly FactoryInterface $factory,
         private readonly ItemInterface $menu,
         private readonly ?NodeVersion $activeNodeVersion = null,
-    )
-    {
+    ) {
     }
 
     public function getFactory(): FactoryInterface

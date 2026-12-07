@@ -9,14 +9,15 @@ use Hgabka\NodeBundle\Event\RecopyPageTranslationNodeEvent;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 class LogPageEventsSubscriber implements EventSubscriberInterface
 {
     private ?UserInterface $user = null;
 
-    public function __construct(private readonly LoggerInterface $logger, private readonly Security $security) {}
+    public function __construct(private readonly LoggerInterface $logger, private readonly Security $security)
+    {
+    }
 
     /**
      * Returns an array of event names this subscriber wants to listen to.

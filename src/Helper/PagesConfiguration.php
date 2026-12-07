@@ -3,11 +3,15 @@
 namespace Hgabka\NodeBundle\Helper;
 
 use // @noinspection PhpDeprecationInspection
-    Hgabka\NodeBundle\Entity\HideFromNodeTreeInterface; // @noinspection PhpDeprecationInspection
+Hgabka\NodeBundle\Entity\HideFromNodeTreeInterface; // @noinspection PhpDeprecationInspection
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\HomePageInterface;
 use Hgabka\SearchBundle\Helper\IndexableInterface;
 use Hgabka\UtilsBundle\Helper\ClassLookup;
+
+use function is_callable;
+use function is_object;
+use function is_string;
 
 class PagesConfiguration
 {
@@ -30,7 +34,7 @@ class PagesConfiguration
 
     public function isHiddenFromTree($refName): mixed
     {
-        return $this->getValue($refName, 'hidden_from_tree', function ($page) {
+        return $this->getValue($refName, 'hidden_from_tree', static function ($page) {
             // @noinspection PhpDeprecationInspection
             return $page instanceof HideFromNodeTreeInterface;
         });
@@ -38,7 +42,7 @@ class PagesConfiguration
 
     public function isIndexable($refName): mixed
     {
-        return $this->getValue($refName, 'indexable', function ($page) {
+        return $this->getValue($refName, 'indexable', static function ($page) {
             // @var IndexableInterface $page
             return false === $page instanceof IndexableInterface || $page->isIndexable();
         });
@@ -46,7 +50,7 @@ class PagesConfiguration
 
     public function getSearchType($refName): mixed
     {
-        return $this->getValue($refName, 'search_type', function ($page) {
+        return $this->getValue($refName, 'search_type', static function ($page) {
             // @noinspection PhpDeprecationInspection
             return $page instanceof SearchTypeInterface ? $page->getSearchType() : ClassLookup::getClass($page);
         });
@@ -54,7 +58,7 @@ class PagesConfiguration
 
     public function isStructureNode($refName): mixed
     {
-        return $this->getValue($refName, 'structure_node', function ($page) {
+        return $this->getValue($refName, 'structure_node', static function ($page) {
             // @noinspection PhpDeprecationInspection
             return $page instanceof HasNodeInterface && $page->isStructureNode();
         });
@@ -62,7 +66,7 @@ class PagesConfiguration
 
     public function getPossibleChildTypes($refName): array
     {
-        $types = $this->getValue($refName, 'allowed_children', function ($page) {
+        $types = $this->getValue($refName, 'allowed_children', static function ($page) {
             // @noinspection PhpDeprecationInspection
             return ($page instanceof HasNodeInterface) ? $page->getPossibleChildTypes() : [];
         });
@@ -74,7 +78,7 @@ class PagesConfiguration
 
     public function isHomePage($refName): mixed
     {
-        return $this->getValue($refName, 'is_homepage', function ($page) {
+        return $this->getValue($refName, 'is_homepage', static function ($page) {
             // @noinspection PhpDeprecationInspection
             return $page instanceof HomePageInterface;
         });
@@ -98,17 +102,17 @@ class PagesConfiguration
 
     private function getValue(mixed $ref, ?string $name, mixed $default = null): mixed
     {
-        $refName = \is_object($ref) ? ClassLookup::getClass($ref) : $ref;
+        $refName = is_object($ref) ? ClassLookup::getClass($ref) : $ref;
 
         if (isset($this->configuration[$refName][$name])) {
             return $this->configuration[$refName][$name];
         }
 
-        if (false === \is_callable($default)) {
+        if (false === is_callable($default)) {
             return $default;
         }
 
-        $page = \is_string($ref) && class_exists($refName) ? new $refName() : $ref;
+        $page = is_string($ref) && class_exists($refName) ? new $refName() : $ref;
 
         $result = $default($page);
         unset($page);

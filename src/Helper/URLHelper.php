@@ -9,6 +9,10 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\RouterInterface;
 
+use function count;
+
+use const PREG_SET_ORDER;
+
 /**
  * A helper for replacing url's.
  */
@@ -26,10 +30,13 @@ class URLHelper
         private LoggerInterface $logger,
         private RequestStack $requestStack,
         private HgabkaUtils $hgabkaUtils,
-    ) {}
+    ) {
+    }
 
     /**
      * Replace a given text, according to the node translation id and the multidomain site id.
+     *
+     * @param mixed $text
      */
     public function replaceUrl($text)
     {
@@ -38,9 +45,9 @@ class URLHelper
         }
 
         if ($this->isInternalLink($text)) {
-            preg_match_all("/\[(([a-z_A-Z]+):)?NT([0-9]+)\]/", $text, $matches, \PREG_SET_ORDER);
+            preg_match_all("/\[(([a-z_A-Z]+):)?NT([0-9]+)\]/", $text, $matches, PREG_SET_ORDER);
 
-            if (\count($matches) > 0) {
+            if (count($matches) > 0) {
                 $map = $this->getNodeTranslationMap();
                 foreach ($matches as $match) {
                     $nodeTranslationFound = false;
@@ -71,9 +78,9 @@ class URLHelper
         }
 
         if ($this->isInternalMediaLink($text)) {
-            preg_match_all("/\[(([a-z_A-Z]+):)?M([0-9]+)\]/", $text, $matches, \PREG_SET_ORDER);
+            preg_match_all("/\[(([a-z_A-Z]+):)?M([0-9]+)\]/", $text, $matches, PREG_SET_ORDER);
 
-            if (\count($matches) > 0) {
+            if (count($matches) > 0) {
                 $map = $this->getMediaMap();
                 foreach ($matches as $match) {
                     $mediaFound = false;

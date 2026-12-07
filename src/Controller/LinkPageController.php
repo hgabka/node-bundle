@@ -12,7 +12,9 @@ class LinkPageController extends AbstractController
     /**
      * LinkPageController constructor.
      */
-    public function __construct(protected URLHelper $urlHelper) {}
+    public function __construct(protected URLHelper $urlHelper)
+    {
+    }
 
     public function service(Request $request): \Symfony\Component\HttpFoundation\RedirectResponse
     {

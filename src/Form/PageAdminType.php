@@ -30,7 +30,7 @@ class PageAdminType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-                'data_class' => AbstractPage::class,
+            'data_class' => AbstractPage::class,
         ]);
     }
 

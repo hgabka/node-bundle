@@ -11,7 +11,11 @@ use Hgabka\NodeBundle\Helper\HasPagePartsInterface;
 use Hgabka\NodeBundle\Repository\NodeRepository;
 use Hgabka\SeoBundle\Entity\Seo;
 use Hgabka\SeoBundle\Repository\SeoRepository;
+use InvalidArgumentException;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+
+use function array_key_exists;
+use function count;
 
 /**
  * Service to create new pages.
@@ -81,7 +85,7 @@ class PageCreatorService
      *
      * Automatically calls the ACL + sets the slugs to empty when the page is an Abstract node.
      *
-     * @throws \InvalidArgumentException
+     * @throws InvalidArgumentException
      *
      * @return Node the new node for the page
      */
@@ -91,16 +95,17 @@ class PageCreatorService
             $options = [];
         }
 
-        if (null === $translations || (0 === \count($translations))) {
-            throw new \InvalidArgumentException('There has to be at least 1 translation in the translations array');
+        if (null === $translations || (0 === count($translations))) {
+            throw new InvalidArgumentException('There has to be at least 1 translation in the translations array');
         }
 
         $em = $this->entityManager;
 
         /** @var NodeRepository $nodeRepo */
         $nodeRepo = $em->getRepository(Node::class);
-        /** @var $userRepo UserRepository */
+        /** @var UserRepository $userRepo */
         $userRepo = $em->getRepository($this->userEntityClass);
+
         // @var $seoRepo SeoRepository
         try {
             $seoRepo = $em->getRepository(Seo::class);
@@ -108,7 +113,7 @@ class PageCreatorService
             $seoRepo = null;
         }
 
-        $pagecreator = \array_key_exists('creator', $options) ? $options['creator'] : 'pagecreator';
+        $pagecreator = array_key_exists('creator', $options) ? $options['creator'] : 'pagecreator';
         $creator = $userRepo->findOneBy(['username' => $pagecreator]);
 
         $parent = $options['parent'] ?? null;
@@ -140,7 +145,7 @@ class PageCreatorService
                 // This returns the rootnode.
                 $rootNode = $nodeRepo->createNodeFor($pageTypeInstance, $language, $creator, $pageInternalName);
 
-                if (\array_key_exists('hidden_from_nav', $options)) {
+                if (array_key_exists('hidden_from_nav', $options)) {
                     $rootNode->setHiddenFromNav($options['hidden_from_nav']);
                 }
 

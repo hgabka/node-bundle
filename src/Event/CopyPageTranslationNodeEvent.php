@@ -21,8 +21,7 @@ class CopyPageTranslationNodeEvent extends NodeEvent
         private NodeVersion $originalNodeVersion,
         private HasNodeInterface $originalPage,
         private ?string $originalLanguage,
-    )
-    {
+    ) {
         parent::__construct($node, $nodeTranslation, $nodeVersion, $page);
     }
 

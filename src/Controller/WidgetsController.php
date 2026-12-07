@@ -15,6 +15,10 @@ use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use UnitEnum;
+
+use function array_key_exists;
+use function count;
 
 /**
  * WidgetsController.
@@ -28,8 +32,9 @@ class WidgetsController extends AbstractController
         protected readonly ParameterBagInterface $params,
         protected readonly ManagerRegistry $doctrine,
         protected readonly AclNativeHelper $aclHelper,
-        protected readonly HgabkaUtils $hgabkaUtils
-    ) {}
+        protected readonly HgabkaUtils $hgabkaUtils,
+    ) {
+    }
 
     public function getAclHelper(): AclNativeHelper
     {
@@ -41,7 +46,7 @@ class WidgetsController extends AbstractController
     {
         $params = $this->getTemplateParameters($request);
         $params['cke'] = true;
-        $params['multilanguage'] = \count($this->hgabkaUtils->getAvailableLocales()) > 0;
+        $params['multilanguage'] = count($this->hgabkaUtils->getAvailableLocales()) > 0;
 
         return $this->render('@HgabkaNode/Widgets/selectLink.html.twig', $params);
     }
@@ -51,12 +56,12 @@ class WidgetsController extends AbstractController
     {
         $params = $this->getTemplateParameters($request);
         $params['cke'] = false;
-        $params['multilanguage'] = \count($this->hgabkaUtils->getAvailableLocales()) > 0;
+        $params['multilanguage'] = count($this->hgabkaUtils->getAvailableLocales()) > 0;
 
         return $this->render('@HgabkaNode/Widgets/selectLink.html.twig', $params);
     }
 
-    protected function getParameter(string $name): array|bool|string|int|float|\UnitEnum|null
+    protected function getParameter(string $name): array|bool|string|int|float|UnitEnum|null
     {
         return $this->params->get($name);
     }
@@ -97,7 +102,7 @@ class WidgetsController extends AbstractController
         $allBundles = $this->getParameter('kernel.bundles');
         $mediaChooserLink = null;
 
-        if (\array_key_exists('HgabkaMediaBundle', $allBundles)) {
+        if (array_key_exists('HgabkaMediaBundle', $allBundles)) {
             $params = ['linkChooser' => 1];
             $cKEditorFuncNum = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'CKEditorFuncNum');
             if (null !== $cKEditorFuncNum) {
@@ -124,7 +129,7 @@ class WidgetsController extends AbstractController
         $structureNode = false;
         if (class_exists($refEntityName)) {
             $page = new $refEntityName();
-            $structureNode = ($page instanceof StructureNode);
+            $structureNode = $page instanceof StructureNode;
             unset($page);
         }
 

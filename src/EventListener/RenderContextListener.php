@@ -2,15 +2,20 @@
 
 namespace Hgabka\NodeBundle\EventListener;
 
+use ArrayObject;
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\NodeBundle\Entity\NodeVersion;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ViewEvent;
 use Twig\Environment;
 
+use function is_array;
+
 class RenderContextListener
 {
-    public function __construct(protected readonly Environment $templating, protected readonly EntityManagerInterface $em) {}
+    public function __construct(protected readonly Environment $templating, protected readonly EntityManagerInterface $em)
+    {
+    }
 
     public function onKernelView(ViewEvent $event): void
     {
@@ -50,13 +55,13 @@ class RenderContextListener
                 'nodemenu' => $nodeMenu,
             ];
 
-            if (\is_array($parameters) || $parameters instanceof \ArrayObject) {
+            if (is_array($parameters) || $parameters instanceof ArrayObject) {
                 $parameters = array_merge($renderContext, (array) $parameters);
             } else {
                 $parameters = $renderContext;
             }
 
-            if (\is_array($response)) {
+            if (is_array($response)) {
                 // If the response is an array, merge with rendercontext
                 $parameters = array_merge($parameters, $response);
             }

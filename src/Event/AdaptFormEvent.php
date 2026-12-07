@@ -2,7 +2,6 @@
 
 namespace Hgabka\NodeBundle\Event;
 
-use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Entity\NodeVersion;
@@ -21,8 +20,8 @@ class AdaptFormEvent extends Event
         private mixed $page = null,
         private readonly ?Node $node = null,
         private readonly ?NodeTranslation $nodeTranslation = null,
-        private readonly ?NodeVersion $nodeVersion = null)
-    {
+        private readonly ?NodeVersion $nodeVersion = null,
+    ) {
     }
 
     public function getNode(): ?Node

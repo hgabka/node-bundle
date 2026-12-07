@@ -7,6 +7,8 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 
+use function is_array;
+
 class AdminControllerListener implements EventSubscriberInterface
 {
     public static function getSubscribedEvents(): array
@@ -18,7 +20,7 @@ class AdminControllerListener implements EventSubscriberInterface
     {
         $controller = $event->getController();
 
-        if (\is_array($controller)) {
+        if (is_array($controller)) {
             $controller = $controller[0];
         }
 

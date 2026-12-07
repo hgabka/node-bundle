@@ -2,10 +2,12 @@
 
 namespace Hgabka\NodeBundle\Helper;
 
+use ArrayObject;
+
 /**
  * A context for rendering pages through service methods.
  */
-class RenderContext extends \ArrayObject
+class RenderContext extends ArrayObject
 {
     private ?string $view = null;
 

@@ -21,8 +21,7 @@ class NodeEvent extends Event
         protected NodeTranslation $nodeTranslation,
         protected NodeVersion $nodeVersion,
         protected HasNodeInterface $page,
-    )
-    {
+    ) {
     }
 
     public function getNodeVersion(): NodeVersion
@@ -53,7 +52,6 @@ class NodeEvent extends Event
     {
         return $this->nodeTranslation;
     }
-
 
     public function setNodeTranslation(NodeTranslation $nodeTranslation): self
     {

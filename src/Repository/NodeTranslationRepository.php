@@ -9,6 +9,8 @@ use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Entity\NodeVersion;
 use Hgabka\UtilsBundle\Helper\ClassLookup;
+use InvalidArgumentException;
+use SortDirection;
 
 /**
  * NodeRepository.
@@ -18,7 +20,9 @@ use Hgabka\UtilsBundle\Helper\ClassLookup;
 class NodeTranslationRepository extends EntityRepository
 {
     protected array $nodeTranslationsByNode = [];
+
     protected array $nodeTranslationsByLanguageAndInternalName = [];
+
     protected array $nodeTranslationsByRefEntityName = [];
 
     /**
@@ -50,8 +54,8 @@ class NodeTranslationRepository extends EntityRepository
     /**
      * Get max children weight.
      *
-     * @param string $lang       (optional) Only return max weight for the
-     *                           given language
+     * @param string $lang (optional) Only return max weight for the
+     *                     given language
      */
     public function getMaxChildrenWeight(?Node $parentNode = null, ?string $lang = null): int
     {
@@ -174,7 +178,7 @@ class NodeTranslationRepository extends EntityRepository
      */
     public function getNodeTranslationForSlug(
         string $slug,
-        ?NodeTranslation $parentNode = null
+        ?NodeTranslation $parentNode = null,
     ): ?NodeTranslation {
         if (empty($slug)) {
             return $this->getNodeTranslationForSlugPart(null, $slug);
@@ -207,7 +211,7 @@ class NodeTranslationRepository extends EntityRepository
         ?string $locale = '',
         bool $includeDeleted = false,
         ?NodeTranslation $toExclude = null,
-        ?Node $rootNode = null
+        ?Node $rootNode = null,
     ): mixed {
         $qb = $this->createQueryBuilder('b')
             ->select('b', 'v')
@@ -218,7 +222,7 @@ class NodeTranslationRepository extends EntityRepository
                 'WITH',
                 'b.publicNodeVersion = v.id'
             )
-            ->addOrderBy('b.online', 'DESC')
+            ->addOrderBy('b.online', SortDirection::Descending)
             ->setFirstResult(0)
         //    ->setMaxResults(1)
         ;
@@ -270,7 +274,7 @@ class NodeTranslationRepository extends EntityRepository
         string $locale = '',
         bool $includeDeleted = false,
         ?NodeTranslation $toExclude = null,
-        ?Node $rootNode = null
+        ?Node $rootNode = null,
     ): ?NodeTranslation {
         $translations = $this->getAllNodeTranslationsForUrl($urlSlug, $locale, $includeDeleted, $toExclude, $rootNode);
 
@@ -311,18 +315,18 @@ class NodeTranslationRepository extends EntityRepository
      * @param Node             $node    The node
      * @param object           $owner   The user
      *
-     * @throws \InvalidArgumentException
+     * @throws InvalidArgumentException
      */
     public function createNodeTranslationFor(
         HasNodeInterface $hasNode,
         string $lang,
         Node $node,
-        $owner
-    ): \Hgabka\NodeBundle\Entity\NodeTranslation {
+        $owner,
+    ): NodeTranslation {
         $em = $this->getEntityManager();
         $className = ClassLookup::getClass($hasNode);
         if (!$hasNode->getId() > 0) {
-            throw new \InvalidArgumentException('The entity of class ' . $className . ' has no id, maybe you forgot to flush first');
+            throw new InvalidArgumentException('The entity of class ' . $className . ' has no id, maybe you forgot to flush first');
         }
 
         $nodeTranslation = new NodeTranslation();
@@ -360,7 +364,7 @@ class NodeTranslationRepository extends EntityRepository
      * @param Node             $node    The node
      * @param object           $owner   The user
      *
-     * @throws \InvalidArgumentException
+     * @throws InvalidArgumentException
      *
      * @return NodeTranslation
      */
@@ -368,12 +372,12 @@ class NodeTranslationRepository extends EntityRepository
         HasNodeInterface $hasNode,
         string $lang,
         Node $node,
-        $owner
+        $owner,
     ): ?object {
         $em = $this->getEntityManager();
         $className = ClassLookup::getClass($hasNode);
         if (!$hasNode->getId() > 0) {
-            throw new \InvalidArgumentException('The entity of class ' . $className . ' has no id, maybe you forgot to flush first');
+            throw new InvalidArgumentException('The entity of class ' . $className . ' has no id, maybe you forgot to flush first');
         }
 
         $nodeTranslation = $em->getRepository(NodeTranslation::class)->findOneBy(['lang' => $lang, 'node' => $node]);
@@ -434,7 +438,7 @@ class NodeTranslationRepository extends EntityRepository
      */
     public function hasParentNodeTranslationsForLanguage(
         NodeTranslation $nodeTranslation,
-        string $language
+        string $language,
     ): bool {
         $parentNode = $nodeTranslation->getNode()->getParent();
         if (null !== $parentNode) {
@@ -462,10 +466,13 @@ class NodeTranslationRepository extends EntityRepository
      *
      * It'll only return the latest version. It'll also hide deleted & offline
      * nodes.
+     *
+     * @param mixed $language
+     * @param mixed $internalName
      */
     public function getNodeTranslationByLanguageAndInternalName(
         $language,
-        $internalName
+        $internalName,
     ) {
         if (!array_key_exists($internalName, $this->nodeTranslationsByLanguageAndInternalName)
             || !array_key_exists($lang, $this->nodeTranslationsByLanguageAndInternalName[$internalName])
@@ -544,7 +551,7 @@ class NodeTranslationRepository extends EntityRepository
      */
     private function getNodeTranslationForSlugPart(
         ?NodeTranslation $parentNode = null,
-        string $slugPart = ''
+        string $slugPart = '',
     ): mixed {
         $qb = $this->createQueryBuilder('t')
             ->select('t', 'v', 'n')

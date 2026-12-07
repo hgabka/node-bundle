@@ -18,6 +18,7 @@ use Hgabka\UtilsBundle\Helper\DomainConfigurationInterface;
 use Hgabka\UtilsBundle\Helper\Security\Acl\AclHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionDefinition;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
+use SortDirection;
 use Symfony\Bundle\SecurityBundle\Security;
 
 /**
@@ -219,7 +220,7 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
             ->innerJoin('b.node', 'n', 'WITH', 'b.node = n.id')
             ->andWhere('b.lang = :lang')
             ->andWhere('n.deleted = 0')
-            ->addOrderBy('b.updated', 'DESC')
+            ->addOrderBy('b.updated', SortDirection::Descending)
             ->setParameter('lang', $this->locale);
 
         if (!$this->domainConfiguration) {
