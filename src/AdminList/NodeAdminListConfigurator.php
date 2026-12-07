@@ -171,7 +171,7 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
         return false;
     }
 
-    public function canEdit($item)
+    public function canEdit($item): bool
     {
         return $this->security->isGranted(PermissionMap::PERMISSION_EDIT, $item->getNode());
     }
@@ -274,7 +274,7 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
         }
     }
 
-    public function getListTitle()
+    public function getListTitle(): ?string
     {
         return null;
     }

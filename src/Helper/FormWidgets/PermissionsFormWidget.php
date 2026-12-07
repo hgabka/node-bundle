@@ -69,7 +69,7 @@ class PermissionsFormWidget extends FormWidget
         $this->permissionAdmin->bindRequest($request);
     }
 
-    public function persist(EntityManager $em)
+    public function persist(EntityManager $em): void
     {
     }
 
@@ -94,7 +94,7 @@ class PermissionsFormWidget extends FormWidget
      *
      * @return TabInterface
      */
-    public function setIdentifier($identifier)
+    public function setIdentifier($identifier): static
     {
         $this->identifier = $identifier;
 
