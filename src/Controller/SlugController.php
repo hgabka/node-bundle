@@ -40,7 +40,6 @@ class SlugController extends AbstractController
      *
      * @throws NotFoundHttpException
      * @throws AccessDeniedException
-     *
      */
     public function slug(Request $request, ?string $url = null, bool $preview = false): Response
     {
@@ -123,11 +122,9 @@ class SlugController extends AbstractController
     }
 
     /**
-     * @param bool $preview
-     *
      * @return HasNodeInterface
      */
-    private function getPageEntity(Request $request, $preview, EntityManagerInterface $em, NodeTranslation $nodeTranslation)
+    private function getPageEntity(Request $request, bool $preview, EntityManagerInterface $em, NodeTranslation $nodeTranslation)
     {
         // @var HasNodeInterface $entity
         $entity = null;

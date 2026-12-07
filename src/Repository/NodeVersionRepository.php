@@ -36,16 +36,14 @@ class NodeVersionRepository extends EntityRepository
      * @param NodeVersion       $origin          The nodeVersion this nodeVersion originated from
      * @param string            $type            (public|draft)
      * @param DateTimeImmutable $created         The date this node version is created
-     *
-     * @return NodeVersion
      */
     public function createNodeVersionFor(
         HasNodeInterface $hasNode,
         NodeTranslation $nodeTranslation,
         $owner,
         ?NodeVersion $origin = null,
-        $type = 'public',
-        $created = null,
+        string $type = 'public',
+        ?DateTimeImmutable $created = null,
     ): \Hgabka\NodeBundle\Entity\NodeVersion {
         $em = $this->getEntityManager();
 

@@ -14,9 +14,6 @@ use Symfony\Contracts\EventDispatcher\Event;
  */
 class NodeEvent extends Event
 {
-    /**
-     * @var Response
-     */
     private ?Response $response = null;
 
     public function __construct(

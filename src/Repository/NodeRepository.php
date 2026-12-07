@@ -31,10 +31,10 @@ class NodeRepository extends NestedTreeRepository
      * @return Node[]
      */
     public function getTopNodes(
-        $lang,
-        $permission,
+        string $lang,
+        string $permission,
         AclHelper $aclHelper,
-        $includeHiddenFromNav = false
+        bool $includeHiddenFromNav = false
     ): array {
         $result = $this->getChildNodes(
             null,
@@ -51,19 +51,15 @@ class NodeRepository extends NestedTreeRepository
      * @param null|false|int $parentId                      The parent node id (false: no parent filter)
      * @param string         $lang                          The locale
      * @param bool           $includeHiddenFromNav          Include nodes hidden from navigation or not
-     * @param bool           $includeHiddenWithInternalName
      * @param null|Node      $rootNode                      Root node of the current tree
      * @param null|string    $refEntityName
-     * @param mixed          $includeOffline
-     *
-     * @return \Doctrine\ORM\QueryBuilder
      */
     public function getChildNodesQueryBuilder(
         $parentId,
-        $lang,
-        $includeHiddenFromNav = false,
-        $includeHiddenWithInternalName = false,
-        $rootNode = null,
+        string $lang,
+        bool $includeHiddenFromNav = false,
+        bool $includeHiddenWithInternalName = false,
+        ?Node $rootNode = null,
         $refEntityName = null,
         $includeOffline = true
     ): \Doctrine\ORM\QueryBuilder {
@@ -127,21 +123,19 @@ class NodeRepository extends NestedTreeRepository
      * @param string      $permission                    The permission (read, write, ...)
      * @param AclHelper   $aclHelper                     The acl helper
      * @param bool        $includeHiddenFromNav          Include nodes hidden from navigation or not
-     * @param bool        $includeHiddenWithInternalName
      * @param null|Node   $rootNode                      Root node of the current tree
      * @param null|string $refEntityName
-     * @param mixed       $includeOffline
      *
      * @return Node[]
      */
     public function getChildNodes(
         $parentId,
-        $lang,
-        $permission,
+        string $lang,
+        string $permission,
         AclHelper $aclHelper,
-        $includeHiddenFromNav = false,
-        $includeHiddenWithInternalName = false,
-        $rootNode = null,
+        bool $includeHiddenFromNav = false,
+        bool $includeHiddenWithInternalName = false,
+        ?Node $rootNode = null,
         $refEntityName = null,
         $includeOffline = true
     ): mixed {
@@ -158,9 +152,6 @@ class NodeRepository extends NestedTreeRepository
         return $query->getResult();
     }
 
-    /**
-     * @return null|Node
-     */
     public function getNodeFor(HasNodeInterface $hasNode): ?Node
     {
         // @var NodeVersion $nodeVersion
@@ -183,10 +174,8 @@ class NodeRepository extends NestedTreeRepository
     /**
      * @param int    $id         The id
      * @param string $entityName The class name
-     *
-     * @return null|Node
      */
-    public function getNodeForIdAndEntityname($id, $entityName): ?Node
+    public function getNodeForIdAndEntityname(int $id, string $entityName): ?Node
     {
         // @var NodeVersion $nodeVersion
         $nodeVersion = $this->getEntityManager()->getRepository(
@@ -207,7 +196,7 @@ class NodeRepository extends NestedTreeRepository
      *
      * @return null|Node
      */
-    public function getNodeForSlug(Node $parentNode, $slug): ?object
+    public function getNodeForSlug(Node $parentNode, string $slug): ?object
     {
         $slugParts = explode('/', $slug);
         $result = null;
@@ -239,14 +228,12 @@ class NodeRepository extends NestedTreeRepository
      * @param string           $internalName The internal name (may be null)
      *
      * @throws \InvalidArgumentException
-     *
-     * @return Node
      */
     public function createNodeFor(
         HasNodeInterface $hasNode,
-        $lang,
+        string $lang,
         $owner,
-        $internalName = null
+        ?string $internalName = null
     ): \Hgabka\NodeBundle\Entity\Node {
         $em = $this->getEntityManager();
         $node = new Node();
@@ -303,14 +290,12 @@ class NodeRepository extends NestedTreeRepository
      *                                              navigation or not
      * @param Node            $rootNode             The root node of the
      *                                              current site
-     *
-     * @return array
      */
     public function getAllMenuNodes(
-        $lang,
-        $permission,
+        string $lang,
+        string $permission,
         AclNativeHelper $aclNativeHelper,
-        $includeHiddenFromNav = false,
+        bool $includeHiddenFromNav = false,
         ?Node $rootNode = null
     ): array {
         $connection = $this->getEntityManager()->getConnection();
@@ -385,12 +370,9 @@ class NodeRepository extends NestedTreeRepository
     /**
      * Get all parents of a given node. We can go multiple levels up.
      *
-     * @param Node   $node
-     * @param string $lang
-     *
      * @return Node[]
      */
-    public function getAllParents(?Node $node = null, $lang = null): array
+    public function getAllParents(?Node $node = null, ?string $lang = null): array
     {
         if (null === $node) {
             return [];
@@ -428,13 +410,8 @@ class NodeRepository extends NestedTreeRepository
 
     /**
      * Get the root node of a given node.
-     *
-     * @param Node   $node
-     * @param string $lang
-     *
-     * @return Node|null
      */
-    public function getRootNodeFor(?Node $node = null, $lang = null): ?Node
+    public function getRootNodeFor(?Node $node = null, ?string $lang = null): ?Node
     {
         if (null === $node) {
             return null;
@@ -502,10 +479,10 @@ class NodeRepository extends NestedTreeRepository
      * @return Node[]
      */
     public function getNodesByInternalName(
-        $internalName,
-        $lang,
+        string $internalName,
+        ?string $lang,
         $parentId = false,
-        $includeOffline = false
+        bool $includeOffline = false
     ): mixed {
         $qb = $this->createQueryBuilder('n')
             ->select('n', 't', 'v')
@@ -549,7 +526,7 @@ class NodeRepository extends NestedTreeRepository
      *
      * @return Node
      */
-    public function getNodeByInternalName($internalName): mixed
+    public function getNodeByInternalName(string $internalName): mixed
     {
         $qb = $this->createQueryBuilder('n')
             ->select('n')

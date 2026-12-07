@@ -14,9 +14,6 @@ use Symfony\Component\Security\Core\User\UserInterface;
 
 class LogPageEventsSubscriber implements EventSubscriberInterface
 {
-    /**
-     * @var UserInterface
-     */
     private ?UserInterface $user = null;
 
     public function __construct(private readonly LoggerInterface $logger, private readonly Security $security) {}

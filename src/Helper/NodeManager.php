@@ -118,8 +118,6 @@ class NodeManager
      * @param string $locale       Locale
      * @param array  $parameters   (optional) extra parameters
      * @param bool   $relative     (optional) return relative path?
-     *
-     * @return string
      */
     public function getPathByInternalName(string $internalName, ?string $locale = null, array $parameters = [], bool $relative = false): string
     {
@@ -142,8 +140,6 @@ class NodeManager
      * @param NodeTranslation $nodeTranslation Nodetranslation
      * @param array           $parameters      (optional) extra parameters
      * @param bool            $relative        (optional) return relative path?
-     *
-     * @return string
      */
     public function getPathByNodeTranslation(NodeTranslation $nodeTranslation, array $parameters = [], bool $relative = false): string
     {
@@ -163,8 +159,6 @@ class NodeManager
      * @param NodeTranslation $nodeTranslation Nodetranslation
      * @param array           $parameters      (optional) extra parameters
      * @param bool            $relative        (optional) return relative path?
-     *
-     * @return string
      */
     public function getUrlByNodeTranslation(NodeTranslation $nodeTranslation, array $parameters = [], bool $relative = false): string
     {
@@ -180,11 +174,6 @@ class NodeManager
         );
     }
 
-    /**
-     * @param string $locale
-     *
-     * @return null|Node
-     */
     public function getNodeByInternalName(string $internalName, ?string $locale = null): ?Node
     {
         $locale = $this->hgabkaUtils->getCurrentLocale($locale);
@@ -203,8 +192,6 @@ class NodeManager
 
     /**
      * Get the node translation object based on node id and language.
-     *
-     * @return NodeTranslation|null
      */
     public function getNodeTranslationByNodeId(int $nodeId, string $lang): ?NodeTranslation
     {
@@ -221,25 +208,17 @@ class NodeManager
         return $nodeTranslation->getRef($this->manager);
     }
 
-    /**
-     * @return Node|null
-     */
     public function getNodeFor(PageInterface $page): ?Node
     {
         return $this->manager->getRepository(Node::class)->getNodeFor($page);
     }
 
-    /**
-     * @return null|NodeTranslation
-     */
     public function getNodeTranslationFor(PageInterface $page): ?NodeTranslation
     {
         return $this->manager->getRepository(NodeTranslation::class)->getNodeTranslationFor($page);
     }
 
     /**
-     * @param mixed $includeOffline
-     *
      * @return Node[]
      */
     public function getChildrenByNodeId(int $nodeId, string $lang, string|array|null $refEntityName = null, $includeOffline = true): array
@@ -274,8 +253,6 @@ class NodeManager
      * @param null|string $locale     Locale
      * @param array       $parameters (optional) extra parameters
      * @param bool        $relative   (optional) return relative path?
-     *
-     * @return string|null
      */
     public function getPathByNode(Node $node, ?string $locale = null, array $parameters = [], bool $relative = false): ?string
     {
@@ -293,8 +270,6 @@ class NodeManager
      * @param null|string $locale     Locale
      * @param array       $parameters (optional) extra parameters
      * @param bool        $relative   (optional) return relative path?
-     *
-     * @return string|null
      */
     public function getUrlByNode(Node $node, ?string $locale = null, array $parameters = [], bool $relative = false): ?string
     {
@@ -311,8 +286,6 @@ class NodeManager
      * @param PageInterface $page       Page
      * @param array         $parameters (optional) extra parameters
      * @param bool          $relative   (optional) return relative path?
-     *
-     * @return string|null
      */
     public function getPathByPage(PageInterface $page, array $parameters = [], bool $relative = false): ?string
     {
@@ -329,8 +302,6 @@ class NodeManager
      * @param PageInterface $page       Page
      * @param array         $parameters (optional) extra parameters
      * @param bool          $relative   (optional) return relative path?
-     *
-     * @return string|null
      */
     public function getUrlByPage(PageInterface $page, array $parameters = [], bool $relative = false): ?string
     {

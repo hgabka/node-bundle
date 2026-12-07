@@ -136,8 +136,6 @@ class NodeAdminController extends CRUDController
     }
 
     /**
-     * @param Request $request
-     *
      * @return array
      */
     public function listAction(Request $request): Response
@@ -1072,11 +1070,9 @@ class NodeAdminController extends CRUDController
     }
 
     /**
-     * @param bool $isPublic
-     *
      * @return bool
      */
-    private function isNodeVersionLocked(NodeTranslation $nodeTranslation, $isPublic)
+    private function isNodeVersionLocked(NodeTranslation $nodeTranslation, bool $isPublic)
     {
         if ($this->getParameter('hgabka_node.lock_enabled')) {
             /** @var NodeVersionLockHelper $nodeVersionLockHelper */
@@ -1093,8 +1089,6 @@ class NodeAdminController extends CRUDController
      * @param HasNodeInterface $page            The page
      * @param NodeTranslation  $nodeTranslation The node translation
      * @param NodeVersion      $nodeVersion     The node version
-     *
-     * @return NodeVersion
      */
     private function createDraftVersion(
         HasNodeInterface $page,
@@ -1144,7 +1138,7 @@ class NodeAdminController extends CRUDController
      *
      * @throws AccessDeniedException
      */
-    private function checkPermission(Node $node, $permission): void
+    private function checkPermission(Node $node, string $permission): void
     {
         if (false === $this->security->isGranted($permission, $node)) {
             throw new AccessDeniedException();
@@ -1160,7 +1154,7 @@ class NodeAdminController extends CRUDController
     private function deleteNodeChildren(
         EntityManager $em,
         $user,
-        $locale,
+        string $locale,
         ArrayCollection $children,
     ): void {
         // @var Node $childNode
@@ -1201,21 +1195,15 @@ class NodeAdminController extends CRUDController
         }
     }
 
-    /**
-     * @param $originalNode
-     * @param $nodeNewPage
-     */
     private function updateAcl($originalNode, $nodeNewPage): void
     {
         $this->aclHelper->updateAcl($originalNode, $nodeNewPage);
     }
 
     /**
-     * @param string $type
-     *
      * @return HasNodeInterface
      */
-    private function createNewPage(Request $request, $type): object
+    private function createNewPage(Request $request, string $type): object
     {
         // @var HasNodeInterface $newPage
         $newPage = new $type();
@@ -1233,13 +1221,11 @@ class NodeAdminController extends CRUDController
     }
 
     /**
-     * @param Request $request
-     *
      * @return string
      *
      * @throw InvalidArgumentException
      */
-    private function validatePageType($request)
+    private function validatePageType(Request $request)
     {
         $type = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'type');
 

@@ -69,21 +69,15 @@ class PermissionsFormWidget extends FormWidget
         $this->permissionAdmin->bindRequest($request);
     }
 
-    public function persist(EntityManager $em)
+    public function persist(EntityManager $em): void
     {
     }
 
-    /**
-     * @return array
-     */
     public function getFormErrors(FormView $formView): array
     {
         return [];
     }
 
-    /**
-     * @return string
-     */
     public function getTemplate(): string
     {
         return '@HgabkaNode/FormWidgets/PermissionsFormWidget/widget.html.twig';
@@ -94,104 +88,78 @@ class PermissionsFormWidget extends FormWidget
      *
      * @return TabInterface
      */
-    public function setIdentifier($identifier)
+    public function setIdentifier($identifier): static
     {
         $this->identifier = $identifier;
 
         return $this;
     }
 
-    /**
-     * @return string|null
-     */
     public function getIdentifier(): ?string
     {
         return $this->identifier;
     }
 
     /**
-     * @param HasNodeInterface $page
-     *
      * @return PermissionTab
      */
-    public function setPage($page): static
+    public function setPage(?HasNodeInterface $page): static
     {
         $this->page = $page;
 
         return $this;
     }
 
-    /**
-     * @return HasNodeInterface
-     */
     public function getPage(): HasNodeInterface
     {
         return $this->page;
     }
 
     /**
-     * @param PermissionAdmin $permissionAdmin
-     *
      * @return PermissionTab
      */
-    public function setPermissionAdmin($permissionAdmin): static
+    public function setPermissionAdmin(?PermissionAdmin $permissionAdmin): static
     {
         $this->permissionAdmin = $permissionAdmin;
 
         return $this;
     }
 
-    /**
-     * @return PermissionAdmin
-     */
     public function getPermissionAdmin(): PermissionAdmin
     {
         return $this->permissionAdmin;
     }
 
     /**
-     * @param PermissionMapInterface $permissionMap
-     *
      * @return PermissionTab
      */
-    public function setPermissionMap($permissionMap): static
+    public function setPermissionMap(?PermissionMapInterface $permissionMap): static
     {
         $this->permissionMap = $permissionMap;
 
         return $this;
     }
 
-    /**
-     * @return PermissionMapInterface
-     */
     public function getPermissionMap(): PermissionMapInterface
     {
         return $this->permissionMap;
     }
 
     /**
-     * @param Node $node
-     *
      * @return PermissionsFormWidget
      */
-    public function setNode($node): static
+    public function setNode(?Node $node): static
     {
         $this->node = $node;
 
         return $this;
     }
 
-    /**
-     * @return Node
-     */
     public function getNode(): Node
     {
         return $this->node;
     }
 
-    /**
-     * @return array
-     */
     public function getExtraParams(Request $request): array
     {
         return [];

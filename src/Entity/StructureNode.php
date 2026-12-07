@@ -9,8 +9,6 @@ abstract class StructureNode extends AbstractPage
 {
     /**
      * A StructureNode will always be offline.
-     *
-     * @return bool
      */
     public function isOnline(): bool
     {

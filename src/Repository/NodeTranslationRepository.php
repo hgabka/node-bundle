@@ -24,12 +24,9 @@ class NodeTranslationRepository extends EntityRepository
     /**
      * Get the QueryBuilder based on node id and language.
      *
-     * @param int    $nodeId
-     * @param string $lang
-     *
      * @return array_shift($result)
      */
-    public function getNodeTranslationByNodeIdQueryBuilder($nodeId, $lang)
+    public function getNodeTranslationByNodeIdQueryBuilder(int $nodeId, string $lang)
     {
         if (!array_key_exists($nodeId, $this->nodeTranslationsByNode) || !array_key_exists($lang, $this->nodeTranslationsByNode[$nodeId])) {
             $qb = $this->createQueryBuilder('nt')
@@ -53,11 +50,8 @@ class NodeTranslationRepository extends EntityRepository
     /**
      * Get max children weight.
      *
-     * @param Node   $parentNode
      * @param string $lang       (optional) Only return max weight for the
      *                           given language
-     *
-     * @return int
      */
     public function getMaxChildrenWeight(?Node $parentNode = null, ?string $lang = null): int
     {
@@ -77,8 +71,6 @@ class NodeTranslationRepository extends EntityRepository
      *
      * @param string $lang (optional) Only return NodeTranslations for the
      *                     given language
-     *
-     * @return \Doctrine\ORM\QueryBuilder
      */
     public function getNodeTranslationsQueryBuilder(?string $lang = null): \Doctrine\ORM\QueryBuilder
     {
@@ -110,8 +102,6 @@ class NodeTranslationRepository extends EntityRepository
      *
      * @param string $lang (optional) Only return NodeTranslations for the
      *                     given language
-     *
-     * @return \Doctrine\ORM\QueryBuilder
      */
     public function getOnlineNodeTranslationsQueryBuilder(?string $lang = null): \Doctrine\ORM\QueryBuilder
     {
@@ -124,8 +114,6 @@ class NodeTranslationRepository extends EntityRepository
      * node and (optional) language.
      *
      * @param null|mixed $lang
-     *
-     * @return \Doctrine\ORM\QueryBuilder
      */
     public function getChildrenQueryBuilder(Node $parent, ?string $lang = null): \Doctrine\ORM\QueryBuilder
     {
@@ -139,8 +127,6 @@ class NodeTranslationRepository extends EntityRepository
      * node and (optional) language that are currently published.
      *
      * @param null|mixed $lang
-     *
-     * @return \Doctrine\ORM\QueryBuilder
      */
     public function getOnlineChildrenQueryBuilder(Node $parent, ?string $lang = null): \Doctrine\ORM\QueryBuilder
     {
@@ -165,8 +151,6 @@ class NodeTranslationRepository extends EntityRepository
 
     /**
      * Get the node translation for a node.
-     *
-     * @return NodeTranslation|null
      */
     public function getNodeTranslationFor(HasNodeInterface $hasNode): ?NodeTranslation
     {
@@ -187,11 +171,9 @@ class NodeTranslationRepository extends EntityRepository
      *
      * @param string               $slug       The slug
      * @param null|NodeTranslation $parentNode The parentnode
-     *
-     * @return null|NodeTranslation
      */
     public function getNodeTranslationForSlug(
-        $slug,
+        string $slug,
         ?NodeTranslation $parentNode = null
     ): ?NodeTranslation {
         if (empty($slug)) {
@@ -221,9 +203,9 @@ class NodeTranslationRepository extends EntityRepository
      * @return array
      */
     public function getAllNodeTranslationsForUrl(
-        $urlSlug,
-        $locale = '',
-        $includeDeleted = false,
+        ?string $urlSlug,
+        ?string $locale = '',
+        bool $includeDeleted = false,
         ?NodeTranslation $toExclude = null,
         ?Node $rootNode = null
     ): mixed {
@@ -282,13 +264,11 @@ class NodeTranslationRepository extends EntityRepository
      *                                        you wish to exclude
      * @param Node            $rootNode       Optional Root node of the tree you
      *                                        wish to use
-     *
-     * @return null|NodeTranslation
      */
     public function getNodeTranslationForUrl(
-        $urlSlug,
-        $locale = '',
-        $includeDeleted = false,
+        string $urlSlug,
+        string $locale = '',
+        bool $includeDeleted = false,
         ?NodeTranslation $toExclude = null,
         ?Node $rootNode = null
     ): ?NodeTranslation {
@@ -332,12 +312,10 @@ class NodeTranslationRepository extends EntityRepository
      * @param object           $owner   The user
      *
      * @throws \InvalidArgumentException
-     *
-     * @return NodeTranslation
      */
     public function createNodeTranslationFor(
         HasNodeInterface $hasNode,
-        $lang,
+        string $lang,
         Node $node,
         $owner
     ): \Hgabka\NodeBundle\Entity\NodeTranslation {
@@ -388,7 +366,7 @@ class NodeTranslationRepository extends EntityRepository
      */
     public function addDraftNodeVersionFor(
         HasNodeInterface $hasNode,
-        $lang,
+        string $lang,
         Node $node,
         $owner
     ): ?object {
@@ -420,10 +398,8 @@ class NodeTranslationRepository extends EntityRepository
      *
      * @param string $urlSlug The slug
      * @param string $locale  The locale
-     *
-     * @return NodeTranslation|null
      */
-    public function getBestMatchForUrl($urlSlug, $locale): ?NodeTranslation
+    public function getBestMatchForUrl(string $urlSlug, string $locale): ?NodeTranslation
     {
         $em = $this->getEntityManager();
 
@@ -455,12 +431,10 @@ class NodeTranslationRepository extends EntityRepository
      *
      * @param NodeTranslation $nodeTranslation The node translation
      * @param string          $language        The locale
-     *
-     * @return bool
      */
     public function hasParentNodeTranslationsForLanguage(
         NodeTranslation $nodeTranslation,
-        $language
+        string $language
     ): bool {
         $parentNode = $nodeTranslation->getNode()->getParent();
         if (null !== $parentNode) {
@@ -488,9 +462,6 @@ class NodeTranslationRepository extends EntityRepository
      *
      * It'll only return the latest version. It'll also hide deleted & offline
      * nodes.
-     *
-     * @param $language
-     * @param $internalName
      */
     public function getNodeTranslationByLanguageAndInternalName(
         $language,
@@ -573,7 +544,7 @@ class NodeTranslationRepository extends EntityRepository
      */
     private function getNodeTranslationForSlugPart(
         ?NodeTranslation $parentNode = null,
-        $slugPart = ''
+        string $slugPart = ''
     ): mixed {
         $qb = $this->createQueryBuilder('t')
             ->select('t', 'v', 'n')

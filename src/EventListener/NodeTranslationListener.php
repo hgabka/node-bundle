@@ -250,9 +250,6 @@ class NodeTranslationListener
      *                                      This is modified in place.
      * @param EntityManager   $em           The entity manager
      * @param array           $flashes      The flash messages array
-     *
-     * @return bool
-     * @return bool
      */
     private function ensureUniqueUrl(
         NodeTranslation &$translation,

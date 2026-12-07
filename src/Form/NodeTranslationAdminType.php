@@ -18,9 +18,6 @@ class NodeTranslationAdminType extends AbstractType
         $builder->add('id', HiddenType::class);
     }
 
-    /**
-     * @return string
-     */
     public function getBlockPrefix(): string
     {
         return 'nodetranslation';

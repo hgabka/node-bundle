@@ -22,8 +22,6 @@ abstract class AbstractControllerAction implements HasNodeInterface
     public ?int $id = null;
 
     /**
-     * @var string
-     *
      * @ORM\Column(type="string")
      * @Assert\NotBlank()
      */
@@ -32,16 +30,11 @@ abstract class AbstractControllerAction implements HasNodeInterface
     protected ?string $title = null;
 
     /**
-     * @var string
-     *
      * @ORM\Column(type="string", nullable=true, name="page_title")
      */
     #[ORM\Column(name: 'page_title', type: 'string', nullable: true)]
     protected ?string $pageTitle = null;
 
-    /**
-     * @var HasNodeInterface
-     */
     protected ?HasNodeInterface $parent = null;
 
     /**
@@ -54,8 +47,6 @@ abstract class AbstractControllerAction implements HasNodeInterface
 
     /**
      * @param mixed $id
-     *
-     * @return AbstractControllerAction
      */
     public function setId(?int $id): self
     {
@@ -66,10 +57,6 @@ abstract class AbstractControllerAction implements HasNodeInterface
 
     /**
      * Set title.
-     *
-     * @param string $title
-     *
-     * @return AbstractControllerAction
      */
     public function setTitle(?string $title): self
     {
@@ -80,25 +67,17 @@ abstract class AbstractControllerAction implements HasNodeInterface
 
     /**
      * Get title.
-     *
-     * @return string
      */
     public function getTitle(): ?string
     {
         return $this->title;
     }
 
-    /**
-     * @return HasNodeInterface
-     */
     public function getParent(): ?HasNodeInterface
     {
         return $this->parent;
     }
 
-    /**
-     * @return AbstractControllerAction
-     */
     public function setParent(?HasNodeInterface $parent): self
     {
         $this->parent = $parent;
@@ -106,9 +85,6 @@ abstract class AbstractControllerAction implements HasNodeInterface
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getDefaultAdminType(): string
     {
         return ControllerActionAdminType::class;

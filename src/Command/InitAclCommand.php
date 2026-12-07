@@ -38,22 +38,15 @@ class InitAclCommand extends Command
     }
 
     /**
-     * @param ObjectIdentityRetrievalStrategy $oiaStrategy
-     *
      * @return InitAclCommand
      */
-    public function setOiaStrategy($oiaStrategy): static
+    public function setOiaStrategy(?ObjectIdentityRetrievalStrategy $oiaStrategy): static
     {
         $this->oiaStrategy = $oiaStrategy;
 
         return $this;
     }
 
-    /**
-     * @param string $publicAccessRole
-     *
-     * @return InitAclCommand
-     */
     public function setPublicAccessRole(string $publicAccessRole): self
     {
         $this->publicAccessRole = $publicAccessRole;

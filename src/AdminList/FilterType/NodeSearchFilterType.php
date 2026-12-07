@@ -13,7 +13,6 @@ class NodeSearchFilterType extends AbstractORMFilterType
     protected $nodeSearcher;
 
     /**
-     * @param string $columnName The column name
      * @param string $alias      The alias
      */
     public function __construct(NodeSearcher $searcher, $alias = 'b')
@@ -70,9 +69,6 @@ class NodeSearchFilterType extends AbstractORMFilterType
         }
     }
 
-    /**
-     * @return string
-     */
     public function getTemplate(): string
     {
         return '@HgabkaNode/FilterType/nodeSearchFilter.html.twig';

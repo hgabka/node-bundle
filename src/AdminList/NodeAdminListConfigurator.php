@@ -84,10 +84,7 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
         $this->domainConfiguration = $domainConfiguration;
     }
 
-    /**
-     * @param bool $showAddHomepage
-     */
-    public function setShowAddHomepage($showAddHomepage): void
+    public function setShowAddHomepage(?bool $showAddHomepage): void
     {
         $this->showAddHomepage = $showAddHomepage;
     }
@@ -147,11 +144,6 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
             ->addField('online', 'hg_node.admin.list.header.online', true, '@HgabkaNode/Admin/online.html.twig');
     }
 
-    /**
-     * @param mixed $item
-     *
-     * @return array
-     */
     public function getEditUrlFor($item): array
     {
         // @var Node $node
@@ -163,15 +155,12 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
         ];
     }
 
-    /**
-     * @return bool
-     */
     public function canAdd(): bool
     {
         return false;
     }
 
-    public function canEdit($item)
+    public function canEdit($item): bool
     {
         return $this->security->isGranted(PermissionMap::PERMISSION_EDIT, $item->getNode());
     }
@@ -180,8 +169,6 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
      * Return if current user can delete the specified item.
      *
      * @param array|object $item
-     *
-     * @return bool
      */
     public function canDelete($item): bool
     {
@@ -190,25 +177,17 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
 
     /**
      * @param object $item
-     *
-     * @return array
      */
     public function getDeleteUrlFor($item): array
     {
         return [];
     }
 
-    /**
-     * @return string
-     */
     public function getBundleName(): string
     {
         return 'HgabkaNodeBundle';
     }
 
-    /**
-     * @return string
-     */
     public function getEntityName(): string
     {
         return 'NodeTranslation';
@@ -221,10 +200,6 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
 
     /**
      * Override path convention (because settings is a virtual admin subtree).
-     *
-     * @param string $suffix
-     *
-     * @return string
      */
     public function getPathByConvention(?string $suffix = null): string
     {
@@ -238,8 +213,6 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
     /**
      * Override controller path (because actions for different entities are
      * defined in a single Settings controller).
-     *
-     * @return string
      */
     public function getControllerPath(): string
     {
@@ -274,15 +247,13 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
         }
     }
 
-    public function getListTitle()
+    public function getListTitle(): ?string
     {
         return null;
     }
 
     /**
      * Return the url to list all the items.
-     *
-     * @return array
      */
     public function getIndexUrl(): array
     {

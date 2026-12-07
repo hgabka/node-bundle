@@ -28,19 +28,11 @@ class NodeAdmin extends AbstractAdmin
         'reorder' => 'REORDER',
     ];
 
-    /**
-     * @return NodeSearcher|null
-     */
     public function getNodeSearcher(): ?NodeSearcher
     {
         return $this->nodeSearcher;
     }
 
-    /**
-     * @param NodeSearcher $nodeSearcher
-     *
-     * @return NodeAdmin
-     */
     public function setNodeSearcher(NodeSearcher $nodeSearcher): self
     {
         $this->nodeSearcher = $nodeSearcher;
@@ -91,8 +83,6 @@ class NodeAdmin extends AbstractAdmin
 
     /**
      * Get the list of actions that can be accessed directly from the dashboard.
-     *
-     * @return array
      */
     protected function configureDashboardActions(array $actions): array
     {

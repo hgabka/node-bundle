@@ -58,33 +58,21 @@ class NodeMenuItem
         $this->em = $menu->getEntityManager();
     }
 
-    /**
-     * @return int|null
-     */
     public function getId(): ?int
     {
         return $this->node->getId();
     }
 
-    /**
-     * @return Node
-     */
     public function getNode(): Node
     {
         return $this->node;
     }
 
-    /**
-     * @return NodeTranslation
-     */
     public function getNodeTranslation(): NodeTranslation
     {
         return $this->nodeTranslation;
     }
 
-    /**
-     * @return string
-     */
     public function getTitle(): string|null
     {
         $nodeTranslation = $this->getNodeTranslation();
@@ -95,9 +83,6 @@ class NodeMenuItem
         return 'Untranslated';
     }
 
-    /**
-     * @return bool
-     */
     public function getOnline(): bool
     {
         $nodeTranslation = $this->getNodeTranslation();
@@ -108,9 +93,6 @@ class NodeMenuItem
         return false;
     }
 
-    /**
-     * @return null|string
-     */
     public function getSlugPart(): ?string
     {
         $nodeTranslation = $this->getNodeTranslation();
@@ -121,17 +103,11 @@ class NodeMenuItem
         return null;
     }
 
-    /**
-     * @return string|null
-     */
     public function getSlug(): ?string
     {
         return $this->getUrl();
     }
 
-    /**
-     * @return string|null
-     */
     public function getUrl(): ?string
     {
         $nodeTranslation = $this->getNodeTranslation();
@@ -142,9 +118,6 @@ class NodeMenuItem
         return null;
     }
 
-    /**
-     * @return null|NodeMenuItem
-     */
     public function getParent(): ?NodeMenuItem
     {
         if (false === $this->parent) {
@@ -163,12 +136,7 @@ class NodeMenuItem
         $this->parent = $parent;
     }
 
-    /**
-     * @param string $class
-     *
-     * @return null|NodeMenuItem
-     */
-    public function getParentOfClass($class): ?NodeMenuItem
+    public function getParentOfClass(string $class): ?NodeMenuItem
     {
         // Check for namespace alias
         if (false !== strpos($class, ':')) {
@@ -205,7 +173,7 @@ class NodeMenuItem
      *
      * @return NodeMenuItem[]
      */
-    public function getChildren($includeHiddenFromNav = true): array
+    public function getChildren(bool $includeHiddenFromNav = true): array
     {
         if (null === $this->children) {
             $children = $this->menu->getChildren($this->node, true);
@@ -228,11 +196,9 @@ class NodeMenuItem
     }
 
     /**
-     * @param string $class
-     *
      * @return NodeMenuItem[]
      */
-    public function getChildrenOfClass($class): array
+    public function getChildrenOfClass(string $class): array
     {
         // Check for namespace alias
         if (false !== strpos($class, ':')) {
@@ -252,12 +218,8 @@ class NodeMenuItem
 
     /**
      * Get the first child of class, this is not using the getChildrenOfClass method for performance reasons.
-     *
-     * @param string $class
-     *
-     * @return NodeMenuItem|null
      */
-    public function getChildOfClass($class): ?NodeMenuItem
+    public function getChildOfClass(string $class): ?NodeMenuItem
     {
         // Check for namespace alias
         if (false !== strpos($class, ':')) {
@@ -273,17 +235,11 @@ class NodeMenuItem
         return null;
     }
 
-    /**
-     * @return HasNodeInterface|null
-     */
     public function getPage(): ?HasNodeInterface
     {
         return $this->getNodeTranslation()->getPublicNodeVersion()->getRef($this->em);
     }
 
-    /**
-     * @return bool
-     */
     public function getActive(): bool
     {
         return $this->menu->getActive($this->getSlug());

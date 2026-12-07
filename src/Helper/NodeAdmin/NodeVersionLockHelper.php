@@ -19,8 +19,6 @@ class NodeVersionLockHelper
 
     /**
      * @param bool $isPublicNodeVersion
-     *
-     * @return bool
      */
     public function isNodeVersionLocked(BaseUser $user, NodeTranslation $nodeTranslation, $isPublicNodeVersion): bool
     {
@@ -36,10 +34,7 @@ class NodeVersionLockHelper
     }
 
     /**
-     * @param BaseUser $userToExclude
      * @param bool     $isPublicNodeVersion
-     *
-     * @return array|null
      */
     public function getUsersWithNodeVersionLock(NodeTranslation $nodeTranslation, $isPublicNodeVersion, ?BaseUser $userToExclude = null): ?array
     {
@@ -65,10 +60,8 @@ class NodeVersionLockHelper
 
     /**
      * When editing the node, create a new node translation lock.
-     *
-     * @param bool $isPublicVersion
      */
-    protected function createNodeVersionLock(BaseUser $user, NodeTranslation $nodeTranslation, $isPublicVersion): void
+    protected function createNodeVersionLock(BaseUser $user, NodeTranslation $nodeTranslation, bool $isPublicVersion): void
     {
         $lock = $this->objectManager->getRepository(NodeVersionLock::class)->findOneBy([
             'owner' => $user->getUserIdentifier(),
@@ -89,9 +82,6 @@ class NodeVersionLockHelper
 
     /**
      * When editing a node, check if there is a lock for this node translation.
-     *
-     * @param bool     $isPublicVersion
-     * @param BaseUser $userToExclude
      *
      * @return NodeVersionLock[]
      */

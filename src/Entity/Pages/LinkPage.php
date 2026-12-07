@@ -44,25 +44,17 @@ class LinkPage extends AbstractPage implements SlugActionInterface
 
     /**
      * Returns the default backend form type for this page.
-     *
-     * @return string
      */
     public function getDefaultAdminType(): string
     {
         return LinkPageAdminType::class;
     }
 
-    /**
-     * @return array
-     */
     public function getPossibleChildTypes(): array
     {
         return [];
     }
 
-    /**
-     * @return string
-     */
     public function getControllerAction(): string
     {
         return LinkPageController::class . '::service';

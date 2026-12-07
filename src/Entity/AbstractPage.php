@@ -28,14 +28,8 @@ abstract class AbstractPage implements PageInterface
     #[ORM\Column(name: 'page_title', type: 'string', nullable: true)]
     protected ?string $pageTitle = null;
 
-    /**
-     * @var HasNodeInterface
-     */
     protected ?HasNodeInterface $parent = null;
 
-    /**
-     * @return string
-     */
     public function __toString(): string
     {
         return $this->getTitle();
@@ -64,8 +58,6 @@ abstract class AbstractPage implements PageInterface
     /**
      * Set title.
      *
-     * @param string $title
-     *
      * @return static
      */
     public function setTitle(?string $title): self
@@ -77,8 +69,6 @@ abstract class AbstractPage implements PageInterface
 
     /**
      * Get title.
-     *
-     * @return string
      */
     public function getTitle(): ?string
     {
@@ -87,8 +77,6 @@ abstract class AbstractPage implements PageInterface
 
     /**
      * Set pagetitle.
-     *
-     * @param string $pageTitle
      *
      * @return static
      */
@@ -101,8 +89,6 @@ abstract class AbstractPage implements PageInterface
 
     /**
      * Get pagetitle.
-     *
-     * @return string
      */
     public function getPageTitle(): ?string
     {
@@ -113,9 +99,6 @@ abstract class AbstractPage implements PageInterface
         return $this->getTitle();
     }
 
-    /**
-     * @return HasNodeInterface
-     */
     public function getParent(): ?HasNodeInterface
     {
         return $this->parent;
@@ -133,8 +116,6 @@ abstract class AbstractPage implements PageInterface
 
     /**
      * Returns the default backend form type for this page.
-     *
-     * @return string
      */
     public function getDefaultAdminType(): string
     {

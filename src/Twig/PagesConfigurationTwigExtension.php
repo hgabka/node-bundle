@@ -38,17 +38,12 @@ class PagesConfigurationTwigExtension extends AbstractExtension
 
     /**
      * @param HasNodeInterface|string $reference
-     *
-     * @return array
      */
     public function getPossibleChildTypes($reference): array
     {
         return $this->pagesConfiguration->getPossibleChildTypes($reference);
     }
 
-    /**
-     * @return array
-     */
     public function getHomepageTypes(): array
     {
         return $this->pagesConfiguration->getHomepageTypes();

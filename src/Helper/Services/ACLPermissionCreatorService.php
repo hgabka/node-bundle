@@ -33,11 +33,6 @@ class ACLPermissionCreatorService
         $this->oidStrategy = $oidStrategy;
     }
 
-    /**
-     * @param string $publicAccessRole
-     *
-     * @return ACLPermissionCreatorService
-     */
     public function setPublicAccessRole(string $publicAccessRole): self
     {
         $this->publicAccessRole = $publicAccessRole;

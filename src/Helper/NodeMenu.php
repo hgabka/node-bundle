@@ -112,26 +112,17 @@ class NodeMenu
         $this->hgabkaUtils = $hgabkaUtils;
     }
 
-    /**
-     * @param string $locale
-     */
-    public function setLocale($locale): void
+    public function setLocale(?string $locale): void
     {
         $this->locale = $locale;
     }
 
-    /**
-     * @param Node $currentNode
-     */
     public function setCurrentNode(?Node $currentNode = null): void
     {
         $this->currentNode = $currentNode;
     }
 
-    /**
-     * @param string $permission
-     */
-    public function setPermission($permission): void
+    public function setPermission(?string $permission): void
     {
         if ($this->permission !== $permission) {
             // For now reset initialized flag when cached data has to be reset ...
@@ -140,18 +131,12 @@ class NodeMenu
         $this->permission = $permission;
     }
 
-    /**
-     * @param bool $includeOffline
-     */
-    public function setIncludeOffline($includeOffline): void
+    public function setIncludeOffline(?bool $includeOffline): void
     {
         $this->includeOffline = $includeOffline;
     }
 
-    /**
-     * @param bool $includeHiddenFromNav
-     */
-    public function setIncludeHiddenFromNav($includeHiddenFromNav): void
+    public function setIncludeHiddenFromNav(?bool $includeHiddenFromNav): void
     {
         if ($this->includeHiddenFromNav !== $includeHiddenFromNav) {
             // For now reset initialized flag when cached data has to be reset ...
@@ -229,9 +214,6 @@ class NodeMenu
         return $this->breadCrumb;
     }
 
-    /**
-     * @return null|NodeMenuItem
-     */
     public function getCurrent(): ?\Hgabka\NodeBundle\Helper\NodeMenuItem
     {
         $this->init();
@@ -243,12 +225,7 @@ class NodeMenu
         return null;
     }
 
-    /**
-     * @param int $depth
-     *
-     * @return null|NodeMenuItem
-     */
-    public function getActiveForDepth($depth): ?NodeMenuItem
+    public function getActiveForDepth(int $depth): ?NodeMenuItem
     {
         $breadCrumb = $this->getBreadCrumb();
         if (\count($breadCrumb) >= $depth) {
@@ -259,11 +236,9 @@ class NodeMenu
     }
 
     /**
-     * @param bool $includeHiddenFromNav
-     *
      * @return NodeMenuItem[]
      */
-    public function getChildren(Node $node, $includeHiddenFromNav = true): array
+    public function getChildren(Node $node, bool $includeHiddenFromNav = true): array
     {
         $this->init();
         $children = [];
@@ -304,11 +279,9 @@ class NodeMenu
     }
 
     /**
-     * @param bool $includeHiddenFromNav
-     *
      * @return array|NodeMenuItem[]
      */
-    public function getSiblings(Node $node, $includeHiddenFromNav = true): array
+    public function getSiblings(Node $node, bool $includeHiddenFromNav = true): array
     {
         $this->init();
         $siblings = [];
@@ -326,12 +299,7 @@ class NodeMenu
         return $siblings;
     }
 
-    /**
-     * @param bool $includeHiddenFromNav
-     *
-     * @return NodeMenuItem|false
-     */
-    public function getPreviousSibling(Node $node, $includeHiddenFromNav = true): NodeMenuItem|false
+    public function getPreviousSibling(Node $node, bool $includeHiddenFromNav = true): NodeMenuItem|false
     {
         $this->init();
 
@@ -349,11 +317,9 @@ class NodeMenu
     }
 
     /**
-     * @param bool $includeHiddenFromNav
-     *
      * @return bool|NodeMenuItem
      */
-    public function getNextSibling(Node $node, $includeHiddenFromNav = true)
+    public function getNextSibling(Node $node, bool $includeHiddenFromNav = true)
     {
         $this->init();
 
@@ -393,10 +359,8 @@ class NodeMenu
     /**
      * @param NodeTranslation $parentNode The parent node
      * @param string          $slug       The slug
-     *
-     * @return NodeTranslation|null
      */
-    public function getNodeBySlug(NodeTranslation $parentNode, $slug): ?NodeTranslation
+    public function getNodeBySlug(NodeTranslation $parentNode, string $slug): ?NodeTranslation
     {
         return $this->em->getRepository(NodeTranslation::class)
             ->getNodeTranslationForSlug($slug, $parentNode);
@@ -408,14 +372,11 @@ class NodeMenu
      *                                                                      name
      * @param HasNodeInterface|NodeMenuItem|NodeTranslation $parent         The
      *                                                                      parent
-     * @param bool                                          $includeOffline
-     *
-     * @return null|NodeMenuItem
      */
     public function getNodeByInternalName(
-        $internalName,
+        string $internalName,
         $parent = null,
-        $includeOffline = null
+        ?bool $includeOffline = null
     ): ?\Hgabka\NodeBundle\Helper\NodeMenuItem {
         $this->init();
         $resultNode = null;
@@ -527,17 +488,11 @@ class NodeMenu
         return $this->rootNodeMenuItem;
     }
 
-    /**
-     * @return bool
-     */
     public function isIncludeOffline(): bool
     {
         return $this->includeOffline;
     }
 
-    /**
-     * @return string
-     */
     public function getPermission(): string
     {
         return $this->permission;
@@ -551,41 +506,26 @@ class NodeMenu
         return $this->tokenStorage->getToken()->getUser();
     }
 
-    /**
-     * @return EntityManagerInterface
-     */
     public function getEntityManager(): EntityManagerInterface
     {
         return $this->em;
     }
 
-    /**
-     * @return TokenStorageInterface
-     */
     public function getTokenStorage(): TokenStorageInterface
     {
         return $this->tokenStorage;
     }
 
-    /**
-     * @return AclHelper
-     */
     public function getAclHelper(): AclHelper
     {
         return $this->aclHelper;
     }
 
-    /**
-     * @return string|null
-     */
     public function getLocale(): ?string
     {
         return $this->locale;
     }
 
-    /**
-     * @return bool
-     */
     public function isIncludeHiddenFromNav(): bool
     {
         return $this->includeHiddenFromNav;
@@ -593,12 +533,8 @@ class NodeMenu
 
     /**
      * Check if provided slug is in active path.
-     *
-     * @param string $slug
-     *
-     * @return bool
      */
-    public function getActive($slug): bool
+    public function getActive(?string $slug): bool
     {
         $bc = $this->getBreadCrumb();
         foreach ($bc as $bcItem) {
@@ -610,9 +546,6 @@ class NodeMenu
         return false;
     }
 
-    /**
-     * @return bool
-     */
     public function isInitialized(): bool
     {
         return $this->initialized;

@@ -25,41 +25,26 @@ class AdaptFormEvent extends Event
     {
     }
 
-    /**
-     * @return Node
-     */
     public function getNode(): ?Node
     {
         return $this->node;
     }
 
-    /**
-     * @return NodeTranslation
-     */
     public function getNodeTranslation(): ?NodeTranslation
     {
         return $this->nodeTranslation;
     }
 
-    /**
-     * @return NodeVersion
-     */
     public function getNodeVersion(): ?NodeVersion
     {
         return $this->nodeVersion;
     }
 
-    /**
-     * @return
-     */
     public function getPage(): mixed
     {
         return $this->page;
     }
 
-    /**
-     * @return TabPane
-     */
     public function getTabPane(): TabPane
     {
         return $this->tabPane;

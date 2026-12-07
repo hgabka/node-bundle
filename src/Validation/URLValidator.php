@@ -6,7 +6,6 @@ trait URLValidator
 {
     /**
      * Check if given text is e-mail address.
-     *
      */
     public function isEmailAddress($link): bool
     {
@@ -15,7 +14,6 @@ trait URLValidator
 
     /**
      * Check if given text is an internal link.
-     *
      */
     public function isInternalLink(?string $link): bool
     {
@@ -26,7 +24,6 @@ trait URLValidator
 
     /**
      * Check if given text is an internal media link.
-     *
      */
     public function isInternalMediaLink(?string $link): bool
     {

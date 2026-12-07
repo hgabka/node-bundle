@@ -20,17 +20,11 @@ class SlugType extends AbstractType
         $this->slugifier = $slugifier;
     }
 
-    /**
-     * @return string
-     */
     public function getParent(): ?string
     {
         return TextType::class;
     }
 
-    /**
-     * @return string
-     */
     public function getBlockPrefix(): string
     {
         return 'slug';
