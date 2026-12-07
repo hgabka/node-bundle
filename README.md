@@ -214,3 +214,9 @@ A `hgabka/utils-bundle` és a `hgabka/pagepart-bundle` minimum verziója `^8.2`.
 ## 8.3.3: típusos felülírók
 
 A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain visszatérési típust ír elő; a bundle felülírói (`AbstractAdminListConfigurator` leszármazottak, `PermissionsFormWidget`, `NodeAdminListConfigurator` stb.) mostantól ugyanezeket a típusokat adják (`canEdit(): bool`, `getListTitle(): ?string`, `persist(): void`, `setIdentifier(): static`). A típusok a régebbi utils-szal is kompatibilisek.
+
+## 8.4.0: PHP 8.4 és típusos property-k
+
+- Minimum PHP 8.4.
+- Az osztályok property-i natív típust kaptak (ahol a kód ezt megengedi), a konstruktorban csak értékül adott paraméterek konstruktor-promóciót.
+- BC: ha egy osztály felülír egy ilyen property-t, a felülíró deklarációnak ugyanazt a típust kell viselnie (a PHP property-típusok invariánsak). Minimum `hgabka/utils-bundle` ^8.5.

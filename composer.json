@@ -70,10 +70,10 @@
         "php": "^8.4",
         "doctrine/orm": "^3.7",
         "symfony/framework-bundle": "^7.0|^8.0",
-        "hgabka/utils-bundle": "^8.2",
-        "hgabka/pagepart-bundle": "^8.2",
+        "hgabka/utils-bundle": "^8.5",
+        "hgabka/pagepart-bundle": "^8.4",
         "symfony-cmf/routing-bundle": "^3.0",
-        "hgabka/seo-bundle": "^7.1|^8.0"
+        "hgabka/seo-bundle": "^8.1"
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^2.11|^3.0",
