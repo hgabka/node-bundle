@@ -14,85 +14,41 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 
 class NodeMenu
 {
-    /**
-     * @var EntityManagerInterface
-     */
-    private $em;
+    private ?string $locale = null;
 
-    /**
-     * @var TokenStorageInterface
-     */
-    private $tokenStorage;
-
-    /**
-     * @var AclHelper
-     */
-    private $aclHelper;
-
-    /**
-     * @var string
-     */
-    private $locale;
-
-    /**
-     * @var Node
-     */
-    private $currentNode;
+    private ?Node $currentNode = null;
 
     /**
      * @var string
      */
     private $permission = PermissionMap::PERMISSION_VIEW;
 
-    /**
-     * @var bool
-     */
-    private $includeOffline = false;
+private ?bool $includeOffline = false;
 
-    /**
-     * @var bool
-     */
-    private $includeHiddenFromNav = false;
+private ?bool $includeHiddenFromNav = false;
 
     /**
      * @var NodeMenuItem[]
      */
-    private $topNodeMenuItems;
+    private ?array $topNodeMenuItems = null;
 
     /**
      * @var NodeMenuItem[]
      */
-    private $breadCrumb;
+    private ?array $breadCrumb = null;
 
     /**
      * @var Node[]
      */
-    private $allNodes = [];
+    private array $allNodes = [];
 
-    /**
-     * @var Node[]
-     */
-    private $childNodes = [];
+private array $childNodes = [];
 
-    /**
-     * @var Node[]
-     */
-    private $nodesByInternalName = [];
+private array $nodesByInternalName = [];
 
-    /**
-     * @var bool
-     */
-    private $initialized = false;
+    private bool $initialized = false;
 
-    /**
-     * @var NodeMenuItem
-     */
-    private $rootNodeMenuItem;
-
-    /**
-     * @var HgabkaUtils
-     */
-    private $hgabkaUtils;
+    private ?NodeMenuItem $rootNodeMenuItem = null;
 
     /**
      * @param EntityManagerInterface $em           The entity manager
@@ -101,16 +57,11 @@ class NodeMenu
      * @param HgabkaUtils            $hgabkaUtils  The current domain configuration
      */
     public function __construct(
-        EntityManagerInterface $em,
-        TokenStorageInterface $tokenStorage,
-        AclHelper $aclHelper,
-        HgabkaUtils $hgabkaUtils
-    ) {
-        $this->em = $em;
-        $this->tokenStorage = $tokenStorage;
-        $this->aclHelper = $aclHelper;
-        $this->hgabkaUtils = $hgabkaUtils;
-    }
+        private EntityManagerInterface $em,
+        private TokenStorageInterface $tokenStorage,
+        private AclHelper $aclHelper,
+        private HgabkaUtils $hgabkaUtils,
+    ) {}
 
     public function setLocale(?string $locale): void
     {
@@ -169,7 +120,7 @@ class NodeMenu
                         }
 
                         return true;
-                    }
+                    },
                 );
             }
         }
@@ -196,14 +147,14 @@ class NodeMenu
             foreach ($parentNodes as $parentNode) {
                 $nodeTranslation = $parentNode->getNodeTranslation(
                     $this->locale,
-                    $this->includeOffline
+                    $this->includeOffline,
                 );
                 if (null !== $nodeTranslation) {
                     $nodeMenuItem = new NodeMenuItem(
                         $parentNode,
                         $nodeTranslation,
                         $parentNodeMenuItem,
-                        $this
+                        $this,
                     );
                     $this->breadCrumb[] = $nodeMenuItem;
                     $parentNodeMenuItem = $nodeMenuItem;
@@ -249,14 +200,14 @@ class NodeMenu
             foreach ($nodes as $childNode) {
                 $nodeTranslation = $childNode->getNodeTranslation(
                     $this->locale,
-                    $this->includeOffline
+                    $this->includeOffline,
                 );
                 if (null !== $nodeTranslation) {
                     $children[] = new NodeMenuItem(
                         $childNode,
                         $nodeTranslation,
                         false,
-                        $this
+                        $this,
                     );
                 }
             }
@@ -271,7 +222,7 @@ class NodeMenu
                     }
 
                     return true;
-                }
+                },
             );
         }
 
@@ -328,7 +279,7 @@ class NodeMenu
 
             foreach ($siblings as $index => $child) {
                 if ($child->getNode() === $node && (($index + 1) < \count(
-                    $siblings
+                    $siblings,
                 ))
                 ) {
                     return $siblings[$index + 1];
@@ -347,7 +298,7 @@ class NodeMenu
         $this->init();
         if ($node->getParent() && \array_key_exists(
             $node->getParent()->getId(),
-            $this->allNodes
+            $this->allNodes,
         )
         ) {
             return $this->allNodes[$node->getParent()->getId()];
@@ -376,7 +327,7 @@ class NodeMenu
     public function getNodeByInternalName(
         string $internalName,
         $parent = null,
-        ?bool $includeOffline = null
+        ?bool $includeOffline = null,
     ): ?\Hgabka\NodeBundle\Helper\NodeMenuItem {
         $this->init();
         $resultNode = null;
@@ -395,7 +346,7 @@ class NodeMenu
                     }
 
                     return true;
-                }
+                },
             );
 
             if (null !== $parent) {
@@ -406,7 +357,7 @@ class NodeMenu
                     $parentNode = $parent->getNode();
                 } elseif ($parent instanceof HasNodeInterface) {
                     $repo = $this->em->getRepository(
-                        Node::class
+                        Node::class,
                     );
                     $parentNode = $repo->getNodeFor($parent);
                 }
@@ -447,14 +398,14 @@ class NodeMenu
         if ($resultNode) {
             $nodeTranslation = $resultNode->getNodeTranslation(
                 $this->locale,
-                $includeOffline
+                $includeOffline,
             );
             if (null !== $nodeTranslation) {
                 return new NodeMenuItem(
                     $resultNode,
                     $nodeTranslation,
                     false,
-                    $this
+                    $this,
                 );
             }
         }
@@ -472,13 +423,13 @@ class NodeMenu
             if (null !== $rootNode) {
                 $nodeTranslation = $rootNode->getNodeTranslation(
                     $this->locale,
-                    $this->includeOffline
+                    $this->includeOffline,
                 );
                 $this->rootNodeMenuItem = new NodeMenuItem(
                     $rootNode,
                     $nodeTranslation,
                     false,
-                    $this
+                    $this,
                 );
             } else {
                 $this->rootNodeMenuItem = $this->breadCrumb[0];
@@ -578,7 +529,7 @@ class NodeMenu
             $this->aclHelper,
             $this->includeHiddenFromNav,
             true,
-            null
+            null,
         );
         foreach ($nodes as $node) {
             $this->allNodes[$node->getId()] = $node;
@@ -607,14 +558,14 @@ class NodeMenu
         foreach ($topNodes as $topNode) {
             $nodeTranslation = $topNode->getNodeTranslation(
                 $this->locale,
-                $this->includeOffline
+                $this->includeOffline,
             );
             if (null !== $nodeTranslation) {
                 $topNodeMenuItems[] = new NodeMenuItem(
                     $topNode,
                     $nodeTranslation,
                     null,
-                    $this
+                    $this,
                 );
             }
         }

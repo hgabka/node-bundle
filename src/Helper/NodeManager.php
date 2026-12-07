@@ -15,41 +15,21 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class NodeManager
 {
-    /** @var EntityManagerInterface */
-    protected $manager;
+    protected array $nodeDataByInternalName = [];
 
-    /** @var RequestStack */
-    protected $requestStack;
-
-    /** @var HgabkaUtils */
-    protected $hgabkaUtils;
-
-    /** @var UrlGeneratorInterface */
-    protected $router;
-
-    /** @var URLHelper */
-    protected $urlHelper;
-
-    /** @var AclHelper */
-    protected $aclHelper;
-
-    /** @var array */
-    protected $nodeDataByInternalName = [];
-
-    protected $urlsByNodeTranslation = [];
+    protected array $urlsByNodeTranslation = [];
 
     /**
      * NodeManager constructor.
      */
-    public function __construct(EntityManagerInterface $manager, RequestStack $requestStack, UrlGeneratorInterface $router, HgabkaUtils $hgabkaUtils, AclHelper $aclHelper, URLHelper $urlHelper)
-    {
-        $this->manager = $manager;
-        $this->requestStack = $requestStack;
-        $this->router = $router;
-        $this->hgabkaUtils = $hgabkaUtils;
-        $this->aclHelper = $aclHelper;
-        $this->urlHelper = $urlHelper;
-    }
+    public function __construct(
+        protected EntityManagerInterface $manager,
+        protected RequestStack $requestStack,
+        protected UrlGeneratorInterface $router,
+        protected HgabkaUtils $hgabkaUtils,
+        protected AclHelper $aclHelper,
+        protected URLHelper $urlHelper,
+    ) {}
 
     public function getNodeDataByInternalName(string $internalName, ?string $locale = null)
     {
@@ -109,7 +89,7 @@ class NodeManager
         return $this->router->generate(
             '_slug',
             $routeParameters,
-            $schemeRelative ? UrlGeneratorInterface::NETWORK_PATH : UrlGeneratorInterface::ABSOLUTE_URL
+            $schemeRelative ? UrlGeneratorInterface::NETWORK_PATH : UrlGeneratorInterface::ABSOLUTE_URL,
         );
     }
 
@@ -132,7 +112,7 @@ class NodeManager
         return $this->router->generate(
             '_slug',
             $routeParameters,
-            $relative ? UrlGeneratorInterface::RELATIVE_PATH : UrlGeneratorInterface::ABSOLUTE_PATH
+            $relative ? UrlGeneratorInterface::RELATIVE_PATH : UrlGeneratorInterface::ABSOLUTE_PATH,
         );
     }
 
@@ -151,7 +131,7 @@ class NodeManager
         return $this->router->generate(
             '_slug',
             $routeParameters,
-            $relative ? UrlGeneratorInterface::RELATIVE_PATH : UrlGeneratorInterface::ABSOLUTE_PATH
+            $relative ? UrlGeneratorInterface::RELATIVE_PATH : UrlGeneratorInterface::ABSOLUTE_PATH,
         );
     }
 
@@ -170,7 +150,7 @@ class NodeManager
         return $this->router->generate(
             '_slug',
             $routeParameters,
-            $relative ? UrlGeneratorInterface::NETWORK_PATH : UrlGeneratorInterface::ABSOLUTE_URL
+            $relative ? UrlGeneratorInterface::NETWORK_PATH : UrlGeneratorInterface::ABSOLUTE_URL,
         );
     }
 
@@ -363,7 +343,7 @@ class NodeManager
                 'url' => $url,
                 '_locale' => $locale,
             ],
-            $parameters
+            $parameters,
         );
     }
 
@@ -402,7 +382,7 @@ class NodeManager
                 'url' => $url,
                 '_locale' => $nodeTranslation->getLang(),
             ],
-            $parameters
+            $parameters,
         );
     }
 }

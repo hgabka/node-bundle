@@ -33,7 +33,7 @@ class NodeTranslationListener
      * @param Logger $logger The logger
      */
     public function __construct(
-        private readonly RequestStack $requestStack,
+        private RequestStack $requestStack,
         private readonly LoggerInterface $logger,
         private readonly SlugifierInterface $slugifier,
         private readonly HgabkaUtils $hgabkaUtils,

@@ -18,14 +18,11 @@ use Symfony\Component\Security\Acl\Model\ObjectIdentityRetrievalStrategyInterfac
 #[AsCommand(name: 'hgabka:init:acl', description: 'Basic initialization of ACL for projects', hidden: false)]
 class InitAclCommand extends Command
 {
-    /** @var ObjectIdentityRetrievalStrategy */
-    protected $oiaStrategy;
+    protected ?ObjectIdentityRetrievalStrategy $oiaStrategy = null;
 
-    /** @var AclProviderInterface */
-    private $aclProvider;
+    private ?AclProviderInterface $aclProvider = null;
 
-    /** @var string */
-    private $publicAccessRole;
+    private ?string $publicAccessRole = null;
 
     public function __construct(protected readonly EntityManagerInterface $entityManager)
     {

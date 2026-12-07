@@ -22,25 +22,13 @@ class PermissionsFormWidget extends FormWidget
      */
     protected $identifier;
 
-    /**
-     * @var PermissionAdmin
-     */
-    protected $permissionAdmin;
+    protected ?PermissionAdmin $permissionAdmin = null;
 
-    /**
-     * @var PermissionMapInterface
-     */
-    protected $permissionMap;
+    protected ?PermissionMapInterface $permissionMap = null;
 
-    /**
-     * @var HasNodeInterface
-     */
-    protected $page;
+    protected ?HasNodeInterface $page = null;
 
-    /**
-     * @var Node
-     */
-    protected $node;
+    protected ?Node $node = null;
 
     /**
      * @param HasNodeInterface       $page            The page

@@ -7,10 +7,7 @@ namespace Hgabka\NodeBundle\Helper\Menu;
  */
 class SimpleTreeView
 {
-    /**
-     * @var array
-     */
-    private $items = [];
+    private array $items = [];
 
     /**
      * Add an item to the tree array.

@@ -19,44 +19,19 @@ use Symfony\Component\HttpFoundation\Request;
  */
 class PageMenuAdaptor implements MenuAdaptorInterface
 {
-    /**
-     * @var EntityManagerInterface
-     */
-    private $em;
+    private ?array $treeNodes = null;
 
-    /**
-     * @var AclNativeHelper
-     */
-    private $aclNativeHelper;
-
-    /**
-     * @var array
-     */
-    private $treeNodes;
-
-    /**
-     * @var array
-     */
-    private $activeNodeIds;
-
-    /**
-     * @var PagesConfiguration
-     */
-    private $pagesConfiguration;
+    private ?array $activeNodeIds = null;
 
     /**
      * @param EntityManagerInterface       $em                  The entity manager
      * @param AclNativeHelper              $aclNativeHelper     The acl helper
      */
     public function __construct(
-        EntityManagerInterface $em,
-        AclNativeHelper $aclNativeHelper,
-        PagesConfiguration $pagesConfiguration
-    ) {
-        $this->em = $em;
-        $this->aclNativeHelper = $aclNativeHelper;
-        $this->pagesConfiguration = $pagesConfiguration;
-    }
+        private EntityManagerInterface $em,
+        private AclNativeHelper $aclNativeHelper,
+        private PagesConfiguration $pagesConfiguration,
+    ) {}
 
     /**
      * In this method you can add children for a specific parent, but also
@@ -71,7 +46,7 @@ class PageMenuAdaptor implements MenuAdaptorInterface
         MenuBuilder $menu,
         array &$children,
         ?MenuItem $parent = null,
-        ?Request $request = null
+        ?Request $request = null,
     ): void {
         if (null === $parent) {
             $menuItem = new TopMenuItem($menu);
@@ -89,7 +64,7 @@ class PageMenuAdaptor implements MenuAdaptorInterface
                 $request->attributes->get('nodeLocale'),
                 PermissionMap::PERMISSION_VIEW,
                 $this->aclNativeHelper,
-                true
+                true,
             );
             $activeNodeIds = $this->getActiveNodeIds($request);
 
@@ -99,7 +74,7 @@ class PageMenuAdaptor implements MenuAdaptorInterface
                     $children,
                     $treeNodes[0],
                     $parent,
-                    $activeNodeIds
+                    $activeNodeIds,
                 );
             } elseif ('HgabkaNodeBundle_nodes_edit' === $parent->getRoute()) {
                 $parentRouteParams = $parent->getRouteparams();
@@ -110,7 +85,7 @@ class PageMenuAdaptor implements MenuAdaptorInterface
                         $children,
                         $treeNodes[$parent_id],
                         $parent,
-                        $activeNodeIds
+                        $activeNodeIds,
                     );
                 }
             }
@@ -126,7 +101,7 @@ class PageMenuAdaptor implements MenuAdaptorInterface
         string $lang,
         string $permission,
         AclNativeHelper $aclNativeHelper,
-        bool $includeHiddenFromNav
+        bool $includeHiddenFromNav,
     ) {
         if (null === $this->treeNodes) {
             $repo = $this->em->getRepository(Node::class);
@@ -140,7 +115,7 @@ class PageMenuAdaptor implements MenuAdaptorInterface
                 $permission,
                 $aclNativeHelper,
                 $includeHiddenFromNav,
-                $rootNode
+                $rootNode,
             );
 
             /** @var Node $nodeInfo */
@@ -197,7 +172,7 @@ class PageMenuAdaptor implements MenuAdaptorInterface
         array &$children,
         array $nodes,
         ?MenuItem $parent = null,
-        array $activeNodeIds = []
+        array $activeNodeIds = [],
     ): void {
         foreach ($nodes as $child) {
             $menuItem = new MenuItem($menu);
@@ -220,7 +195,7 @@ class PageMenuAdaptor implements MenuAdaptorInterface
                             'children' => $this->pagesConfiguration->getPossibleChildTypes($refName),
                             'icon' => $this->pagesConfiguration->getIcon($refName),
                         ],
-                    ]
+                    ],
                 );
 
             if (\in_array((string) $child['id'], $activeNodeIds, true)) {

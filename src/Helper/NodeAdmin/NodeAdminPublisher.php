@@ -21,31 +21,6 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 class NodeAdminPublisher
 {
     /**
-     * @var EntityManager
-     */
-    private $em;
-
-    /**
-     * @var TokenStorageInterface
-     */
-    private $tokenStorage;
-
-    /**
-     * @var AuthorizationCheckerInterface
-     */
-    private $authorizationChecker;
-
-    /**
-     * @var EventDispatcherInterface
-     */
-    private $eventDispatcher;
-
-    /**
-     * @var CloneHelper
-     */
-    private $cloneHelper;
-
-    /**
      * @param EntityManager                 $em                   The entity manager
      * @param TokenStorageInterface         $tokenStorage         The security token storage
      * @param AuthorizationCheckerInterface $authorizationChecker The security authorization checker
@@ -53,18 +28,12 @@ class NodeAdminPublisher
      * @param CloneHelper                   $cloneHelper          The clone helper
      */
     public function __construct(
-        EntityManager $em,
-        TokenStorageInterface $tokenStorage,
-        AuthorizationCheckerInterface $authorizationChecker,
-        EventDispatcherInterface $eventDispatcher,
-        CloneHelper $cloneHelper,
-    ) {
-        $this->em = $em;
-        $this->tokenStorage = $tokenStorage;
-        $this->authorizationChecker = $authorizationChecker;
-        $this->eventDispatcher = $eventDispatcher;
-        $this->cloneHelper = $cloneHelper;
-    }
+        private EntityManager $em,
+        private TokenStorageInterface $tokenStorage,
+        private AuthorizationCheckerInterface $authorizationChecker,
+        private EventDispatcherInterface $eventDispatcher,
+        private CloneHelper $cloneHelper,
+    ) {}
 
     /**
      * If there is a draft version it'll try to publish the draft first. Makse snese because if you want to publish the public version you don't publish but you save.
@@ -99,7 +68,7 @@ class NodeAdminPublisher
 
         $this->eventDispatcher->dispatch(
             new NodeEvent($node, $nodeTranslation, $nodeVersion, $page),
-            Events::PRE_PUBLISH
+            Events::PRE_PUBLISH,
         );
         $nodeTranslation
             ->setOnline(true)
@@ -113,7 +82,7 @@ class NodeAdminPublisher
 
         $this->eventDispatcher->dispatch(
             new NodeEvent($node, $nodeTranslation, $nodeVersion, $page),
-            Events::POST_PUBLISH
+            Events::POST_PUBLISH,
         );
     }
 
@@ -159,7 +128,7 @@ class NodeAdminPublisher
 
         $this->eventDispatcher->dispatch(
             new NodeEvent($node, $nodeTranslation, $nodeVersion, $page),
-            Events::PRE_UNPUBLISH
+            Events::PRE_UNPUBLISH,
         );
         $nodeTranslation->setOnline(false);
         $this->em->persist($nodeTranslation);
@@ -170,7 +139,7 @@ class NodeAdminPublisher
 
         $this->eventDispatcher->dispatch(
             new NodeEvent($node, $nodeTranslation, $nodeVersion, $page),
-            Events::POST_UNPUBLISH
+            Events::POST_UNPUBLISH,
         );
     }
 
@@ -231,7 +200,7 @@ class NodeAdminPublisher
             $newPublicPage,
             $nodeTranslation,
             $user,
-            $nodeVersion
+            $nodeVersion,
         );
 
         $newNodeVersion
@@ -250,7 +219,7 @@ class NodeAdminPublisher
         $this->em->flush();
         $this->eventDispatcher->dispatch(
             new NodeEvent($nodeTranslation->getNode(), $nodeTranslation, $nodeVersion, $newPublicPage),
-            Events::CREATE_PUBLIC_VERSION
+            Events::CREATE_PUBLIC_VERSION,
         );
 
         return $newNodeVersion;

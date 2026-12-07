@@ -12,35 +12,14 @@ use Hgabka\NodeBundle\Entity\NodeTranslation;
  */
 class NodeMenuItem
 {
-    /**
-     * @var EntityManager
-     */
-    private $em;
-
-    /**
-     * @var Node
-     */
-    private $node;
-
-    /**
-     * @var NodeTranslation
-     */
-    private $nodeTranslation;
+private ?\Doctrine\ORM\EntityManagerInterface $em = null;
 
     /**
      * @var NodeMenuItem[]
      */
-    private $children;
+    private ?array $children = null;
 
-    /**
-     * @var NodeMenuItem
-     */
-    private $parent;
-
-    /**
-     * @var NodeMenu
-     */
-    private $menu;
+private NodeMenuItem|false|null $parent = null;
 
     /**
      * @param Node                    $node            The node
@@ -48,13 +27,15 @@ class NodeMenuItem
      * @param null|false|NodeMenuItem $parent          The parent nodemenuitem
      * @param NodeMenu                $menu            The menu
      */
-    public function __construct(Node $node, NodeTranslation $nodeTranslation, $parent, NodeMenu $menu)
-    {
-        $this->node = $node;
-        $this->nodeTranslation = $nodeTranslation;
+    public function __construct(
+        private Node $node,
+        private NodeTranslation $nodeTranslation,
+        $parent,
+        private NodeMenu $menu,
+    ) {
         // false = look up parent later if required (default); null = top menu item; NodeMenuItem = parent item already fetched
         $this->parent = $parent;
-        $this->menu = $menu;
+
         $this->em = $menu->getEntityManager();
     }
 

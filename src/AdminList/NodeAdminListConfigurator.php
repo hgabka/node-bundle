@@ -25,33 +25,15 @@ use Symfony\Bundle\SecurityBundle\Security;
  */
 class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
 {
-    /**
-     * @var string
-     */
-    protected $locale;
+    protected ?string $locale = null;
 
-    /**
-     * @var string
-     */
-    protected $permission;
+    protected ?string $permission = null;
 
-    /**
-     * @var DomainConfigurationInterface
-     */
-    protected $domainConfiguration;
+    protected ?DomainConfigurationInterface $domainConfiguration = null;
 
-    /**
-     * @var bool
-     */
-    protected $showAddHomepage;
+    protected ?bool $showAddHomepage = null;
 
-    /**
-     * @var Security
-     */
-    protected $security;
-
-    /** @var NodeAdmin */
-    protected $nodeAdmin;
+    protected ?NodeAdmin $nodeAdmin = null;
 
     /**
      * @param EntityManager $em         The entity
@@ -61,18 +43,24 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
      *                                  locale
      * @param string        $permission The permission
      */
-    public function __construct(EntityManager $em, AclHelper $aclHelper, $locale, $permission, Security $security, NodeAdmin $admin)
-    {
+    public function __construct(
+        EntityManager $em,
+        AclHelper $aclHelper,
+        $locale,
+        $permission,
+        protected Security $security,
+        NodeAdmin $admin,
+    ) {
         parent::__construct($em, $aclHelper);
         $this->nodeAdmin = $admin;
         $this->locale = $locale;
-        $this->security = $security;
+
         $this->setPermissionDefinition(
             new PermissionDefinition(
                 [$permission],
                 Node::class,
-                'n'
-            )
+                'n',
+            ),
         );
     }
 
@@ -114,8 +102,8 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
                 $addHomepageRoute,
                 'hg_node.modal.add_homepage.h',
                 null,
-                '@HgabkaNode/Admin/list_action_button.html.twig'
-            )
+                '@HgabkaNode/Admin/list_action_button.html.twig',
+            ),
         );
     }
 

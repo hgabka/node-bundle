@@ -9,16 +9,10 @@ use Symfony\Component\HttpFoundation\Request;
 
 class LinkPageController extends AbstractController
 {
-    /** @var URLHelper */
-    protected $urlHelper;
-
     /**
      * LinkPageController constructor.
      */
-    public function __construct(URLHelper $urlHelper)
-    {
-        $this->urlHelper = $urlHelper;
-    }
+    public function __construct(protected URLHelper $urlHelper) {}
 
     public function service(Request $request): \Symfony\Component\HttpFoundation\RedirectResponse
     {
