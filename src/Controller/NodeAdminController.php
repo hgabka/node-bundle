@@ -1100,7 +1100,7 @@ class NodeAdminController extends CRUDController
         HasNodeInterface $page,
         NodeTranslation $nodeTranslation,
         NodeVersion $nodeVersion,
-    ) {
+    ): NodeVersion {
         $publicPage = $this->cloneHelper
             ->deepCloneAndSave($page);
         // @var NodeVersion $publicNodeVersion
@@ -1215,7 +1215,7 @@ class NodeAdminController extends CRUDController
      *
      * @return HasNodeInterface
      */
-    private function createNewPage(Request $request, $type)
+    private function createNewPage(Request $request, $type): object
     {
         // @var HasNodeInterface $newPage
         $newPage = new $type();

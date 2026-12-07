@@ -159,7 +159,7 @@ class NodeVersion implements EntityInterface
     /**
      * @return NodeVersion
      */
-    public function setRef(HasNodeInterface $entity)
+    public function setRef(HasNodeInterface $entity): static
     {
         $this->setRefId($entity->getId());
         $this->setRefEntityName(ClassLookup::getClass($entity));
@@ -170,7 +170,7 @@ class NodeVersion implements EntityInterface
     /**
      * @return HasNodeInterface
      */
-    public function getRef(EntityManagerInterface $em)
+    public function getRef(EntityManagerInterface $em): ?object
     {
         return $em->getRepository($this->getRefEntityName())->find($this->getRefId());
     }
@@ -180,7 +180,7 @@ class NodeVersion implements EntityInterface
      *
      * @return NodeVersion
      */
-    public function setOrigin($origin)
+    public function setOrigin($origin): static
     {
         $this->origin = $origin;
 
@@ -190,7 +190,7 @@ class NodeVersion implements EntityInterface
     /**
      * @return NodeVersion
      */
-    public function getOrigin()
+    public function getOrigin(): ?\Hgabka\NodeBundle\Entity\NodeVersion
     {
         return $this->origin;
     }
@@ -202,7 +202,7 @@ class NodeVersion implements EntityInterface
      *
      * @return NodeVersion
      */
-    protected function setRefId($refId)
+    protected function setRefId($refId): static
     {
         $this->refId = $refId;
 
@@ -216,7 +216,7 @@ class NodeVersion implements EntityInterface
      *
      * @return NodeVersion
      */
-    protected function setRefEntityName($refEntityName)
+    protected function setRefEntityName($refEntityName): static
     {
         $this->refEntityName = $refEntityName;
 

@@ -59,12 +59,12 @@ class PermissionsFormWidget extends FormWidget
     /**
      * @param FormBuilderInterface $builder The form builder
      */
-    public function buildForm(FormBuilderInterface $builder)
+    public function buildForm(FormBuilderInterface $builder): void
     {
         $this->permissionAdmin->initialize($this->node, $this->permissionMap);
     }
 
-    public function bindRequest(Request $request)
+    public function bindRequest(Request $request): void
     {
         $this->permissionAdmin->bindRequest($request);
     }
@@ -114,7 +114,7 @@ class PermissionsFormWidget extends FormWidget
      *
      * @return PermissionTab
      */
-    public function setPage($page)
+    public function setPage($page): static
     {
         $this->page = $page;
 
@@ -134,7 +134,7 @@ class PermissionsFormWidget extends FormWidget
      *
      * @return PermissionTab
      */
-    public function setPermissionAdmin($permissionAdmin)
+    public function setPermissionAdmin($permissionAdmin): static
     {
         $this->permissionAdmin = $permissionAdmin;
 
@@ -154,7 +154,7 @@ class PermissionsFormWidget extends FormWidget
      *
      * @return PermissionTab
      */
-    public function setPermissionMap($permissionMap)
+    public function setPermissionMap($permissionMap): static
     {
         $this->permissionMap = $permissionMap;
 
@@ -174,7 +174,7 @@ class PermissionsFormWidget extends FormWidget
      *
      * @return PermissionsFormWidget
      */
-    public function setNode($node)
+    public function setNode($node): static
     {
         $this->node = $node;
 

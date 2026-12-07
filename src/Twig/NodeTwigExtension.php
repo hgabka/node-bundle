@@ -258,7 +258,7 @@ class NodeTwigExtension extends AbstractExtension
      *
      * @return string
      */
-    public function getUrlByNode(Node $node, ?string $locale = null, array $parameters = [], bool $relative = false)
+    public function getUrlByNode(Node $node, ?string $locale = null, array $parameters = [], bool $relative = false): ?string
     {
         return $this->nodeManager->getUrlByNode($node, $locale, $parameters, $relative);
     }
@@ -270,7 +270,7 @@ class NodeTwigExtension extends AbstractExtension
      *
      * @return string
      */
-    public function getPathByPage(PageInterface $page, array $parameters = [], bool $relative = false)
+    public function getPathByPage(PageInterface $page, array $parameters = [], bool $relative = false): ?string
     {
         return $this->nodeManager->getPathByPage($page, $parameters, $relative);
     }
@@ -282,7 +282,7 @@ class NodeTwigExtension extends AbstractExtension
      *
      * @return string
      */
-    public function getUrlByPage(PageInterface $page, array $parameters = [], bool $relative = false)
+    public function getUrlByPage(PageInterface $page, array $parameters = [], bool $relative = false): ?string
     {
         return $this->nodeManager->getUrlByPage($page, $parameters, $relative);
     }
@@ -309,12 +309,12 @@ class NodeTwigExtension extends AbstractExtension
         return $this->nodeMenu;
     }
 
-    public function isStructureNode($page)
+    public function isStructureNode($page): bool
     {
         return $page instanceof StructureNode;
     }
 
-    public function fileExists($filename)
+    public function fileExists($filename): bool
     {
         return file_exists($filename);
     }
@@ -337,7 +337,7 @@ class NodeTwigExtension extends AbstractExtension
         ;
     }
 
-    public function getPageTitle(AbstractPage $page)
+    public function getPageTitle(AbstractPage $page): ?string
     {
         $pageTitle = $page->getPageTitle();
 

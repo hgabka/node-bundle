@@ -18,17 +18,17 @@ class PagesConfiguration
         $this->configuration = $configuration;
     }
 
-    public function getName($refName)
+    public function getName($refName): mixed
     {
         return $this->getValue($refName, 'name', substr($refName, strrpos($refName, '\\') + 1));
     }
 
-    public function getIcon($refName)
+    public function getIcon($refName): mixed
     {
         return $this->getValue($refName, 'icon');
     }
 
-    public function isHiddenFromTree($refName)
+    public function isHiddenFromTree($refName): mixed
     {
         return $this->getValue($refName, 'hidden_from_tree', function ($page) {
             // @noinspection PhpDeprecationInspection
@@ -36,7 +36,7 @@ class PagesConfiguration
         });
     }
 
-    public function isIndexable($refName)
+    public function isIndexable($refName): mixed
     {
         return $this->getValue($refName, 'indexable', function ($page) {
             // @var IndexableInterface $page
@@ -44,7 +44,7 @@ class PagesConfiguration
         });
     }
 
-    public function getSearchType($refName)
+    public function getSearchType($refName): mixed
     {
         return $this->getValue($refName, 'search_type', function ($page) {
             // @noinspection PhpDeprecationInspection
@@ -52,7 +52,7 @@ class PagesConfiguration
         });
     }
 
-    public function isStructureNode($refName)
+    public function isStructureNode($refName): mixed
     {
         return $this->getValue($refName, 'structure_node', function ($page) {
             // @noinspection PhpDeprecationInspection
@@ -60,7 +60,7 @@ class PagesConfiguration
         });
     }
 
-    public function getPossibleChildTypes($refName)
+    public function getPossibleChildTypes($refName): array
     {
         $types = $this->getValue($refName, 'allowed_children', function ($page) {
             // @noinspection PhpDeprecationInspection
@@ -72,7 +72,7 @@ class PagesConfiguration
         }, $types);
     }
 
-    public function isHomePage($refName)
+    public function isHomePage($refName): mixed
     {
         return $this->getValue($refName, 'is_homepage', function ($page) {
             // @noinspection PhpDeprecationInspection
@@ -80,7 +80,10 @@ class PagesConfiguration
         });
     }
 
-    public function getHomepageTypes()
+    /**
+     * @return mixed[]
+     */
+    public function getHomepageTypes(): array
     {
         $pageTypes = array_keys($this->configuration);
         $homePageTypes = [];

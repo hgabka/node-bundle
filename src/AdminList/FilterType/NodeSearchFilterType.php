@@ -22,7 +22,7 @@ class NodeSearchFilterType extends AbstractORMFilterType
         $this->alias = $alias;
     }
 
-    public function bindRequest(Request $request, array &$data, $uniqueId)
+    public function bindRequest(Request $request, array &$data, $uniqueId): void
     {
         $data['comparator'] = $request->query->get('filter_comparator_' . $uniqueId);
         $data['value'] = $request->query->get('filter_value_' . $uniqueId);
@@ -32,7 +32,7 @@ class NodeSearchFilterType extends AbstractORMFilterType
      * @param array  $data     The data
      * @param string $uniqueId The unique identifier
      */
-    public function apply(array $data, $uniqueId)
+    public function apply(array $data, $uniqueId): void
     {
         if (empty($data['value'])) {
             return;

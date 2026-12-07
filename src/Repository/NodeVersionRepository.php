@@ -17,7 +17,7 @@ class NodeVersionRepository extends EntityRepository
     /**
      * @return NodeVersion
      */
-    public function getNodeVersionFor(HasNodeInterface $hasNode)
+    public function getNodeVersionFor(HasNodeInterface $hasNode): ?object
     {
         return $this->findOneBy(
             [
@@ -44,7 +44,7 @@ class NodeVersionRepository extends EntityRepository
         ?NodeVersion $origin = null,
         $type = 'public',
         $created = null,
-    ) {
+    ): \Hgabka\NodeBundle\Entity\NodeVersion {
         $em = $this->getEntityManager();
 
         $nodeVersion = new NodeVersion();

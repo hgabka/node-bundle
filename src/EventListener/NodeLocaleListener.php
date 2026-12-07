@@ -12,7 +12,7 @@ class NodeLocaleListener implements EventSubscriberInterface
 {
     public function __construct(private readonly HgabkaUtils $utils) {}
 
-    public function onKernelRequest(RequestEvent $event)
+    public function onKernelRequest(RequestEvent $event): void
     {
         $request = $event->getRequest();
         if ($request->attributes->getBoolean('_stateless')) {

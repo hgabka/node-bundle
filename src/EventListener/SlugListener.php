@@ -25,7 +25,7 @@ class SlugListener
     /**
      * @throws \Exception
      */
-    public function onKernelController(ControllerEvent $event)
+    public function onKernelController(ControllerEvent $event): void
     {
         $request = $event->getRequest();
 

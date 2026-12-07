@@ -40,12 +40,12 @@ class NodeTranslationListener
         private readonly PagesConfiguration $pagesConfiguration
     ) {}
 
-    public function setRequestStack(RequestStack $requestStack)
+    public function setRequestStack(RequestStack $requestStack): void
     {
         $this->requestStack = $requestStack;
     }
 
-    public function prePersist(PrePersistEventArgs $args)
+    public function prePersist(PrePersistEventArgs $args): void
     {
         $entity = $args->getObject();
 
@@ -55,7 +55,7 @@ class NodeTranslationListener
         }
     }
 
-    public function preUpdate(PreUpdateEventArgs $args)
+    public function preUpdate(PreUpdateEventArgs $args): void
     {
         $entity = $args->getObject();
 
@@ -74,7 +74,7 @@ class NodeTranslationListener
      * Note: only needed because scheduled entity updates are not accessible in
      * postFlush
      */
-    public function onFlush(OnFlushEventArgs $args)
+    public function onFlush(OnFlushEventArgs $args): void
     {
         $em = $args->getObjectManager();
 
@@ -89,7 +89,7 @@ class NodeTranslationListener
     /**
      * PostUpdate doctrine event - updates the nodetranslation urls if needed.
      */
-    public function postFlush(PostFlushEventArgs $args)
+    public function postFlush(PostFlushEventArgs $args): void
     {
         $em = $args->getObjectManager();
 

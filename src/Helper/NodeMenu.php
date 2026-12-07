@@ -115,7 +115,7 @@ class NodeMenu
     /**
      * @param string $locale
      */
-    public function setLocale($locale)
+    public function setLocale($locale): void
     {
         $this->locale = $locale;
     }
@@ -123,7 +123,7 @@ class NodeMenu
     /**
      * @param Node $currentNode
      */
-    public function setCurrentNode(?Node $currentNode = null)
+    public function setCurrentNode(?Node $currentNode = null): void
     {
         $this->currentNode = $currentNode;
     }
@@ -131,7 +131,7 @@ class NodeMenu
     /**
      * @param string $permission
      */
-    public function setPermission($permission)
+    public function setPermission($permission): void
     {
         if ($this->permission !== $permission) {
             // For now reset initialized flag when cached data has to be reset ...
@@ -143,7 +143,7 @@ class NodeMenu
     /**
      * @param bool $includeOffline
      */
-    public function setIncludeOffline($includeOffline)
+    public function setIncludeOffline($includeOffline): void
     {
         $this->includeOffline = $includeOffline;
     }
@@ -151,7 +151,7 @@ class NodeMenu
     /**
      * @param bool $includeHiddenFromNav
      */
-    public function setIncludeHiddenFromNav($includeHiddenFromNav)
+    public function setIncludeHiddenFromNav($includeHiddenFromNav): void
     {
         if ($this->includeHiddenFromNav !== $includeHiddenFromNav) {
             // For now reset initialized flag when cached data has to be reset ...
@@ -232,7 +232,7 @@ class NodeMenu
     /**
      * @return null|NodeMenuItem
      */
-    public function getCurrent()
+    public function getCurrent(): ?\Hgabka\NodeBundle\Helper\NodeMenuItem
     {
         $this->init();
         $breadCrumb = $this->getBreadCrumb();
@@ -263,7 +263,7 @@ class NodeMenu
      *
      * @return NodeMenuItem[]
      */
-    public function getChildren(Node $node, $includeHiddenFromNav = true)
+    public function getChildren(Node $node, $includeHiddenFromNav = true): array
     {
         $this->init();
         $children = [];
@@ -416,7 +416,7 @@ class NodeMenu
         $internalName,
         $parent = null,
         $includeOffline = null
-    ) {
+    ): ?\Hgabka\NodeBundle\Helper\NodeMenuItem {
         $this->init();
         $resultNode = null;
 
@@ -598,7 +598,7 @@ class NodeMenu
      *
      * @return bool
      */
-    public function getActive($slug)
+    public function getActive($slug): bool
     {
         $bc = $this->getBreadCrumb();
         foreach ($bc as $bcItem) {
@@ -622,7 +622,7 @@ class NodeMenu
      * This method initializes the nodemenu only once, the method may be
      * executed multiple times.
      */
-    private function init()
+    private function init(): void
     {
         if ($this->initialized) {
             return;

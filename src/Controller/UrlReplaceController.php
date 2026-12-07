@@ -17,7 +17,7 @@ class UrlReplaceController
     }
 
     #[Route('/replace', name: 'HgabkaNodeBundle_urlchooser_replace', condition: 'request.isXmlHttpRequest()')]
-    public function replaceURLAction(Request $request)
+    public function replaceURLAction(Request $request): \Symfony\Component\HttpFoundation\JsonResponse
     {
         $response = new JsonResponse();
 

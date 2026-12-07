@@ -23,12 +23,12 @@ class ACLPermissionCreatorService
     /** @var string */
     protected $publicAccessRole;
 
-    public function setAclProvider($aclProvider)
+    public function setAclProvider($aclProvider): void
     {
         $this->aclProvider = $aclProvider;
     }
 
-    public function setObjectIdentityRetrievalStrategy($oidStrategy)
+    public function setObjectIdentityRetrievalStrategy($oidStrategy): void
     {
         $this->oidStrategy = $oidStrategy;
     }
@@ -54,7 +54,7 @@ class ACLPermissionCreatorService
      *
      * @api
      */
-    public function setContainer(?ContainerInterface $container = null)
+    public function setContainer(?ContainerInterface $container = null): void
     {
         $this->setAclProvider($container->get('security.acl.provider'));
         $this->setObjectIdentityRetrievalStrategy($container->get('security.acl.object_identity_retrieval_strategy'));
@@ -65,7 +65,7 @@ class ACLPermissionCreatorService
      *
      * Create ACL permissions for an object
      */
-    public function createPermission($object)
+    public function createPermission($object): void
     {
         $aclProvider = $this->aclProvider;
 

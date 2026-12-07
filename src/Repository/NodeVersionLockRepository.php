@@ -23,7 +23,7 @@ class NodeVersionLockRepository extends \Doctrine\ORM\EntityRepository
      *
      * @return NodeVersionLock[]
      */
-    public function getLocksForNodeTranslation(NodeTranslation $nodeTranslation, ?bool $isPublicVersion, ?int $threshold, ?BaseUser $userToExclude = null)
+    public function getLocksForNodeTranslation(NodeTranslation $nodeTranslation, ?bool $isPublicVersion, ?int $threshold, ?BaseUser $userToExclude = null): mixed
     {
         $qb = $this->createQueryBuilder('nvl')
             ->select('nvl')
@@ -51,7 +51,7 @@ class NodeVersionLockRepository extends \Doctrine\ORM\EntityRepository
      *
      * @return mixed
      */
-    public function getExpiredLocks(NodeTranslation $nodeTranslation, ?int $threshold)
+    public function getExpiredLocks(NodeTranslation $nodeTranslation, ?int $threshold): mixed
     {
         $qb = $this->createQueryBuilder('nvl')
             ->select('nvl')

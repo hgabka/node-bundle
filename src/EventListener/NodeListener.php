@@ -23,7 +23,7 @@ class NodeListener
         private readonly PermissionMapInterface $permissionMap
     ) {}
 
-    public function adaptForm(AdaptFormEvent $event)
+    public function adaptForm(AdaptFormEvent $event): void
     {
         if ($event->getPage() instanceof HasNodeInterface && !$event->getPage()->isStructureNode()) {
             if ($this->authorizationChecker->isGranted('ROLE_PERMISSIONMANAGER')) {
