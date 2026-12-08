@@ -335,8 +335,8 @@ class NodeRepository extends NestedTreeRepository
             )
             ->where('n.deleted = 0')
             ->addGroupBy('n.id')
-            ->addOrderBy('t.weight', SortDirection::Ascending)
-            ->addOrderBy('t.title', SortDirection::Ascending);
+            ->addOrderBy('t.weight', 'ASC') // a DBAL query builder: the order is a string
+            ->addOrderBy('t.title', 'ASC');
 
         if (!$includeHiddenFromNav) {
             $qb->andWhere('n.hidden_from_nav <> 0');
