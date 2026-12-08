@@ -142,7 +142,7 @@ class PageMenuAdaptor implements MenuAdaptorInterface
      *
      * @param mixed $request
      */
-    private function getActiveNodeIds(?\Symfony\Component\HttpFoundation\Request $request): array
+    private function getActiveNodeIds(?Request $request): array
     {
         if (null === $this->activeNodeIds) {
             if (0 === stripos($request->attributes->get('_route'), 'HgabkaNodeBundle_nodes_edit') || 'admin_hgabka_node_node_list' === $request->attributes->get('_route')) {

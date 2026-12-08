@@ -28,12 +28,12 @@ class PageCreatorService
 
     protected ?string $userEntityClass = null;
 
-    public function setEntityManager(?\Doctrine\ORM\EntityManager $entityManager): void
+    public function setEntityManager(?EntityManager $entityManager): void
     {
         $this->entityManager = $entityManager;
     }
 
-    public function setACLPermissionCreatorService(?\Hgabka\NodeBundle\Helper\Services\ACLPermissionCreatorService $aclPermissionCreatorService): void
+    public function setACLPermissionCreatorService(?ACLPermissionCreatorService $aclPermissionCreatorService): void
     {
         $this->aclPermissionCreatorService = $aclPermissionCreatorService;
     }
