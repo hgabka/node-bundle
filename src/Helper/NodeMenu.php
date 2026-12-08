@@ -446,9 +446,6 @@ class NodeMenu
         return $this->permission;
     }
 
-    /**
-     * @return BaseUser
-     */
     public function getUser(): ?UserInterface
     {
         return $this->tokenStorage->getToken()->getUser();

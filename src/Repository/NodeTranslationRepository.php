@@ -26,11 +26,9 @@ class NodeTranslationRepository extends EntityRepository
     protected array $nodeTranslationsByRefEntityName = [];
 
     /**
-     * Get the QueryBuilder based on node id and language.
-     *
-     * @return array_shift($result)
+     * Get the online translation of the node in the language (cached per node and language), null when there is none.
      */
-    public function getNodeTranslationByNodeIdQueryBuilder(int $nodeId, string $lang)
+    public function getNodeTranslationByNodeIdQueryBuilder(int $nodeId, string $lang): ?NodeTranslation
     {
         if (!array_key_exists($nodeId, $this->nodeTranslationsByNode) || !array_key_exists($lang, $this->nodeTranslationsByNode[$nodeId])) {
             $qb = $this->createQueryBuilder('nt')

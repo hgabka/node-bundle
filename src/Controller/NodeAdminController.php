@@ -64,9 +64,6 @@ class NodeAdminController extends CRUDController
      */
     protected $locale;
 
-    /**
-     * @var BaseUser
-     */
     protected ?UserInterface $user = null;
 
     public function __construct(
@@ -85,9 +82,6 @@ class NodeAdminController extends CRUDController
     ) {
     }
 
-    /**
-     * @return array
-     */
     public function listAction(Request $request): Response
     {
         $this->admin->checkAccess('list');
