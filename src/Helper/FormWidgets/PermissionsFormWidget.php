@@ -72,11 +72,9 @@ class PermissionsFormWidget extends FormWidget
     }
 
     /**
-     * @param string $identifier
-     *
      * @return TabInterface
      */
-    public function setIdentifier($identifier): static
+    public function setIdentifier(string $identifier): static
     {
         $this->identifier = $identifier;
 
