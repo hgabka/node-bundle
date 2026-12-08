@@ -205,7 +205,7 @@ class NodeManager
     /**
      * @return Node[]
      */
-    public function getChildrenByNodeId(int $nodeId, string $lang, string|array|null $refEntityName = null, $includeOffline = true): array
+    public function getChildrenByNodeId(int $nodeId, string $lang, string|array|null $refEntityName = null, bool $includeOffline = true): array
     {
         return $this
             ->manager

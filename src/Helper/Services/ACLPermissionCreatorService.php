@@ -59,7 +59,7 @@ class ACLPermissionCreatorService
      *
      * Create ACL permissions for an object
      */
-    public function createPermission($object): void
+    public function createPermission(object $object): void
     {
         $aclProvider = $this->aclProvider;
 

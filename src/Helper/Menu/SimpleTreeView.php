@@ -13,10 +13,8 @@ class SimpleTreeView
 
     /**
      * Add an item to the tree array.
-     *
-     * @param array|object $data
      */
-    public function addItem(int $parentId, $data): void
+    public function addItem(int $parentId, array|object $data): void
     {
         if (empty($parentId)) {
             $this->items[0][] = $data;

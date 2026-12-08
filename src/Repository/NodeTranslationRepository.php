@@ -321,7 +321,7 @@ class NodeTranslationRepository extends EntityRepository
         HasNodeInterface $hasNode,
         string $lang,
         Node $node,
-        $owner,
+        object $owner,
     ): NodeTranslation {
         $em = $this->getEntityManager();
         $className = ClassLookup::getClass($hasNode);
@@ -372,7 +372,7 @@ class NodeTranslationRepository extends EntityRepository
         HasNodeInterface $hasNode,
         string $lang,
         Node $node,
-        $owner,
+        object $owner,
     ): ?object {
         $em = $this->getEntityManager();
         $className = ClassLookup::getClass($hasNode);
@@ -466,9 +466,6 @@ class NodeTranslationRepository extends EntityRepository
      *
      * It'll only return the latest version. It'll also hide deleted & offline
      * nodes.
-     *
-     * @param mixed $language
-     * @param mixed $internalName
      */
     public function getNodeTranslationByLanguageAndInternalName(
         $language,

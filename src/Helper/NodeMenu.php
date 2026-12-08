@@ -332,7 +332,7 @@ class NodeMenu
      */
     public function getNodeByInternalName(
         string $internalName,
-        $parent = null,
+        HasNodeInterface|NodeMenuItem|NodeTranslation|null $parent = null,
         ?bool $includeOffline = null,
     ): ?NodeMenuItem {
         $this->init();

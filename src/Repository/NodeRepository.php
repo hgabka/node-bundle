@@ -54,8 +54,6 @@ class NodeRepository extends NestedTreeRepository
      * @param string         $lang                 The locale
      * @param bool           $includeHiddenFromNav Include nodes hidden from navigation or not
      * @param null|Node      $rootNode             Root node of the current tree
-     * @param null|string    $refEntityName
-     * @param mixed          $includeOffline
      */
     public function getChildNodesQueryBuilder(
         $parentId,
@@ -63,7 +61,7 @@ class NodeRepository extends NestedTreeRepository
         bool $includeHiddenFromNav = false,
         bool $includeHiddenWithInternalName = false,
         ?Node $rootNode = null,
-        $refEntityName = null,
+        ?string $refEntityName = null,
         $includeOffline = true,
     ): \Doctrine\ORM\QueryBuilder {
         $qb = $this->createQueryBuilder('b')
@@ -127,20 +125,18 @@ class NodeRepository extends NestedTreeRepository
      * @param AclHelper   $aclHelper            The acl helper
      * @param bool        $includeHiddenFromNav Include nodes hidden from navigation or not
      * @param null|Node   $rootNode             Root node of the current tree
-     * @param null|string $refEntityName
-     * @param mixed       $includeOffline
      *
      * @return Node[]
      */
     public function getChildNodes(
-        $parentId,
+        ?int $parentId,
         string $lang,
         string $permission,
         AclHelper $aclHelper,
         bool $includeHiddenFromNav = false,
         bool $includeHiddenWithInternalName = false,
         ?Node $rootNode = null,
-        $refEntityName = null,
+        ?string $refEntityName = null,
         $includeOffline = true,
     ): mixed {
         $qb = $this->getChildNodesQueryBuilder($parentId, $lang, $includeHiddenFromNav, $includeHiddenWithInternalName, $rootNode, $refEntityName, $includeOffline);
@@ -236,7 +232,7 @@ class NodeRepository extends NestedTreeRepository
     public function createNodeFor(
         HasNodeInterface $hasNode,
         string $lang,
-        $owner,
+        object $owner,
         ?string $internalName = null,
     ): Node {
         $em = $this->getEntityManager();
@@ -485,7 +481,7 @@ class NodeRepository extends NestedTreeRepository
     public function getNodesByInternalName(
         string $internalName,
         ?string $lang,
-        $parentId = false,
+        bool|int|null $parentId = false,
         bool $includeOffline = false,
     ): mixed {
         $qb = $this->createQueryBuilder('n')
