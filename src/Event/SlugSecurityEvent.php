@@ -2,6 +2,7 @@
 
 namespace Hgabka\NodeBundle\Event;
 
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\EventDispatcher\Event;
 
 /**
@@ -58,7 +59,7 @@ final class SlugSecurityEvent extends Event
         return $this->request;
     }
 
-    public function setRequest($request): self
+    public function setRequest(Request $request): self
     {
         $this->request = $request;
 
