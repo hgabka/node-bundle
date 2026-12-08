@@ -12,6 +12,9 @@ services:
         class: Hgabka\NodeBundle\Admin\NodeAdmin
         calls:
             - [setNodeSearcher, ['@Hgabka\NodeBundle\Search\NodeSearcher']]
+            - [setDoctrine, ['@doctrine']]
+            - [setAclHelper, ['@Hgabka\UtilsBundle\Helper\Security\Acl\AclHelper']]
+            - [setHgabkaUtils, ['@Hgabka\UtilsBundle\Helper\HgabkaUtils']]
         tags:
             - { name: sonata.admin, model_class: Hgabka\NodeBundle\Entity\Node, controller: Hgabka\NodeBundle\Controller\NodeAdminController, manager_type: orm, group: hg_node.group, icon: '<i class="fa fa-sticky-note"></i>', label: hg_node.admin.node.label, label_translator_strategy: 'sonata.admin.label.strategy.underscore', translation_domain: 'messages' }
 
@@ -223,9 +226,6 @@ services:
             - [ setOiaStrategy, [ '@security.acl.object_identity_retrieval_strategy' ] ]
             - [ setPublicAccessRole, [ '%hgabka_utils.public_access_role%'] ]
         
-    Hgabka\NodeBundle\Command\ConvertSequenceNumberToWeightCommand:
-        autowire: true
-        autoconfigure: true
 
     Hgabka\NodeBundle\Command\CronUpdateNodeCommand:
         autowire: true

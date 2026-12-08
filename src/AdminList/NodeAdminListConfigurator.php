@@ -46,8 +46,8 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
     public function __construct(
         EntityManager $em,
         AclHelper $aclHelper,
-        $locale,
-        $permission,
+        string $locale,
+        string $permission,
         protected Security $security,
         NodeAdmin $admin,
     ) {
@@ -147,7 +147,7 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
 
     public function canEdit(array|object $item): bool
     {
-        return $this->security->isGranted(PermissionMap::PERMISSION_EDIT, $item->getNode());
+        return $item instanceof NodeTranslation && $this->security->isGranted(PermissionMap::PERMISSION_EDIT, $item->getNode());
     }
 
     /**

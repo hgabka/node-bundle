@@ -87,7 +87,7 @@ readonly class PageSerializer
     private function getTranslations(NodeTranslation $nodeTranslation): array
     {
         $result = [];
-        foreach ($nodeTranslation->getNode()->getNodeTranslations() ?? [] as $translation) {
+        foreach ($nodeTranslation->getNode()->getNodeTranslations() as $translation) {
             $result[$translation->getLang()] = $this->normalizeUrl($translation->getUrl());
         }
         ksort($result);

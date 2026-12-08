@@ -240,25 +240,25 @@ class NodeMenu
         $this->init();
         $siblings = [];
 
-        if (false !== $parent = $this->getParent($node)) {
-            $siblings = $this->getChildren($parent, $includeHiddenFromNav);
+        if (null !== $parent = $this->getParent($node)) {
+            $siblings = $this->getChildren($parent->getNode(), $includeHiddenFromNav);
 
             foreach ($siblings as $index => $child) {
-                if ($child === $node) {
+                if ($child->getNode() === $node) {
                     unset($siblings[$index]);
                 }
             }
         }
 
-        return $siblings;
+        return array_values($siblings);
     }
 
     public function getPreviousSibling(Node $node, bool $includeHiddenFromNav = true): NodeMenuItem|false
     {
         $this->init();
 
-        if (false !== $parent = $this->getParent($node)) {
-            $siblings = $this->getChildren($parent, $includeHiddenFromNav);
+        if (null !== $parent = $this->getParent($node)) {
+            $siblings = $this->getChildren($parent->getNode(), $includeHiddenFromNav);
 
             foreach ($siblings as $index => $child) {
                 if ($child->getNode() === $node && ($index - 1 >= 0)) {
@@ -277,8 +277,8 @@ class NodeMenu
     {
         $this->init();
 
-        if (false !== $parent = $this->getParent($node)) {
-            $siblings = $this->getChildren($parent, $includeHiddenFromNav);
+        if (null !== $parent = $this->getParent($node)) {
+            $siblings = $this->getChildren($parent->getNode(), $includeHiddenFromNav);
 
             foreach ($siblings as $index => $child) {
                 if ($child->getNode() === $node && (($index + 1) < count(

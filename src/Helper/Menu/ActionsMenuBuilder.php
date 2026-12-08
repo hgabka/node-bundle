@@ -54,7 +54,7 @@ class ActionsMenuBuilder
         $menu->setChildrenAttribute('class', 'page-sub-actions');
 
         $utils = $this->utils;
-        if ($utils->getAvailableLocales() > 1) {
+        if (count($utils->getAvailableLocales()) > 1) {
             $menu->addChild(
                 'subaction.langversions',
                 [

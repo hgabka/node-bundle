@@ -16,6 +16,7 @@ use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 readonly class NodeAdminPublisher
@@ -181,7 +182,7 @@ readonly class NodeAdminPublisher
     /**
      * This shouldn't be here either but it's an improvement.
      *
-     * @param BaseUser $user The user
+     * @param UserInterface $user The user
      */
     public function createPublicVersion(
         HasNodeInterface $page,

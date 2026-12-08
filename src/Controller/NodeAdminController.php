@@ -3,9 +3,10 @@
 namespace Hgabka\NodeBundle\Controller;
 
 use DateTimeImmutable;
-use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\EntityManager;
 use Doctrine\Persistence\ManagerRegistry;
+use Hgabka\NodeBundle\Admin\NodeAdmin;
 use Hgabka\NodeBundle\AdminList\NodeAdminListConfigurator;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\Node;
@@ -26,7 +27,6 @@ use Hgabka\NodeBundle\Helper\NodeAdmin\NodeVersionLockHelper;
 use Hgabka\NodeBundle\Helper\Services\ACLPermissionCreatorService;
 use Hgabka\NodeBundle\Repository\NodeVersionRepository;
 use Hgabka\UtilsBundle\AdminList\AdminListFactory;
-use Hgabka\UtilsBundle\Entity\EntityInterface;
 use Hgabka\UtilsBundle\FlashMessages\FlashTypes;
 use Hgabka\UtilsBundle\Helper\ClassLookup;
 use Hgabka\UtilsBundle\Helper\CloneHelper;
@@ -36,6 +36,7 @@ use Hgabka\UtilsBundle\Helper\FormWidgets\Tabs\TabPane;
 use Hgabka\UtilsBundle\Helper\Security\Acl\AclHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
 use InvalidArgumentException;
+use LogicException;
 use Sonata\AdminBundle\Controller\CRUDController;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -57,7 +58,7 @@ use function is_string;
  */
 class NodeAdminController extends CRUDController
 {
-    protected ?\Doctrine\Persistence\ObjectManager $em = null;
+    protected ?EntityManager $em = null;
 
     /**
      * @var string
@@ -92,6 +93,10 @@ class NodeAdminController extends CRUDController
 
         $this->init($request);
 
+        if (!$this->admin instanceof NodeAdmin) {
+            throw new LogicException('The node admin controller belongs to the node admin');
+        }
+
         $nodeAdminListConfigurator = new NodeAdminListConfigurator(
             $this->em,
             $this->aclHelper,
@@ -103,7 +108,7 @@ class NodeAdminController extends CRUDController
 
         $locale = $this->locale;
         $acl = $this->security;
-        $itemRoute = static function (EntityInterface $item) use ($locale, $acl) {
+        $itemRoute = static function (NodeTranslation $item) use ($locale, $acl) {
             if ($acl->isGranted(PermissionMap::PERMISSION_VIEW, $item->getNode())) {
                 return [
                     'path' => '_slug_preview',
@@ -115,7 +120,6 @@ class NodeAdminController extends CRUDController
 
         $nodeAdminListConfigurator->setShowAddHomepage($this->getParameter('hgabka_node.show_add_homepage') && $this->isGranted('ROLE_SUPER_ADMIN'));
 
-        /** @var AdminList $adminlist */
         $adminlist = $this->adminListFactory->createList($nodeAdminListConfigurator);
         $adminlist->bindRequest($request);
 
@@ -700,7 +704,7 @@ class NodeAdminController extends CRUDController
                 $this->denyAccessUnlessGranted(PermissionMap::PERMISSION_EDIT, $parent);
                 $node->setParent($parent);
                 $this->em->persist($node);
-                $this->em->flush($node);
+                $this->em->flush();
             }
 
             // @var NodeTranslation $nodeTranslation
@@ -717,7 +721,7 @@ class NodeAdminController extends CRUDController
 
                 $nodeTranslation->setWeight($weight);
                 $this->em->persist($nodeTranslation);
-                $this->em->flush($nodeTranslation);
+                $this->em->flush();
 
                 $this->eventDispatcher->dispatch(
                     new NodeEvent($node, $nodeTranslation, $nodeVersion, $page),
@@ -982,10 +986,10 @@ class NodeAdminController extends CRUDController
             $nodeTranslation = $node->getNodeTranslation($this->locale, true);
 
             if ($nodeTranslation) {
-                $nodeVersionIsLocked = $nodeVersionLockHelper->isNodeVersionLocked($this->getUser(), $nodeTranslation, $public);
+                $nodeVersionIsLocked = $nodeVersionLockHelper->isNodeVersionLocked($this->getUser(), $nodeTranslation, (bool) $public);
 
                 if ($nodeVersionIsLocked) {
-                    $users = $nodeVersionLockHelper->getUsersWithNodeVersionLock($nodeTranslation, $public, $this->getUser());
+                    $users = $nodeVersionLockHelper->getUsersWithNodeVersionLock($nodeTranslation, (bool) $public, $this->getUser());
                     $message = $this->translator->trans('hg_node.admin.edit.flash.locked', ['%users%' => implode(', ', $users)]);
                 }
             }
@@ -995,18 +999,16 @@ class NodeAdminController extends CRUDController
         return new JsonResponse(['lock' => $nodeVersionIsLocked, 'message' => $message]);
     }
 
-    protected function configure(): void
-    {
-        $this->getRequest()->attributes->set('_sonata_admin', 'hgabka_node.admin.node');
-        parent::configure();
-    }
-
     /**
      * init.
      */
     protected function init(Request $request): void
     {
-        $this->em = $this->doctrine->getManager();
+        $em = $this->doctrine->getManager();
+        if (!$em instanceof EntityManager) {
+            throw new LogicException('The node admin needs the ORM entity manager');
+        }
+        $this->em = $em;
         $nodeLocale = $request->attributes->get('nodeLocale');
         $this->locale = $nodeLocale;
 
@@ -1081,16 +1083,16 @@ class NodeAdminController extends CRUDController
     }
 
     /**
-     * @param EntityManager   $em       The Entity Manager
-     * @param BaseUser        $user     The user who deletes the children
-     * @param string          $locale   The locale that was used
-     * @param ArrayCollection $children The children array
+     * @param EntityManager $em       The Entity Manager
+     * @param UserInterface $user     The user who deletes the children
+     * @param string        $locale   The locale that was used
+     * @param Collection    $children The children array
      */
     private function deleteNodeChildren(
         EntityManager $em,
-        $user,
+        UserInterface $user,
         string $locale,
-        ArrayCollection $children,
+        Collection $children,
     ): void {
         // @var Node $childNode
         foreach ($children as $childNode) {

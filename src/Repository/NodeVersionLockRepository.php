@@ -5,6 +5,7 @@ namespace Hgabka\NodeBundle\Repository;
 use DateTimeImmutable;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Entity\NodeVersionLock;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
  * NodeVersionLockRepository.
@@ -21,7 +22,7 @@ class NodeVersionLockRepository extends \Doctrine\ORM\EntityRepository
      *
      * @return NodeVersionLock[]
      */
-    public function getLocksForNodeTranslation(NodeTranslation $nodeTranslation, ?bool $isPublicVersion, ?int $threshold, ?BaseUser $userToExclude = null): mixed
+    public function getLocksForNodeTranslation(NodeTranslation $nodeTranslation, ?bool $isPublicVersion, ?int $threshold, ?UserInterface $userToExclude = null): mixed
     {
         $qb = $this->createQueryBuilder('nvl')
             ->select('nvl')

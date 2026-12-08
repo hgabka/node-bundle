@@ -75,4 +75,52 @@ class NodeMenuTest extends TestCase
 
         $this->assertNull($this->menu([$child])->getParent($child));
     }
+
+    public function testTheSiblingsAreTheOtherChildrenOfTheParent(): void
+    {
+        $root = $this->node(1, null);
+        $a = $this->node(2, $root);
+        $b = $this->node(3, $root);
+        $c = $this->node(4, $root);
+        $menu = $this->menu([$root, $a, $b, $c]);
+
+        $siblings = $menu->getSiblings($b);
+
+        $this->assertSame([$a, $c], array_map(static fn (NodeMenuItem $item): Node => $item->getNode(), $siblings));
+        $this->assertSame([], $menu->getSiblings($root), 'a top node has no siblings (and no parent to ask)');
+    }
+
+    public function testThePreviousAndTheNextSibling(): void
+    {
+        $root = $this->node(1, null);
+        $a = $this->node(2, $root);
+        $b = $this->node(3, $root);
+        $c = $this->node(4, $root);
+        $menu = $this->menu([$root, $a, $b, $c]);
+
+        $this->assertSame($a, $menu->getPreviousSibling($b)->getNode());
+        $this->assertSame($c, $menu->getNextSibling($b)->getNode());
+        $this->assertFalse($menu->getPreviousSibling($a));
+        $this->assertFalse($menu->getNextSibling($c));
+        $this->assertFalse($menu->getNextSibling($root));
+    }
+
+    public function testEntityNamespaceAliasesAreRefusedWithAClearMessage(): void
+    {
+        $root = $this->node(1, null);
+        $item = new NodeMenuItem($root, $root->getNodeTranslation('hu', true), null, $this->menu([$root]));
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('full class name');
+
+        $item->getChildOfClass('App:Page');
+    }
+
+    public function testChildrenOfAFullClassNameAreFound(): void
+    {
+        $root = $this->node(1, null);
+        $item = new NodeMenuItem($root, $root->getNodeTranslation('hu', true), null, $this->menu([$root]));
+
+        $this->assertSame([], $item->getChildrenOfClass(\stdClass::class));
+    }
 }

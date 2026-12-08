@@ -41,7 +41,7 @@ class UpdateUrlsCommand extends Command
             foreach ($mainNodes as $mainNode) {
                 $mainNode->setUrl('');
                 $em->persist($mainNode);
-                $em->flush($mainNode);
+                $em->flush();
             }
         }
 

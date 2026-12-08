@@ -8,6 +8,7 @@ use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Entity\NodeVersion;
 use Hgabka\UtilsBundle\Helper\ClassLookup;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
  * NodeRepository.
@@ -31,7 +32,7 @@ class NodeVersionRepository extends EntityRepository
 
     /**
      * @param HasNodeInterface  $hasNode The object
-     * @param BaseUser          $owner   The user
+     * @param UserInterface     $owner   The user
      * @param NodeVersion       $origin  The nodeVersion this nodeVersion originated from
      * @param string            $type    (public|draft)
      * @param DateTimeImmutable $created The date this node version is created

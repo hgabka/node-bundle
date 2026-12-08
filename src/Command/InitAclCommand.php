@@ -12,7 +12,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Security\Acl\Domain\ObjectIdentityRetrievalStrategy;
 use Symfony\Component\Security\Acl\Domain\RoleSecurityIdentity;
 use Symfony\Component\Security\Acl\Exception\AclNotFoundException;
-use Symfony\Component\Security\Acl\Model\AclProviderInterface;
+use Symfony\Component\Security\Acl\Model\MutableAclProviderInterface;
 use Symfony\Component\Security\Acl\Model\ObjectIdentityRetrievalStrategyInterface;
 
 #[AsCommand(name: 'hgabka:init:acl', description: 'Basic initialization of ACL for projects', hidden: false)]
@@ -20,7 +20,7 @@ class InitAclCommand extends Command
 {
     protected ?ObjectIdentityRetrievalStrategy $oiaStrategy = null;
 
-    private ?AclProviderInterface $aclProvider = null;
+    private ?MutableAclProviderInterface $aclProvider = null;
 
     private ?string $publicAccessRole = null;
 
@@ -29,7 +29,7 @@ class InitAclCommand extends Command
         parent::__construct();
     }
 
-    public function setAclProvider(AclProviderInterface $provider): void
+    public function setAclProvider(MutableAclProviderInterface $provider): void
     {
         $this->aclProvider = $provider;
     }
@@ -78,7 +78,7 @@ class InitAclCommand extends Command
 
             try {
                 $aclProvider->deleteAcl($objectIdentity);
-            } catch (AclNotFoundException $e) {
+            } catch (AclNotFoundException) {
                 // Do nothing
             }
             $acl = $aclProvider->createAcl($objectIdentity);
