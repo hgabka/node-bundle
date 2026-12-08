@@ -484,14 +484,7 @@ class NodeMenu
      */
     public function getActive(?string $slug): bool
     {
-        $bc = $this->getBreadCrumb();
-        foreach ($bc as $bcItem) {
-            if ($bcItem->getSlug() === $slug) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($this->getBreadCrumb() ?? [], static fn (NodeMenuItem $bcItem): bool => $bcItem->getSlug() === $slug);
     }
 
     public function isInitialized(): bool
