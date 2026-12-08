@@ -57,7 +57,7 @@ class NodeRepository extends NestedTreeRepository
      * @param mixed          $includeOffline
      */
     public function getChildNodesQueryBuilder(
-        $parentId,
+        false|int|null $parentId,
         string $lang,
         bool $includeHiddenFromNav = false,
         bool $includeHiddenWithInternalName = false,

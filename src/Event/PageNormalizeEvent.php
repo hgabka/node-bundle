@@ -11,7 +11,7 @@ use Symfony\Contracts\EventDispatcher\Event;
  */
 class PageNormalizeEvent extends Event
 {
-    public const NAME = 'hgabka_node.api.normalize_page';
+    public const string NAME = 'hgabka_node.api.normalize_page';
 
     public function __construct(
         private readonly HasNodeInterface $page,

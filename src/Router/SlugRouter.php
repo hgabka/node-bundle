@@ -48,7 +48,7 @@ class SlugRouter implements RouterInterface
 
     protected ?HgabkaUtils $hgabkaUtils = null;
 
-    public function __construct($container, HgabkaUtils $hgabkaUtils)
+    public function __construct(?ContainerInterface $container, HgabkaUtils $hgabkaUtils)
     {
         $this->container = $container;
         $this->slugPattern = "[a-zA-Z0-9\-_\/]*";

@@ -16,8 +16,8 @@ use Hgabka\UtilsBundle\Helper\ClassLookup;
 #[ORM\ChangeTrackingPolicy('DEFERRED_EXPLICIT')]
 class NodeVersion implements EntityInterface
 {
-    public const DRAFT_VERSION = 'draft';
-    public const PUBLIC_VERSION = 'public';
+    public const string DRAFT_VERSION = 'draft';
+    public const string PUBLIC_VERSION = 'public';
 
     #[ORM\Id]
     #[ORM\Column(type: 'integer')]

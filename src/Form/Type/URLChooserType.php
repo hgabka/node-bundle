@@ -17,9 +17,9 @@ use function in_array;
  */
 class URLChooserType extends AbstractType
 {
-    public const INTERNAL = 'internal';
-    public const EXTERNAL = 'external';
-    public const EMAIL = 'email';
+    public const string INTERNAL = 'internal';
+    public const string EXTERNAL = 'external';
+    public const string EMAIL = 'email';
 
     /**
      * Builds the form.

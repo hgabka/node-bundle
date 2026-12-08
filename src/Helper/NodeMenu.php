@@ -23,10 +23,7 @@ class NodeMenu
 
     private ?Node $currentNode = null;
 
-    /**
-     * @var string
-     */
-    private $permission = PermissionMap::PERMISSION_VIEW;
+    private ?string $permission = PermissionMap::PERMISSION_VIEW;
 
     private ?bool $includeOffline = false;
 

@@ -28,17 +28,17 @@ class PageCreatorService
 
     protected ?string $userEntityClass = null;
 
-    public function setEntityManager($entityManager): void
+    public function setEntityManager(?EntityManager $entityManager): void
     {
         $this->entityManager = $entityManager;
     }
 
-    public function setACLPermissionCreatorService($aclPermissionCreatorService): void
+    public function setACLPermissionCreatorService(?ACLPermissionCreatorService $aclPermissionCreatorService): void
     {
         $this->aclPermissionCreatorService = $aclPermissionCreatorService;
     }
 
-    public function setUserEntityClass($userEntityClass): void
+    public function setUserEntityClass(?string $userEntityClass): void
     {
         $this->userEntityClass = $userEntityClass;
     }
