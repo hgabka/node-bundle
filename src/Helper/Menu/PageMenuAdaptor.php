@@ -27,8 +27,7 @@ class PageMenuAdaptor implements MenuAdaptorInterface
     private ?array $activeNodeIds = null;
 
     /**
-     * @param EntityManagerInterface $em              The entity manager
-     * @param AclNativeHelper        $aclNativeHelper The acl helper
+     * @param EntityManagerInterface $em The entity manager
      */
     public function __construct(
         private EntityManagerInterface $em,
@@ -44,7 +43,6 @@ class PageMenuAdaptor implements MenuAdaptorInterface
      * @param MenuBuilder $menu      The menu builder
      * @param MenuItem[]  &$children The children array that may be adapted
      * @param MenuItem    $parent    The parent menu item
-     * @param Request     $request   The request
      */
     public function adaptChildren(
         MenuBuilder $menu,
@@ -139,8 +137,6 @@ class PageMenuAdaptor implements MenuAdaptorInterface
     /**
      * Get an array with the id's off all nodes in the tree that should be
      * expanded.
-     *
-     * @param mixed $request
      */
     private function getActiveNodeIds(?Request $request): array
     {

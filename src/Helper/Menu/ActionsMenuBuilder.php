@@ -29,9 +29,7 @@ class ActionsMenuBuilder
     private ?bool $isEditableNode = true;
 
     /**
-     * @param FactoryInterface              $factory              The factory
      * @param EntityManager                 $em                   The entity manager
-     * @param RouterInterface               $router               The router
      * @param EventDispatcherInterface      $dispatcher           The event dispatcher
      * @param AuthorizationCheckerInterface $authorizationChecker The security authorization checker
      */
@@ -428,8 +426,6 @@ class ActionsMenuBuilder
 
     /**
      * Set activeNodeVersion.
-     *
-     * @return ActionsMenuBuilder
      */
     public function setActiveNodeVersion(NodeVersion $activeNodeVersion): static
     {

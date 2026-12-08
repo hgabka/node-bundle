@@ -19,8 +19,6 @@ class NodeVersionLockRepository extends \Doctrine\ORM\EntityRepository
     /**
      * Check if there is a nodetranslation lock that's not passed the 30 minute threshold.
      *
-     * @param object $userToExclude
-     *
      * @return NodeVersionLock[]
      */
     public function getLocksForNodeTranslation(NodeTranslation $nodeTranslation, ?bool $isPublicVersion, ?int $threshold, ?BaseUser $userToExclude = null): mixed

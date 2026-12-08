@@ -5,7 +5,6 @@ namespace Hgabka\NodeBundle\Entity;
 use Doctrine\ORM\Mapping as ORM;
 use Hgabka\NodeBundle\Form\PageAdminType;
 use Hgabka\NodeBundle\Helper\RenderContext;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -35,19 +34,11 @@ abstract class AbstractPage implements PageInterface
         return $this->getTitle();
     }
 
-    /**
-     * @return mixed
-     */
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    /**
-     * @param mixed $id
-     *
-     * @return static
-     */
     public function setId(?int $id): self
     {
         $this->id = $id;
@@ -57,8 +48,6 @@ abstract class AbstractPage implements PageInterface
 
     /**
      * Set title.
-     *
-     * @return static
      */
     public function setTitle(?string $title): self
     {
@@ -77,8 +66,6 @@ abstract class AbstractPage implements PageInterface
 
     /**
      * Set pagetitle.
-     *
-     * @return static
      */
     public function setPageTitle(?string $pageTitle): self
     {
@@ -104,9 +91,6 @@ abstract class AbstractPage implements PageInterface
         return $this->parent;
     }
 
-    /**
-     * @return static
-     */
     public function setParent(?HasNodeInterface $parent): self
     {
         $this->parent = $parent;
@@ -123,9 +107,7 @@ abstract class AbstractPage implements PageInterface
     }
 
     /**
-     * @param ContainerInterface $container The Container
-     * @param Request            $request   The Request
-     * @param RenderContext      $context   The Render context
+     * @param RenderContext $context The Render context
      *
      * @return RedirectResponse|void
      */

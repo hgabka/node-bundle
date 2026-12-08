@@ -15,7 +15,7 @@ class UrlReplaceTwigExtension extends AbstractExtension
     public function getFilters(): array
     {
         return [
-            new TwigFilter('replace_url', [$this, 'replaceUrl']),
+            new TwigFilter('replace_url', $this->replaceUrl(...)),
         ];
     }
 

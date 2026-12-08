@@ -16,7 +16,6 @@ use Hgabka\NodeBundle\Repository\NodeTranslationRepository;
 use Hgabka\UtilsBundle\FlashMessages\FlashTypes;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Hgabka\UtilsBundle\Helper\SlugifierInterface;
-use Monolog\Logger;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
@@ -32,9 +31,6 @@ class NodeTranslationListener
 {
     private array $nodeTranslations = [];
 
-    /**
-     * @param Logger $logger The logger
-     */
     public function __construct(
         private RequestStack $requestStack,
         private readonly LoggerInterface $logger,
@@ -72,8 +68,6 @@ class NodeTranslationListener
     /**
      * onFlush doctrine event - collect all nodetranslations in scheduled
      * entity updates here.
-     *
-     * @param OnFlushEventArgs $args
      *
      * Note: only needed because scheduled entity updates are not accessible in
      * postFlush
@@ -174,8 +168,7 @@ class NodeTranslationListener
     /**
      * Checks if a nodetranslation has children and update their url.
      *
-     * @param NodeTranslation $node The node
-     * @param EntityManager   $em   The entity manager
+     * @param EntityManager $em The entity manager
      */
     private function updateNodeChildren(
         NodeTranslation $node,
@@ -206,8 +199,7 @@ class NodeTranslationListener
     /**
      * Update the url for a nodetranslation.
      *
-     * @param NodeTranslation $nodeTranslation The node translation
-     * @param EntityManager   $em              The entity manager
+     * @param EntityManager $em The entity manager
      *
      * @return bool|NodeTranslation returns the node when all is well because
      *                              it has to be saved
@@ -230,7 +222,6 @@ class NodeTranslationListener
     /**
      * @param NodeTranslation $translation The node translation
      * @param EntityManager   $em          The entity manager
-     * @param array           $flashes     Flashes
      *
      * A function that checks the URL and sees if it's unique.
      * It's allowed to be the same when the node is a StructureNode.

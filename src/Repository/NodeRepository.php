@@ -24,11 +24,10 @@ use SortDirection;
 class NodeRepository extends NestedTreeRepository
 {
     /**
-     * @param string    $lang                 The locale
-     * @param string    $permission           The permission (read, write, ...)
-     * @param AclHelper $aclHelper            The acl helper
-     * @param bool      $includeHiddenFromNav include the hiddenfromnav nodes
-     *                                        or not
+     * @param string $lang                 The locale
+     * @param string $permission           The permission (read, write, ...)
+     * @param bool   $includeHiddenFromNav include the hiddenfromnav nodes
+     *                                     or not
      *
      * @return Node[]
      */
@@ -123,7 +122,6 @@ class NodeRepository extends NestedTreeRepository
      * @param null|int  $parentId             The parent node id
      * @param string    $lang                 The locale
      * @param string    $permission           The permission (read, write, ...)
-     * @param AclHelper $aclHelper            The acl helper
      * @param bool      $includeHiddenFromNav Include nodes hidden from navigation or not
      * @param null|Node $rootNode             Root node of the current tree
      * @param mixed     $includeOffline
@@ -174,7 +172,6 @@ class NodeRepository extends NestedTreeRepository
     }
 
     /**
-     * @param int    $id         The id
      * @param string $entityName The class name
      */
     public function getNodeForIdAndEntityname(int $id, string $entityName): ?Node
@@ -193,8 +190,7 @@ class NodeRepository extends NestedTreeRepository
     }
 
     /**
-     * @param Node   $parentNode The parent node (may be null)
-     * @param string $slug       The slug
+     * @param Node $parentNode The parent node (may be null)
      *
      * @return null|Node
      */
@@ -284,14 +280,12 @@ class NodeRepository extends NestedTreeRepository
      * We only fetch the fields we need, instead of fetching full objects to
      * limit the memory usage.
      *
-     * @param string          $lang                 The locale
-     * @param string          $permission           The permission (read,
-     *                                              write, ...)
-     * @param AclNativeHelper $aclNativeHelper      The acl helper
-     * @param bool            $includeHiddenFromNav Include nodes hidden from
-     *                                              navigation or not
-     * @param Node            $rootNode             The root node of the
-     *                                              current site
+     * @param string $lang                 The locale
+     * @param string $permission           The permission (read,
+     *                                     write, ...)
+     * @param bool   $includeHiddenFromNav Include nodes hidden from
+     *                                     navigation or not
+     *                                     current site
      */
     public function getAllMenuNodes(
         string $lang,
@@ -473,10 +467,9 @@ class NodeRepository extends NestedTreeRepository
     /**
      * Get an array of Nodes based on the internal name.
      *
-     * @param string        $internalName   The internal name of the node
-     * @param string        $lang           The locale
-     * @param null|bool|int $parentId       The parent id
-     * @param bool          $includeOffline Include offline nodes
+     * @param string $internalName   The internal name of the node
+     * @param string $lang           The locale
+     * @param bool   $includeOffline Include offline nodes
      *
      * @return Node[]
      */

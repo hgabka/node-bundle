@@ -40,17 +40,11 @@ abstract class AbstractControllerAction implements HasNodeInterface
 
     protected ?HasNodeInterface $parent = null;
 
-    /**
-     * @return mixed
-     */
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    /**
-     * @param mixed $id
-     */
     public function setId(?int $id): self
     {
         $this->id = $id;

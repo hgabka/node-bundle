@@ -156,9 +156,6 @@ class NodeVersion implements EntityInterface
         return null;
     }
 
-    /**
-     * @return NodeVersion
-     */
     public function setRef(HasNodeInterface $entity): static
     {
         $this->setRefId($entity->getId());
@@ -175,9 +172,6 @@ class NodeVersion implements EntityInterface
         return $em->getRepository($this->getRefEntityName())->find($this->getRefId());
     }
 
-    /**
-     * @return NodeVersion
-     */
     public function setOrigin(?self $origin): static
     {
         $this->origin = $origin;
@@ -192,8 +186,6 @@ class NodeVersion implements EntityInterface
 
     /**
      * Set refId.
-     *
-     * @return NodeVersion
      */
     protected function setRefId(?int $refId): static
     {
@@ -204,8 +196,6 @@ class NodeVersion implements EntityInterface
 
     /**
      * Set reference entity name.
-     *
-     * @return NodeVersion
      */
     protected function setRefEntityName(string $refEntityName): static
     {

@@ -26,11 +26,9 @@ class NodeTranslationRepository extends EntityRepository
     protected array $nodeTranslationsByRefEntityName = [];
 
     /**
-     * Get the QueryBuilder based on node id and language.
-     *
-     * @return array_shift($result)
+     * Get the online translation of the node in the language (cached per node and language), null when there is none.
      */
-    public function getNodeTranslationByNodeIdQueryBuilder(int $nodeId, string $lang)
+    public function getNodeTranslationByNodeIdQueryBuilder(int $nodeId, string $lang): ?NodeTranslation
     {
         if (!array_key_exists($nodeId, $this->nodeTranslationsByNode) || !array_key_exists($lang, $this->nodeTranslationsByNode[$nodeId])) {
             $qb = $this->createQueryBuilder('nt')
@@ -116,8 +114,6 @@ class NodeTranslationRepository extends EntityRepository
     /**
      * QueryBuilder to fetch immediate child NodeTranslations for a specific
      * node and (optional) language.
-     *
-     * @param null|mixed $lang
      */
     public function getChildrenQueryBuilder(Node $parent, ?string $lang = null): \Doctrine\ORM\QueryBuilder
     {
@@ -129,8 +125,6 @@ class NodeTranslationRepository extends EntityRepository
     /**
      * QueryBuilder to fetch immediate child NodeTranslations for a specific
      * node and (optional) language that are currently published.
-     *
-     * @param null|mixed $lang
      */
     public function getOnlineChildrenQueryBuilder(Node $parent, ?string $lang = null): \Doctrine\ORM\QueryBuilder
     {
@@ -172,9 +166,6 @@ class NodeTranslationRepository extends EntityRepository
 
     /**
      * Get the node translation for a given slug string.
-     *
-     * @param string               $slug       The slug
-     * @param null|NodeTranslation $parentNode The parentnode
      */
     public function getNodeTranslationForSlug(
         string $slug,
@@ -197,7 +188,6 @@ class NodeTranslationRepository extends EntityRepository
      * Get the node translation for a given url.
      *
      * @param string          $urlSlug        The full url
-     * @param string          $locale         The locale
      * @param bool            $includeDeleted Include deleted nodes
      * @param NodeTranslation $toExclude      Optional NodeTranslation instance
      *                                        you wish to exclude
@@ -262,7 +252,6 @@ class NodeTranslationRepository extends EntityRepository
      * Get the node translation for a given url.
      *
      * @param string          $urlSlug        The full url
-     * @param string          $locale         The locale
      * @param bool            $includeDeleted Include deleted nodes
      * @param NodeTranslation $toExclude      Optional NodeTranslation instance
      *                                        you wish to exclude
@@ -310,10 +299,8 @@ class NodeTranslationRepository extends EntityRepository
     /**
      * Create a node translation for a given node.
      *
-     * @param HasNodeInterface $hasNode The hasNode
-     * @param string           $lang    The locale
-     * @param Node             $node    The node
-     * @param object           $owner   The user
+     * @param string $lang  The locale
+     * @param object $owner The user
      *
      * @throws InvalidArgumentException
      */
@@ -359,10 +346,8 @@ class NodeTranslationRepository extends EntityRepository
     /**
      * Add a draft node version for a given node.
      *
-     * @param HasNodeInterface $hasNode The hasNode
-     * @param string           $lang    The locale
-     * @param Node             $node    The node
-     * @param object           $owner   The user
+     * @param string $lang  The locale
+     * @param object $owner The user
      *
      * @throws InvalidArgumentException
      *
@@ -399,9 +384,6 @@ class NodeTranslationRepository extends EntityRepository
 
     /**
      * Find best match for given URL and locale.
-     *
-     * @param string $urlSlug The slug
-     * @param string $locale  The locale
      */
     public function getBestMatchForUrl(string $urlSlug, string $locale): ?NodeTranslation
     {
@@ -433,8 +415,7 @@ class NodeTranslationRepository extends EntityRepository
      * Test if all parents of the specified NodeTranslation have a node
      * translation for the specified language.
      *
-     * @param NodeTranslation $nodeTranslation The node translation
-     * @param string          $language        The locale
+     * @param string $language The locale
      */
     public function hasParentNodeTranslationsForLanguage(
         NodeTranslation $nodeTranslation,
@@ -543,9 +524,6 @@ class NodeTranslationRepository extends EntityRepository
 
     /**
      * Returns the node translation for a given slug.
-     *
-     * @param null|NodeTranslation $parentNode The parentNode
-     * @param string               $slugPart   The slug part
      *
      * @return null|NodeTranslation
      */

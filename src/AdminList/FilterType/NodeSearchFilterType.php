@@ -27,7 +27,6 @@ class NodeSearchFilterType extends AbstractORMFilterType
     }
 
     /**
-     * @param array  $data     The data
      * @param string $uniqueId The unique identifier
      */
     public function apply(array $data, string $uniqueId): void

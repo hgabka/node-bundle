@@ -294,26 +294,22 @@ class NodeMenu
     }
 
     /**
-     * @return NodeMenuItem
+     * The menu item of the parent of the given node, null when the node is a top one (or the parent has no
+     * translation in the current locale).
      */
-    public function getParent(Node $node)
+    public function getParent(Node $node): ?NodeMenuItem
     {
         $this->init();
-        if ($node->getParent() && array_key_exists(
-            $node->getParent()->getId(),
-            $this->allNodes,
-        )
-        ) {
-            return $this->allNodes[$node->getParent()->getId()];
+        $parentNode = $node->getParent();
+        if (null === $parentNode || !array_key_exists($parentNode->getId(), $this->allNodes)) {
+            return null;
         }
 
-        return false;
+        $nodeTranslation = $parentNode->getNodeTranslation($this->locale, $this->includeOffline);
+
+        return null === $nodeTranslation ? null : new NodeMenuItem($parentNode, $nodeTranslation, false, $this);
     }
 
-    /**
-     * @param NodeTranslation $parentNode The parent node
-     * @param string          $slug       The slug
-     */
     public function getNodeBySlug(NodeTranslation $parentNode, string $slug): ?NodeTranslation
     {
         return $this->em->getRepository(NodeTranslation::class)
@@ -321,10 +317,8 @@ class NodeMenu
     }
 
     /**
-     * @param string                                        $internalName The
      *                                                                    internal
      *                                                                    name
-     * @param HasNodeInterface|NodeMenuItem|NodeTranslation $parent       The
      *                                                                    parent
      */
     public function getNodeByInternalName(
@@ -452,9 +446,6 @@ class NodeMenu
         return $this->permission;
     }
 
-    /**
-     * @return BaseUser
-     */
     public function getUser(): ?UserInterface
     {
         return $this->tokenStorage->getToken()->getUser();
@@ -490,14 +481,7 @@ class NodeMenu
      */
     public function getActive(?string $slug): bool
     {
-        $bc = $this->getBreadCrumb();
-        foreach ($bc as $bcItem) {
-            if ($bcItem->getSlug() === $slug) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($this->getBreadCrumb() ?? [], static fn (NodeMenuItem $bcItem): bool => $bcItem->getSlug() === $slug);
     }
 
     public function isInitialized(): bool

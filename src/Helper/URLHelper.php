@@ -108,8 +108,6 @@ class URLHelper
      * Get a map of all node translations. Only called once for caching.
      *
      * @throws \Doctrine\DBAL\DBALException
-     *
-     * @return null|array
      */
     private function getNodeTranslationMap(): array
     {
@@ -127,8 +125,6 @@ class URLHelper
      * Get a map of all media items. Only called once for caching.
      *
      * @throws \Doctrine\DBAL\DBALException
-     *
-     * @return null|array
      */
     private function getMediaMap(): array
     {
