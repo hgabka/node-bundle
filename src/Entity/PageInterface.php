@@ -3,7 +3,6 @@
 namespace Hgabka\NodeBundle\Entity;
 
 use Hgabka\NodeBundle\Helper\RenderContext;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -14,7 +13,7 @@ use Symfony\Component\HttpFoundation\Request;
 interface PageInterface extends HasNodeInterface
 {
     /**
-     * @param RenderContext      $context   The Render context
+     * @param RenderContext $context The Render context
      *
      * @return RedirectResponse|void
      */

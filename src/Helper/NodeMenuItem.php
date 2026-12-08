@@ -21,7 +21,7 @@ class NodeMenuItem
     private NodeMenuItem|false|null $parent = null;
 
     /**
-     * @param null|false|NodeMenuItem $parent          The parent nodemenuitem
+     * @param null|false|NodeMenuItem $parent The parent nodemenuitem
      */
     public function __construct(
         private Node $node,

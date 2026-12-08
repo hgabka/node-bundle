@@ -5,7 +5,6 @@ namespace Hgabka\NodeBundle\Entity;
 use Doctrine\ORM\Mapping as ORM;
 use Hgabka\NodeBundle\Form\PageAdminType;
 use Hgabka\NodeBundle\Helper\RenderContext;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -108,7 +107,7 @@ abstract class AbstractPage implements PageInterface
     }
 
     /**
-     * @param RenderContext      $context   The Render context
+     * @param RenderContext $context The Render context
      *
      * @return RedirectResponse|void
      */

@@ -248,7 +248,7 @@ class NodeTranslation implements EntityInterface
     }
 
     /**
-     * @param ObjectManager $em   The entity manager
+     * @param ObjectManager $em The entity manager
      *
      * @return null|object
      */

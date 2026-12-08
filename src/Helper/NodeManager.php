@@ -120,8 +120,8 @@ class NodeManager
     }
 
     /**
-     * @param array           $parameters      (optional) extra parameters
-     * @param bool            $relative        (optional) return relative path?
+     * @param array $parameters (optional) extra parameters
+     * @param bool  $relative   (optional) return relative path?
      */
     public function getPathByNodeTranslation(NodeTranslation $nodeTranslation, array $parameters = [], bool $relative = false): string
     {
@@ -138,8 +138,8 @@ class NodeManager
     }
 
     /**
-     * @param array           $parameters      (optional) extra parameters
-     * @param bool            $relative        (optional) return relative path?
+     * @param array $parameters (optional) extra parameters
+     * @param bool  $relative   (optional) return relative path?
      */
     public function getUrlByNodeTranslation(NodeTranslation $nodeTranslation, array $parameters = [], bool $relative = false): string
     {
@@ -230,8 +230,8 @@ class NodeManager
     }
 
     /**
-     * @param array       $parameters (optional) extra parameters
-     * @param bool        $relative   (optional) return relative path?
+     * @param array $parameters (optional) extra parameters
+     * @param bool  $relative   (optional) return relative path?
      */
     public function getPathByNode(Node $node, ?string $locale = null, array $parameters = [], bool $relative = false): ?string
     {
@@ -245,8 +245,8 @@ class NodeManager
     }
 
     /**
-     * @param array       $parameters (optional) extra parameters
-     * @param bool        $relative   (optional) return relative path?
+     * @param array $parameters (optional) extra parameters
+     * @param bool  $relative   (optional) return relative path?
      */
     public function getUrlByNode(Node $node, ?string $locale = null, array $parameters = [], bool $relative = false): ?string
     {
@@ -260,8 +260,8 @@ class NodeManager
     }
 
     /**
-     * @param array         $parameters (optional) extra parameters
-     * @param bool          $relative   (optional) return relative path?
+     * @param array $parameters (optional) extra parameters
+     * @param bool  $relative   (optional) return relative path?
      */
     public function getPathByPage(PageInterface $page, array $parameters = [], bool $relative = false): ?string
     {
@@ -275,8 +275,8 @@ class NodeManager
     }
 
     /**
-     * @param array         $parameters (optional) extra parameters
-     * @param bool          $relative   (optional) return relative path?
+     * @param array $parameters (optional) extra parameters
+     * @param bool  $relative   (optional) return relative path?
      */
     public function getUrlByPage(PageInterface $page, array $parameters = [], bool $relative = false): ?string
     {

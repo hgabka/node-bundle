@@ -86,7 +86,7 @@ class NodeAdminPublisher
     }
 
     /**
-     * @param DateTimeImmutable $date            The date to publish
+     * @param DateTimeImmutable $date The date to publish
      *
      * @throws AccessDeniedException
      */
@@ -142,7 +142,7 @@ class NodeAdminPublisher
     }
 
     /**
-     * @param DateTimeImmutable $date            The date to unpublish
+     * @param DateTimeImmutable $date The date to unpublish
      *
      * @throws AccessDeniedException
      */
@@ -181,7 +181,7 @@ class NodeAdminPublisher
     /**
      * This shouldn't be here either but it's an improvement.
      *
-     * @param BaseUser         $user            The user
+     * @param BaseUser $user The user
      */
     public function createPublicVersion(
         HasNodeInterface $page,

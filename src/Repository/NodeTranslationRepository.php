@@ -299,8 +299,8 @@ class NodeTranslationRepository extends EntityRepository
     /**
      * Create a node translation for a given node.
      *
-     * @param string           $lang    The locale
-     * @param object           $owner   The user
+     * @param string $lang  The locale
+     * @param object $owner The user
      *
      * @throws InvalidArgumentException
      */
@@ -346,8 +346,8 @@ class NodeTranslationRepository extends EntityRepository
     /**
      * Add a draft node version for a given node.
      *
-     * @param string           $lang    The locale
-     * @param object           $owner   The user
+     * @param string $lang  The locale
+     * @param object $owner The user
      *
      * @throws InvalidArgumentException
      *
@@ -415,7 +415,7 @@ class NodeTranslationRepository extends EntityRepository
      * Test if all parents of the specified NodeTranslation have a node
      * translation for the specified language.
      *
-     * @param string          $language        The locale
+     * @param string $language The locale
      */
     public function hasParentNodeTranslationsForLanguage(
         NodeTranslation $nodeTranslation,
@@ -447,6 +447,9 @@ class NodeTranslationRepository extends EntityRepository
      *
      * It'll only return the latest version. It'll also hide deleted & offline
      * nodes.
+     *
+     * @param mixed $language
+     * @param mixed $internalName
      */
     public function getNodeTranslationByLanguageAndInternalName(
         $language,
@@ -521,7 +524,6 @@ class NodeTranslationRepository extends EntityRepository
 
     /**
      * Returns the node translation for a given slug.
-     *
      *
      * @return null|NodeTranslation
      */

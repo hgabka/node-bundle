@@ -27,7 +27,7 @@ class PageMenuAdaptor implements MenuAdaptorInterface
     private ?array $activeNodeIds = null;
 
     /**
-     * @param EntityManagerInterface $em              The entity manager
+     * @param EntityManagerInterface $em The entity manager
      */
     public function __construct(
         private EntityManagerInterface $em,

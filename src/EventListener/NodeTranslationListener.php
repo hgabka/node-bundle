@@ -16,7 +16,6 @@ use Hgabka\NodeBundle\Repository\NodeTranslationRepository;
 use Hgabka\UtilsBundle\FlashMessages\FlashTypes;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Hgabka\UtilsBundle\Helper\SlugifierInterface;
-use Monolog\Logger;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
@@ -69,7 +68,6 @@ class NodeTranslationListener
     /**
      * onFlush doctrine event - collect all nodetranslations in scheduled
      * entity updates here.
-     *
      *
      * Note: only needed because scheduled entity updates are not accessible in
      * postFlush
@@ -170,7 +168,7 @@ class NodeTranslationListener
     /**
      * Checks if a nodetranslation has children and update their url.
      *
-     * @param EntityManager   $em   The entity manager
+     * @param EntityManager $em The entity manager
      */
     private function updateNodeChildren(
         NodeTranslation $node,
@@ -201,7 +199,7 @@ class NodeTranslationListener
     /**
      * Update the url for a nodetranslation.
      *
-     * @param EntityManager   $em              The entity manager
+     * @param EntityManager $em The entity manager
      *
      * @return bool|NodeTranslation returns the node when all is well because
      *                              it has to be saved
