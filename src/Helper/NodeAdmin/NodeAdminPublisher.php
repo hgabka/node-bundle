@@ -24,8 +24,6 @@ class NodeAdminPublisher
      * @param EntityManager                 $em                   The entity manager
      * @param TokenStorageInterface         $tokenStorage         The security token storage
      * @param AuthorizationCheckerInterface $authorizationChecker The security authorization checker
-     * @param EventDispatcherInterface      $eventDispatcher      The Event dispatcher
-     * @param CloneHelper                   $cloneHelper          The clone helper
      */
     public function __construct(
         private EntityManager $em,
@@ -88,7 +86,6 @@ class NodeAdminPublisher
     }
 
     /**
-     * @param NodeTranslation   $nodeTranslation The NodeTranslation
      * @param DateTimeImmutable $date            The date to publish
      *
      * @throws AccessDeniedException
@@ -145,7 +142,6 @@ class NodeAdminPublisher
     }
 
     /**
-     * @param NodeTranslation   $nodeTranslation The NodeTranslation
      * @param DateTimeImmutable $date            The date to unpublish
      *
      * @throws AccessDeniedException
@@ -185,9 +181,6 @@ class NodeAdminPublisher
     /**
      * This shouldn't be here either but it's an improvement.
      *
-     * @param HasNodeInterface $page            The page
-     * @param NodeTranslation  $nodeTranslation The node translation
-     * @param NodeVersion      $nodeVersion     The node version
      * @param BaseUser         $user            The user
      */
     public function createPublicVersion(

@@ -39,7 +39,6 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
     /**
      * @param EntityManager $em         The entity
      *                                  manager
-     * @param AclHelper     $aclHelper  The ACL helper
      * @param string        $locale     The current
      *                                  locale
      * @param string        $permission The permission
@@ -203,9 +202,6 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
         return NodeAdminController::class;
     }
 
-    /**
-     * @param QueryBuilder $queryBuilder The query builder
-     */
     public function adaptQueryBuilder(QueryBuilder $queryBuilder): void
     {
         parent::adaptQueryBuilder($queryBuilder);

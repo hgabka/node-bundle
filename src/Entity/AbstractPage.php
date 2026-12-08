@@ -108,8 +108,6 @@ abstract class AbstractPage implements PageInterface
     }
 
     /**
-     * @param ContainerInterface $container The Container
-     * @param Request            $request   The Request
      * @param RenderContext      $context   The Render context
      *
      * @return RedirectResponse|void

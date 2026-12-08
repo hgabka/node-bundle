@@ -99,7 +99,6 @@ class NodeManager
 
     /**
      * @param string $internalName Internal name of the node
-     * @param string $locale       Locale
      * @param array  $parameters   (optional) extra parameters
      * @param bool   $relative     (optional) return relative path?
      */
@@ -121,7 +120,6 @@ class NodeManager
     }
 
     /**
-     * @param NodeTranslation $nodeTranslation Nodetranslation
      * @param array           $parameters      (optional) extra parameters
      * @param bool            $relative        (optional) return relative path?
      */
@@ -140,7 +138,6 @@ class NodeManager
     }
 
     /**
-     * @param NodeTranslation $nodeTranslation Nodetranslation
      * @param array           $parameters      (optional) extra parameters
      * @param bool            $relative        (optional) return relative path?
      */
@@ -233,8 +230,6 @@ class NodeManager
     }
 
     /**
-     * @param Node        $node       Node
-     * @param null|string $locale     Locale
      * @param array       $parameters (optional) extra parameters
      * @param bool        $relative   (optional) return relative path?
      */
@@ -250,8 +245,6 @@ class NodeManager
     }
 
     /**
-     * @param Node        $node       Node
-     * @param null|string $locale     Locale
      * @param array       $parameters (optional) extra parameters
      * @param bool        $relative   (optional) return relative path?
      */
@@ -267,7 +260,6 @@ class NodeManager
     }
 
     /**
-     * @param PageInterface $page       Page
      * @param array         $parameters (optional) extra parameters
      * @param bool          $relative   (optional) return relative path?
      */
@@ -283,7 +275,6 @@ class NodeManager
     }
 
     /**
-     * @param PageInterface $page       Page
      * @param array         $parameters (optional) extra parameters
      * @param bool          $relative   (optional) return relative path?
      */

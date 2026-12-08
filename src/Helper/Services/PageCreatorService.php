@@ -61,7 +61,6 @@ class PageCreatorService
     }
 
     /**
-     * @param HasNodeInterface $pageTypeInstance the page
      * @param array            $translations     Containing arrays. Sample:
      *                                           [
      *                                           [   "language" => "nl",

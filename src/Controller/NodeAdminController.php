@@ -1032,11 +1032,6 @@ class NodeAdminController extends CRUDController
         return false;
     }
 
-    /**
-     * @param HasNodeInterface $page            The page
-     * @param NodeTranslation  $nodeTranslation The node translation
-     * @param NodeVersion      $nodeVersion     The node version
-     */
     private function createDraftVersion(
         HasNodeInterface $page,
         NodeTranslation $nodeTranslation,
@@ -1080,7 +1075,6 @@ class NodeAdminController extends CRUDController
     }
 
     /**
-     * @param Node   $node       The node
      * @param string $permission The permission to check for
      *
      * @throws AccessDeniedException

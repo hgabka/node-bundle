@@ -310,10 +310,6 @@ class NodeMenu
         return false;
     }
 
-    /**
-     * @param NodeTranslation $parentNode The parent node
-     * @param string          $slug       The slug
-     */
     public function getNodeBySlug(NodeTranslation $parentNode, string $slug): ?NodeTranslation
     {
         return $this->em->getRepository(NodeTranslation::class)
@@ -321,10 +317,8 @@ class NodeMenu
     }
 
     /**
-     * @param string                                        $internalName The
      *                                                                    internal
      *                                                                    name
-     * @param HasNodeInterface|NodeMenuItem|NodeTranslation $parent       The
      *                                                                    parent
      */
     public function getNodeByInternalName(

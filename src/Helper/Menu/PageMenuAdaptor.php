@@ -28,7 +28,6 @@ class PageMenuAdaptor implements MenuAdaptorInterface
 
     /**
      * @param EntityManagerInterface $em              The entity manager
-     * @param AclNativeHelper        $aclNativeHelper The acl helper
      */
     public function __construct(
         private EntityManagerInterface $em,
@@ -44,7 +43,6 @@ class PageMenuAdaptor implements MenuAdaptorInterface
      * @param MenuBuilder $menu      The menu builder
      * @param MenuItem[]  &$children The children array that may be adapted
      * @param MenuItem    $parent    The parent menu item
-     * @param Request     $request   The request
      */
     public function adaptChildren(
         MenuBuilder $menu,

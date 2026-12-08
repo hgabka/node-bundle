@@ -30,12 +30,6 @@ class PermissionsFormWidget extends FormWidget
 
     protected ?Node $node = null;
 
-    /**
-     * @param HasNodeInterface       $page            The page
-     * @param Node                   $node            The node
-     * @param PermissionAdmin        $permissionAdmin The permission admin
-     * @param PermissionMapInterface $permissionMap   The permission map
-     */
     public function __construct(HasNodeInterface $page, Node $node, PermissionAdmin $permissionAdmin, PermissionMapInterface $permissionMap)
     {
         $this->page = $page;

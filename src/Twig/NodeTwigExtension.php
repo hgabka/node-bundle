@@ -155,7 +155,6 @@ class NodeTwigExtension extends AbstractExtension
 
     /**
      * @param string $internalName Internal name of the node
-     * @param string $locale       Locale
      * @param array  $parameters   (optional) extra parameters
      * @param bool   $relative     (optional) return relative path?
      */
@@ -166,7 +165,6 @@ class NodeTwigExtension extends AbstractExtension
 
     /**
      * @param string $internalName   Internal name of the node
-     * @param string $locale         Locale
      * @param array  $parameters     (optional) extra parameters
      * @param bool   $schemeRelative (optional) return relative scheme?
      */
@@ -176,7 +174,6 @@ class NodeTwigExtension extends AbstractExtension
     }
 
     /**
-     * @param NodeTranslation $nodeTranslation Nodetranslation
      * @param array           $parameters      (optional) extra parameters
      * @param bool            $relative        (optional) return relative path?
      */
@@ -186,7 +183,6 @@ class NodeTwigExtension extends AbstractExtension
     }
 
     /**
-     * @param NodeTranslation $nodeTranslation Nodetranslation
      * @param array           $parameters      (optional) extra parameters
      * @param bool            $relative        (optional) return relative path?
      */
@@ -196,8 +192,6 @@ class NodeTwigExtension extends AbstractExtension
     }
 
     /**
-     * @param Node        $node       Node
-     * @param null|string $locale     Locale
      * @param array       $parameters (optional) extra parameters
      * @param bool        $relative   (optional) return relative path?
      */
@@ -207,8 +201,6 @@ class NodeTwigExtension extends AbstractExtension
     }
 
     /**
-     * @param Node        $node       Node
-     * @param null|string $locale     Locale
      * @param array       $parameters (optional) extra parameters
      * @param bool        $relative   (optional) return relative path?
      */
@@ -218,7 +210,6 @@ class NodeTwigExtension extends AbstractExtension
     }
 
     /**
-     * @param PageInterface $page       Page
      * @param array         $parameters (optional) extra parameters
      * @param bool          $relative   (optional) return relative path?
      */
@@ -228,7 +219,6 @@ class NodeTwigExtension extends AbstractExtension
     }
 
     /**
-     * @param PageInterface $page       Page
      * @param array         $parameters (optional) extra parameters
      * @param bool          $relative   (optional) return relative path?
      */

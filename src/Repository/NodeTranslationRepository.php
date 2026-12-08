@@ -168,9 +168,6 @@ class NodeTranslationRepository extends EntityRepository
 
     /**
      * Get the node translation for a given slug string.
-     *
-     * @param string               $slug       The slug
-     * @param null|NodeTranslation $parentNode The parentnode
      */
     public function getNodeTranslationForSlug(
         string $slug,
@@ -193,7 +190,6 @@ class NodeTranslationRepository extends EntityRepository
      * Get the node translation for a given url.
      *
      * @param string          $urlSlug        The full url
-     * @param string          $locale         The locale
      * @param bool            $includeDeleted Include deleted nodes
      * @param NodeTranslation $toExclude      Optional NodeTranslation instance
      *                                        you wish to exclude
@@ -258,7 +254,6 @@ class NodeTranslationRepository extends EntityRepository
      * Get the node translation for a given url.
      *
      * @param string          $urlSlug        The full url
-     * @param string          $locale         The locale
      * @param bool            $includeDeleted Include deleted nodes
      * @param NodeTranslation $toExclude      Optional NodeTranslation instance
      *                                        you wish to exclude
@@ -306,9 +301,7 @@ class NodeTranslationRepository extends EntityRepository
     /**
      * Create a node translation for a given node.
      *
-     * @param HasNodeInterface $hasNode The hasNode
      * @param string           $lang    The locale
-     * @param Node             $node    The node
      * @param object           $owner   The user
      *
      * @throws InvalidArgumentException
@@ -355,9 +348,7 @@ class NodeTranslationRepository extends EntityRepository
     /**
      * Add a draft node version for a given node.
      *
-     * @param HasNodeInterface $hasNode The hasNode
      * @param string           $lang    The locale
-     * @param Node             $node    The node
      * @param object           $owner   The user
      *
      * @throws InvalidArgumentException
@@ -395,9 +386,6 @@ class NodeTranslationRepository extends EntityRepository
 
     /**
      * Find best match for given URL and locale.
-     *
-     * @param string $urlSlug The slug
-     * @param string $locale  The locale
      */
     public function getBestMatchForUrl(string $urlSlug, string $locale): ?NodeTranslation
     {
@@ -429,7 +417,6 @@ class NodeTranslationRepository extends EntityRepository
      * Test if all parents of the specified NodeTranslation have a node
      * translation for the specified language.
      *
-     * @param NodeTranslation $nodeTranslation The node translation
      * @param string          $language        The locale
      */
     public function hasParentNodeTranslationsForLanguage(
@@ -537,8 +524,6 @@ class NodeTranslationRepository extends EntityRepository
     /**
      * Returns the node translation for a given slug.
      *
-     * @param null|NodeTranslation $parentNode The parentNode
-     * @param string               $slugPart   The slug part
      *
      * @return null|NodeTranslation
      */

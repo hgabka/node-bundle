@@ -14,8 +14,6 @@ class NodeListener
 {
     /**
      * @param AuthorizationCheckerInterface $authorizationChecker The security context
-     * @param PermissionAdmin               $permissionAdmin      The permission admin
-     * @param PermissionMapInterface        $permissionMap        The permission map
      */
     public function __construct(
         private readonly AuthorizationCheckerInterface $authorizationChecker,

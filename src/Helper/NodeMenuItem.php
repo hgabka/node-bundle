@@ -21,10 +21,7 @@ class NodeMenuItem
     private NodeMenuItem|false|null $parent = null;
 
     /**
-     * @param Node                    $node            The node
-     * @param NodeTranslation         $nodeTranslation The nodetranslation
      * @param null|false|NodeMenuItem $parent          The parent nodemenuitem
-     * @param NodeMenu                $menu            The menu
      */
     public function __construct(
         private Node $node,

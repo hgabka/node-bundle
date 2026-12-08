@@ -12,8 +12,6 @@ class FixDateListener
 {
     /**
      * Make sure response has a timestamp.
-     *
-     * @param FilterResponseEvent|GetResponseEvent $event
      */
     public function onKernelResponse(ResponseEvent $event): void
     {
