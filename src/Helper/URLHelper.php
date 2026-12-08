@@ -35,6 +35,8 @@ class URLHelper
 
     /**
      * Replace a given text, according to the node translation id and the multidomain site id.
+     *
+     * @param mixed $text
      */
     public function replaceUrl($text)
     {

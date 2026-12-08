@@ -12,8 +12,8 @@ use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Hgabka\UtilsBundle\Helper\Security\Acl\AclHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
 use Symfony\Component\HttpFoundation\RequestStack;
-
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+
 use function is_array;
 
 class NodeManager

@@ -18,7 +18,6 @@ use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Routing\RouterInterface;
 
 use function count;
-use function get_class;
 
 /**
  * Tries the registered routers in the order of their priority (the highest first): the first one that can match a
@@ -30,7 +29,7 @@ class ChainRouter implements RouterInterface, RequestMatcherInterface, WarmableI
     /** @var array<int, list<object>> the routers grouped by priority */
     private array $routers = [];
 
-    /** @var list<object>|null the routers in the order of trying, built lazily */
+    /** @var null|list<object> the routers in the order of trying, built lazily */
     private ?array $sortedRouters = null;
 
     private ?RequestContext $context = null;
@@ -89,7 +88,7 @@ class ChainRouter implements RouterInterface, RequestMatcherInterface, WarmableI
                 return $router->generate($name, $parameters, $referenceType);
             } catch (RouteNotFoundException $e) {
                 $debug[] = $this->getErrorMessage($name, $router, $parameters);
-                $this->logger->debug('Router ' . get_class($router) . ' was unable to generate route "' . $name . '": ' . $e->getMessage());
+                $this->logger->debug('Router ' . $router::class . ' was unable to generate route "' . $name . '": ' . $e->getMessage());
             }
         }
 
@@ -167,9 +166,9 @@ class ChainRouter implements RouterInterface, RequestMatcherInterface, WarmableI
                     return $router->match($pathinfo);
                 }
             } catch (ResourceNotFoundException $e) {
-                $this->logger->debug('Router ' . get_class($router) . ' was not able to match, message "' . $e->getMessage() . '"');
+                $this->logger->debug('Router ' . $router::class . ' was not able to match, message "' . $e->getMessage() . '"');
             } catch (MethodNotAllowedException $e) {
-                $this->logger->debug('Router ' . get_class($router) . ' throws MethodNotAllowedException with message "' . $e->getMessage() . '"');
+                $this->logger->debug('Router ' . $router::class . ' throws MethodNotAllowedException with message "' . $e->getMessage() . '"');
                 $methodNotAllowed = $e;
             }
         }

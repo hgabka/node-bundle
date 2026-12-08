@@ -54,6 +54,7 @@ class NodeRepository extends NestedTreeRepository
      * @param string         $lang                 The locale
      * @param bool           $includeHiddenFromNav Include nodes hidden from navigation or not
      * @param null|Node      $rootNode             Root node of the current tree
+     * @param mixed          $includeOffline
      */
     public function getChildNodesQueryBuilder(
         $parentId,
@@ -119,12 +120,13 @@ class NodeRepository extends NestedTreeRepository
     }
 
     /**
-     * @param null|int    $parentId             The parent node id
-     * @param string      $lang                 The locale
-     * @param string      $permission           The permission (read, write, ...)
-     * @param AclHelper   $aclHelper            The acl helper
-     * @param bool        $includeHiddenFromNav Include nodes hidden from navigation or not
-     * @param null|Node   $rootNode             Root node of the current tree
+     * @param null|int  $parentId             The parent node id
+     * @param string    $lang                 The locale
+     * @param string    $permission           The permission (read, write, ...)
+     * @param AclHelper $aclHelper            The acl helper
+     * @param bool      $includeHiddenFromNav Include nodes hidden from navigation or not
+     * @param null|Node $rootNode             Root node of the current tree
+     * @param mixed     $includeOffline
      *
      * @return Node[]
      */

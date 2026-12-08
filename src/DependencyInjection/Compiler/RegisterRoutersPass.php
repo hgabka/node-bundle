@@ -2,7 +2,6 @@
 
 namespace Hgabka\NodeBundle\DependencyInjection\Compiler;
 
-use Hgabka\NodeBundle\Router\ChainRouter;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Reference;

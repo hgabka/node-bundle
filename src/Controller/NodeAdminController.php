@@ -48,8 +48,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
-
 use Symfony\Contracts\Translation\TranslatorInterface;
+
 use function is_string;
 
 /**
