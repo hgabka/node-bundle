@@ -29,7 +29,7 @@ class NodeMenuItem
     public function __construct(
         private Node $node,
         private NodeTranslation $nodeTranslation,
-        $parent,
+        false|NodeMenuItem|null $parent,
         private NodeMenu $menu,
     ) {
         // false = look up parent later if required (default); null = top menu item; NodeMenuItem = parent item already fetched
@@ -108,10 +108,7 @@ class NodeMenuItem
         return $this->parent;
     }
 
-    /**
-     * @param null|false|NodeMenuItem $parent
-     */
-    public function setParent($parent = false): void
+    public function setParent(false|NodeMenuItem|null $parent = false): void
     {
         $this->parent = $parent;
     }

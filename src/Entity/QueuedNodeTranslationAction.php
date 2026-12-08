@@ -12,8 +12,8 @@ use Hgabka\UtilsBundle\Model\AbstractUser;
 #[ORM\ChangeTrackingPolicy('DEFERRED_EXPLICIT')]
 class QueuedNodeTranslationAction implements EntityInterface
 {
-    public const ACTION_PUBLISH = 'publish';
-    public const ACTION_UNPUBLISH = 'unpublish';
+    public const string ACTION_PUBLISH = 'publish';
+    public const string ACTION_UNPUBLISH = 'unpublish';
 
     #[ORM\Id]
     #[ORM\Column]

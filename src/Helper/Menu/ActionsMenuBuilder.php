@@ -378,10 +378,7 @@ class ActionsMenuBuilder
         return $menu;
     }
 
-    /**
-     * @return ItemInterface
-     */
-    public function createTopActionsMenu()
+    public function createTopActionsMenu(): ItemInterface
     {
         $menu = $this->createActionsMenu();
         $menu->setChildrenAttribute('id', 'page-main-actions-top');
@@ -417,10 +414,7 @@ class ActionsMenuBuilder
         return $menu;
     }
 
-    /**
-     * @return ItemInterface
-     */
-    public function createTopHomeActionsMenu()
+    public function createTopHomeActionsMenu(): ItemInterface
     {
         $menu = $this->createHomeActionsMenu();
         $menu->setChildrenAttribute('id', 'page-main-actions-top');

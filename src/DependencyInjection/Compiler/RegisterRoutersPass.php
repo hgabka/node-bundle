@@ -13,12 +13,12 @@ use Symfony\Component\DependencyInjection\Reference;
  */
 final class RegisterRoutersPass implements CompilerPassInterface
 {
-    public const CHAIN_ROUTER = 'hgabka_node.chain_router';
+    public const string CHAIN_ROUTER = 'hgabka_node.chain_router';
 
-    public const TAG = 'router';
+    public const string TAG = 'router';
 
     /** priorities of the routers that are not tagged, by service id */
-    public const KNOWN_ROUTERS = [
+    public const array KNOWN_ROUTERS = [
         'jms_i18n_routing.router' => 200,
         'router.default' => 100,
     ];
