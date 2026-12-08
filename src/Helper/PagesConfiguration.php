@@ -52,7 +52,7 @@ class PagesConfiguration
     {
         return $this->getValue($refName, 'search_type', static function ($page) {
             // @noinspection PhpDeprecationInspection
-            return $page instanceof SearchTypeInterface ? $page->getSearchType() : ClassLookup::getClass($page);
+            return $page instanceof SearchTypeInterface ? $page->getSearchType() : (is_object($page) ? ClassLookup::getClass($page) : false);
         });
     }
 

@@ -243,3 +243,8 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 - `NodeMenu::getParent()` mostantól `?NodeMenuItem`-et ad (eddig a `Node` entitást, ami a `NodeMenuItem::getParent()` hívásakor TypeError volt).
 - `getNodeTranslationByNodeIdQueryBuilder(): ?NodeTranslation`; `array_any` a `getActive()`-ben.
 - BC: lásd a fentieket; a felülíró metódusok paramétere nem lehet szűkebb a szülőnél. Minimum `hgabka/utils-bundle` ^8.9.
+
+## 8.8.1
+
+- `PagesConfiguration::getSearchType()` nem létező osztálynévnél sem hibázik (a `ClassLookup::getClass()` objektumot vár). Minimum: `hgabka/utils-bundle` ^8.9.1.
+- Több szolgáltatásosztály `readonly class` lett.

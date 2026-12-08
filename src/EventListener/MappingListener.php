@@ -8,9 +8,9 @@ use Hgabka\NodeBundle\Entity\QueuedNodeTranslationAction;
 /**
  * Class MappingListener.
  */
-class MappingListener
+readonly class MappingListener
 {
-    public function __construct(private readonly ?string $className)
+    public function __construct(private ?string $className)
     {
     }
 

@@ -11,9 +11,9 @@ use Twig\Environment;
 
 use function is_array;
 
-class RenderContextListener
+readonly class RenderContextListener
 {
-    public function __construct(protected readonly Environment $templating, protected readonly EntityManagerInterface $em)
+    public function __construct(protected Environment $templating, protected EntityManagerInterface $em)
     {
     }
 

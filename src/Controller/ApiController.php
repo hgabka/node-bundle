@@ -26,16 +26,16 @@ use const DATE_ATOM;
  * Opt-in: import "@HgabkaNodeBundle/Resources/config/routing_api.yaml" with the prefix you want (e.g. /api/v1).
  * Only online, non-deleted pages the anonymous user may VIEW are exposed; an unknown or disabled locale is a 404.
  */
-class ApiController
+readonly class ApiController
 {
     public function __construct(
-        private readonly EntityManagerInterface $em,
-        private readonly HgabkaUtils $hgabkaUtils,
-        private readonly PageSerializer $pageSerializer,
-        private readonly NodeMenu $nodeMenu,
-        private readonly AuthorizationCheckerInterface $authorizationChecker,
-        private readonly string $routeStrategy,
-        private readonly int $cacheMaxAge,
+        private EntityManagerInterface $em,
+        private HgabkaUtils $hgabkaUtils,
+        private PageSerializer $pageSerializer,
+        private NodeMenu $nodeMenu,
+        private AuthorizationCheckerInterface $authorizationChecker,
+        private string $routeStrategy,
+        private int $cacheMaxAge,
     ) {
     }
 

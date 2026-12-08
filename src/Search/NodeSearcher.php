@@ -10,7 +10,7 @@ use Hgabka\PagePartBundle\Entity\PagePartRef;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 
-class NodeSearcher
+readonly class NodeSearcher
 {
     /**
      * NodeSearcher constructor.

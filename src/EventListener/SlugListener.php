@@ -12,15 +12,15 @@ use Symfony\Component\HttpKernel\Controller\ControllerResolverInterface;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
-class SlugListener
+readonly class SlugListener
 {
     /**
      * SlugListener constructor.
      */
     public function __construct(
-        protected readonly EntityManager $em,
-        protected readonly ControllerResolverInterface $resolver,
-        protected readonly EventDispatcherInterface $eventDispatcher,
+        protected EntityManager $em,
+        protected ControllerResolverInterface $resolver,
+        protected EventDispatcherInterface $eventDispatcher,
     ) {
     }
 
