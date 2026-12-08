@@ -1142,7 +1142,7 @@ class NodeAdminController extends CRUDController
         }
     }
 
-    private function updateAcl($originalNode, $nodeNewPage): void
+    private function updateAcl(?object $originalNode, $nodeNewPage): void
     {
         $this->aclHelper->updateAcl($originalNode, $nodeNewPage);
     }

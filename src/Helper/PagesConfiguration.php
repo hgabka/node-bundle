@@ -71,7 +71,7 @@ class PagesConfiguration
             return ($page instanceof HasNodeInterface) ? $page->getPossibleChildTypes() : [];
         });
 
-        return array_map(function ($type) {
+        return array_map(function (array $type) {
             return $type + ['name' => $this->getName($type['class'])]; // add if not set
         }, $types);
     }
