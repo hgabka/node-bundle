@@ -149,17 +149,15 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
         return false;
     }
 
-    public function canEdit($item): bool
+    public function canEdit(array|object $item): bool
     {
         return $this->security->isGranted(PermissionMap::PERMISSION_EDIT, $item->getNode());
     }
 
     /**
      * Return if current user can delete the specified item.
-     *
-     * @param array|object $item
      */
-    public function canDelete($item): bool
+    public function canDelete(array|object $item): bool
     {
         return false;
     }

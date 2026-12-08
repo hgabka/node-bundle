@@ -70,8 +70,8 @@
         "php": "^8.4",
         "doctrine/orm": "^3.7",
         "symfony/framework-bundle": "^7.0|^8.0",
-        "hgabka/utils-bundle": "^8.6",
-        "hgabka/pagepart-bundle": "^8.5",
+        "hgabka/utils-bundle": "^8.7",
+        "hgabka/pagepart-bundle": "^8.6",
         "hgabka/seo-bundle": "^8.2"
     },
     "require-dev": {

@@ -226,3 +226,8 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 - Újabb natív visszatérési típusok (a kódból, PHPStan-nal levezetve), paramétertípusok (a nem felülírt metódusokon) és property-típusok.
 - BC: ha egy osztály felülír egy ilyen metódust vagy property-t, a deklarációnak kompatibilisnek kell lennie (a property-típusok invariánsak). Minimum `hgabka/utils-bundle` ^8.6.
 - A `symfony-cmf/routing-bundle` már nem kell: a bundle saját `ChainRouter`-t ad (`router` alias), a `router` taggel jelölt service-eket priority szerint fűzi fel (a `router.default` 100, a `jms_i18n_routing.router` 200). A projektekben a `config/packages/cmf_routing.yaml` és a `CmfRoutingBundle` a `config/bundles.php`-ból törölhető; a `SlugRouter` nem valósítja meg a CMF `VersatileGeneratorInterface`-t.
+
+## 8.6.0: paramétertípusok az öröklési családokon
+
+- A bundle-ek belső felülírási családjainak paraméterei egyszerre kaptak natív típust (a tagok docblockjából), néhány metódus visszatérési típusa is (`LayoutVarInterface::getValue(): ?string`, `getI18nPrefix(): string`).
+- BC: a felülíró osztályok paraméterei nem lehetnek szűkebbek a szülőnél. Minimum `hgabka/utils-bundle` ^8.7.
