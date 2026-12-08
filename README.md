@@ -237,3 +237,9 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 - Minden literális értékű osztálykonstans natív típust kapott (`public const string X = ...`, PHP 8.3+).
 - További visszatérési, paraméter- és property-típusok (PHPStan-nal levezetve, a docblockokból és az alapértékekből).
 - BC: ha egy osztály felülír egy típusos konstanst, a típusnak egyeznie vagy szűkebbnek kell lennie; a felülíró metódusok paramétere nem lehet szűkebb a szülőnél. Minimum `hgabka/utils-bundle` ^8.8.
+
+## 8.8.0: további típusok, hibajavítások
+
+- `NodeMenu::getParent()` mostantól `?NodeMenuItem`-et ad (eddig a `Node` entitást, ami a `NodeMenuItem::getParent()` hívásakor TypeError volt).
+- `getNodeTranslationByNodeIdQueryBuilder(): ?NodeTranslation`; `array_any` a `getActive()`-ben.
+- BC: lásd a fentieket; a felülíró metódusok paramétere nem lehet szűkebb a szülőnél. Minimum `hgabka/utils-bundle` ^8.9.
