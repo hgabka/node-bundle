@@ -46,9 +46,10 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
+use Symfony\Contracts\Translation\TranslatorInterface;
 use function is_string;
 
 /**
@@ -66,7 +67,7 @@ class NodeAdminController extends CRUDController
     /**
      * @var BaseUser
      */
-    protected $user;
+    protected ?UserInterface $user = null;
 
     public function __construct(
         protected AclHelper $aclHelper,
