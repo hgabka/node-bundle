@@ -220,3 +220,9 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 - Minimum PHP 8.4.
 - Az osztályok property-i natív típust kaptak (ahol a kód ezt megengedi), a konstruktorban csak értékül adott paraméterek konstruktor-promóciót.
 - BC: ha egy osztály felülír egy ilyen property-t, a felülíró deklarációnak ugyanazt a típust kell viselnie (a PHP property-típusok invariánsak). Minimum `hgabka/utils-bundle` ^8.5.
+
+## 8.5.0: natív típusok a visszatérési értékeken, paramétereken, property-ken
+
+- Újabb natív visszatérési típusok (a kódból, PHPStan-nal levezetve), paramétertípusok (a nem felülírt metódusokon) és property-típusok.
+- BC: ha egy osztály felülír egy ilyen metódust vagy property-t, a deklarációnak kompatibilisnek kell lennie (a property-típusok invariánsak). Minimum `hgabka/utils-bundle` ^8.6.
+- A `symfony-cmf/routing-bundle` már nem kell: a bundle saját `ChainRouter`-t ad (`router` alias), a `router` taggel jelölt service-eket priority szerint fűzi fel (a `router.default` 100, a `jms_i18n_routing.router` 200). A projektekben a `config/packages/cmf_routing.yaml` és a `CmfRoutingBundle` a `config/bundles.php`-ból törölhető; a `SlugRouter` nem valósítja meg a CMF `VersatileGeneratorInterface`-t.
