@@ -10,15 +10,15 @@ use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionAdmin;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMapInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
-class NodeListener
+readonly class NodeListener
 {
     /**
      * @param AuthorizationCheckerInterface $authorizationChecker The security context
      */
     public function __construct(
-        private readonly AuthorizationCheckerInterface $authorizationChecker,
-        private readonly PermissionAdmin $permissionAdmin,
-        private readonly PermissionMapInterface $permissionMap,
+        private AuthorizationCheckerInterface $authorizationChecker,
+        private PermissionAdmin $permissionAdmin,
+        private PermissionMapInterface $permissionMap,
     ) {
     }
 

@@ -8,9 +8,9 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Throwable;
 
-class NodeLocaleListener implements EventSubscriberInterface
+readonly class NodeLocaleListener implements EventSubscriberInterface
 {
-    public function __construct(private readonly HgabkaUtils $utils)
+    public function __construct(private HgabkaUtils $utils)
     {
     }
 

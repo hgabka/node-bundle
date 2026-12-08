@@ -10,7 +10,7 @@ use Symfony\Component\Routing\Attribute\Route;
 /**
  * Class UrlReplaceController.
  */
-class UrlReplaceController
+readonly class UrlReplaceController
 {
     public function __construct(private URLHelper $urlHelper)
     {

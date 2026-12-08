@@ -11,9 +11,9 @@ use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
 use function count;
 
-class NodeVersionLockHelper
+readonly class NodeVersionLockHelper
 {
-    public function __construct(private readonly ParameterBagInterface $params, private readonly EntityManagerInterface $objectManager)
+    public function __construct(private ParameterBagInterface $params, private EntityManagerInterface $objectManager)
     {
     }
 

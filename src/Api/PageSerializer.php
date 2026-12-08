@@ -19,17 +19,17 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * Builds the headless API representation of a page:
  * {type, locale, id, title, url, translations, page, seo, parts}, where parts is keyed by pagepart context.
  */
-class PageSerializer
+readonly class PageSerializer
 {
     /**
      * @param iterable<PageNormalizerInterface> $normalizers
      */
     public function __construct(
-        private readonly EntityManagerInterface $em,
-        private readonly PagePartSerializer $pagePartSerializer,
+        private EntityManagerInterface $em,
+        private PagePartSerializer $pagePartSerializer,
         #[AutowireIterator('hgabka_node.page_normalizer')]
-        private readonly iterable $normalizers,
-        private readonly ?EventDispatcherInterface $eventDispatcher = null,
+        private iterable $normalizers,
+        private ?EventDispatcherInterface $eventDispatcher = null,
     ) {
     }
 

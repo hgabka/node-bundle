@@ -18,7 +18,7 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
-class NodeAdminPublisher
+readonly class NodeAdminPublisher
 {
     /**
      * @param EntityManager                 $em                   The entity manager
