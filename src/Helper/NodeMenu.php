@@ -12,6 +12,7 @@ use Hgabka\UtilsBundle\Helper\Security\Acl\AclHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
+use Symfony\Component\Security\Core\User\UserInterface;
 use function array_key_exists;
 use function count;
 use function is_array;
@@ -421,7 +422,7 @@ class NodeMenu
     /**
      * Returns the current root node menu item.
      */
-    public function getRootNodeMenuItem()
+    public function getRootNodeMenuItem(): ?NodeMenuItem
     {
         if (null === $this->rootNodeMenuItem) {
             $rootNode = null;
@@ -457,7 +458,7 @@ class NodeMenu
     /**
      * @return BaseUser
      */
-    public function getUser()
+    public function getUser(): ?UserInterface
     {
         return $this->tokenStorage->getToken()->getUser();
     }
@@ -552,10 +553,7 @@ class NodeMenu
         $this->initialized = true;
     }
 
-    /**
-     * @return array
-     */
-    private function getTopNodeMenuItems()
+    private function getTopNodeMenuItems(): array
     {
         $topNodeMenuItems = [];
         $topNodes = $this->childNodes[0];

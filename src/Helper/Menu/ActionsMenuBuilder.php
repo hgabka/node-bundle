@@ -49,10 +49,7 @@ class ActionsMenuBuilder
         $this->nodeAdmin = $adminPool->getAdminByAdminCode('hgabka_node.admin.node');
     }
 
-    /**
-     * @return ItemInterface
-     */
-    public function createSubActionsMenu()
+    public function createSubActionsMenu(): ItemInterface
     {
         $activeNodeVersion = $this->getActiveNodeVersion();
         $menu = $this->factory->createItem('root');
@@ -91,10 +88,7 @@ class ActionsMenuBuilder
         return $menu;
     }
 
-    /**
-     * @return ItemInterface
-     */
-    public function createActionsMenu()
+    public function createActionsMenu(): ItemInterface
     {
         $activeNodeVersion = $this->getActiveNodeVersion();
 
@@ -399,10 +393,7 @@ class ActionsMenuBuilder
         return $menu;
     }
 
-    /**
-     * @return ItemInterface
-     */
-    public function createHomeActionsMenu()
+    public function createHomeActionsMenu(): ItemInterface
     {
         $menu = $this->factory->createItem('root');
         $menu->setChildrenAttribute(

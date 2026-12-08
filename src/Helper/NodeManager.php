@@ -3,6 +3,7 @@
 namespace Hgabka\NodeBundle\Helper;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\QueryBuilder;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Entity\PageInterface;
@@ -11,8 +12,8 @@ use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Hgabka\UtilsBundle\Helper\Security\Acl\AclHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use function is_array;
 
 class NodeManager
@@ -202,8 +203,6 @@ class NodeManager
     }
 
     /**
-     * @param mixed $includeOffline
-     *
      * @return Node[]
      */
     public function getChildrenByNodeId(int $nodeId, string $lang, string|array|null $refEntityName = null, $includeOffline = true): array
@@ -224,7 +223,7 @@ class NodeManager
         ;
     }
 
-    public function getChildrenByRootNodeQueryBuilder(Node $rootNode, string $lang, string|array|null $refEntityName = null)
+    public function getChildrenByRootNodeQueryBuilder(Node $rootNode, string $lang, string|array|null $refEntityName = null): QueryBuilder
     {
         return $this
             ->manager
