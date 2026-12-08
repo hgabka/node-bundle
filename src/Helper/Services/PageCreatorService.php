@@ -133,7 +133,6 @@ class PageCreatorService
             $language = $translation['language'];
             $callback = $translation['callback'];
 
-            $translationNode = null;
             if ($first) {
                 $first = false;
 
