@@ -55,8 +55,6 @@ class ACLPermissionCreatorService
     }
 
     /**
-     * @param object $object
-     *
      * Create ACL permissions for an object
      */
     public function createPermission(object $object): void

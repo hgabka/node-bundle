@@ -139,8 +139,6 @@ class PageMenuAdaptor implements MenuAdaptorInterface
     /**
      * Get an array with the id's off all nodes in the tree that should be
      * expanded.
-     *
-     * @param mixed $request
      */
     private function getActiveNodeIds(?Request $request): array
     {

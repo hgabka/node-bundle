@@ -116,8 +116,6 @@ class NodeTranslationRepository extends EntityRepository
     /**
      * QueryBuilder to fetch immediate child NodeTranslations for a specific
      * node and (optional) language.
-     *
-     * @param null|mixed $lang
      */
     public function getChildrenQueryBuilder(Node $parent, ?string $lang = null): \Doctrine\ORM\QueryBuilder
     {
@@ -129,8 +127,6 @@ class NodeTranslationRepository extends EntityRepository
     /**
      * QueryBuilder to fetch immediate child NodeTranslations for a specific
      * node and (optional) language that are currently published.
-     *
-     * @param null|mixed $lang
      */
     public function getOnlineChildrenQueryBuilder(Node $parent, ?string $lang = null): \Doctrine\ORM\QueryBuilder
     {
@@ -466,9 +462,6 @@ class NodeTranslationRepository extends EntityRepository
      *
      * It'll only return the latest version. It'll also hide deleted & offline
      * nodes.
-     *
-     * @param mixed $language
-     * @param mixed $internalName
      */
     public function getNodeTranslationByLanguageAndInternalName(
         $language,

@@ -35,8 +35,6 @@ class URLHelper
 
     /**
      * Replace a given text, according to the node translation id and the multidomain site id.
-     *
-     * @param mixed $text
      */
     public function replaceUrl($text)
     {
@@ -108,8 +106,6 @@ class URLHelper
      * Get a map of all node translations. Only called once for caching.
      *
      * @throws \Doctrine\DBAL\DBALException
-     *
-     * @return null|array
      */
     private function getNodeTranslationMap(): array
     {
@@ -127,8 +123,6 @@ class URLHelper
      * Get a map of all media items. Only called once for caching.
      *
      * @throws \Doctrine\DBAL\DBALException
-     *
-     * @return null|array
      */
     private function getMediaMap(): array
     {

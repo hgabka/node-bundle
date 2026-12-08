@@ -65,9 +65,6 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
         );
     }
 
-    /**
-     * @param \Kunstmaan\AdminBundle\Helper\DomainConfigurationInterface $domainConfiguration
-     */
     public function setDomainConfiguration(DomainConfigurationInterface $domainConfiguration): void
     {
         $this->domainConfiguration = $domainConfiguration;

@@ -35,19 +35,11 @@ abstract class AbstractPage implements PageInterface
         return $this->getTitle();
     }
 
-    /**
-     * @return mixed
-     */
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    /**
-     * @param mixed $id
-     *
-     * @return static
-     */
     public function setId(?int $id): self
     {
         $this->id = $id;
@@ -57,8 +49,6 @@ abstract class AbstractPage implements PageInterface
 
     /**
      * Set title.
-     *
-     * @return static
      */
     public function setTitle(?string $title): self
     {
@@ -77,8 +67,6 @@ abstract class AbstractPage implements PageInterface
 
     /**
      * Set pagetitle.
-     *
-     * @return static
      */
     public function setPageTitle(?string $pageTitle): self
     {
@@ -104,9 +92,6 @@ abstract class AbstractPage implements PageInterface
         return $this->parent;
     }
 
-    /**
-     * @return static
-     */
     public function setParent(?HasNodeInterface $parent): self
     {
         $this->parent = $parent;

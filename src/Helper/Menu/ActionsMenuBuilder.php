@@ -428,8 +428,6 @@ class ActionsMenuBuilder
 
     /**
      * Set activeNodeVersion.
-     *
-     * @return ActionsMenuBuilder
      */
     public function setActiveNodeVersion(NodeVersion $activeNodeVersion): static
     {

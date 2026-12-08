@@ -73,7 +73,6 @@ class NodeTranslationListener
      * onFlush doctrine event - collect all nodetranslations in scheduled
      * entity updates here.
      *
-     * @param OnFlushEventArgs $args
      *
      * Note: only needed because scheduled entity updates are not accessible in
      * postFlush

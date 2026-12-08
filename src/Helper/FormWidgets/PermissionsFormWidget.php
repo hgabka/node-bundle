@@ -71,9 +71,6 @@ class PermissionsFormWidget extends FormWidget
         return '@HgabkaNode/FormWidgets/PermissionsFormWidget/widget.html.twig';
     }
 
-    /**
-     * @return TabInterface
-     */
     public function setIdentifier(string $identifier): static
     {
         $this->identifier = $identifier;
@@ -86,9 +83,6 @@ class PermissionsFormWidget extends FormWidget
         return $this->identifier;
     }
 
-    /**
-     * @return PermissionTab
-     */
     public function setPage(?HasNodeInterface $page): static
     {
         $this->page = $page;
@@ -101,9 +95,6 @@ class PermissionsFormWidget extends FormWidget
         return $this->page;
     }
 
-    /**
-     * @return PermissionTab
-     */
     public function setPermissionAdmin(?PermissionAdmin $permissionAdmin): static
     {
         $this->permissionAdmin = $permissionAdmin;
@@ -116,9 +107,6 @@ class PermissionsFormWidget extends FormWidget
         return $this->permissionAdmin;
     }
 
-    /**
-     * @return PermissionTab
-     */
     public function setPermissionMap(?PermissionMapInterface $permissionMap): static
     {
         $this->permissionMap = $permissionMap;
@@ -131,9 +119,6 @@ class PermissionsFormWidget extends FormWidget
         return $this->permissionMap;
     }
 
-    /**
-     * @return PermissionsFormWidget
-     */
     public function setNode(?Node $node): static
     {
         $this->node = $node;
