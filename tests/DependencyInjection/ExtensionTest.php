@@ -5,6 +5,7 @@ namespace Hgabka\NodeBundle\Tests\DependencyInjection;
 use Hgabka\NodeBundle\DependencyInjection\Configuration;
 use Hgabka\NodeBundle\DependencyInjection\HgabkaNodeExtension;
 use Hgabka\NodeBundle\Helper\PagesConfiguration;
+use Hgabka\NodeBundle\Router\ChainRouter;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -89,31 +90,29 @@ class ExtensionTest extends TestCase
         $this->assertContains('@HgabkaNode/Form/formWidgets.html.twig', $container->getParameter('twig.form.resources'));
     }
 
-    public function testPrependConfiguresTheCmfRouterAndTwigGlobals(): void
+    public function testPrependConfiguresTheTwigGlobalsOnly(): void
     {
         $container = new ContainerBuilder();
         $container->prependExtensionConfig('hgabka_node', ['publish_later_stepping' => '30']);
 
         (new HgabkaNodeExtension())->prepend($container);
 
-        $this->assertSame(
-            ['chain' => ['routers_by_id' => ['router.default' => 100], 'replace_symfony_router' => true]],
-            $container->getExtensionConfig('cmf_routing')[0]
-        );
+        $this->assertSame([], $container->getExtensionConfig('cmf_routing'));
         $globals = $container->getExtensionConfig('twig')[0]['globals'];
         $this->assertTrue($globals['nodebundleisactive']);
         $this->assertSame('30', $globals['publish_later_stepping']);
         $this->assertSame('15', $globals['unpublish_later_stepping']);
     }
 
-    public function testCompilerPassPointsTheRouterAliasAtTheCmfRouter(): void
+    public function testCompilerPassPointsTheRouterAliasAtTheChainRouter(): void
     {
         $container = new ContainerBuilder();
-        $container->setDefinition('cmf_routing.router', new Definition('stdClass'));
 
         (new HgabkaNodeExtension())->process($container);
 
-        $this->assertSame('cmf_routing.router', (string) $container->getAlias('router'));
+        $this->assertSame(ChainRouter::class, $container->getDefinition('hgabka_node.chain_router')->getClass());
+        $this->assertSame('hgabka_node.chain_router', (string) $container->getAlias('router'));
         $this->assertTrue($container->getAlias('router')->isPublic());
+        $this->assertSame('setContext', $container->getDefinition('hgabka_node.chain_router')->getMethodCalls()[0][0]);
     }
 }

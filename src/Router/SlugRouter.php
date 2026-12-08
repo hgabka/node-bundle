@@ -6,7 +6,6 @@ use Hgabka\NodeBundle\Controller\SlugController;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Repository\NodeTranslationRepository;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
-use Symfony\Cmf\Component\Routing\VersatileGeneratorInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -27,7 +26,7 @@ use function in_array;
  * lowest priority as it's a catch-all router that routes (almost) all requests
  * to the SlugController.
  */
-class SlugRouter implements RouterInterface, VersatileGeneratorInterface
+class SlugRouter implements RouterInterface
 {
     public const string STRATEGY_PREFIX = 'prefix';
     public const string STRATEGY_PREFIX_EXCEPT_DEFAULT = 'prefix_except_default';
@@ -143,16 +142,6 @@ class SlugRouter implements RouterInterface, VersatileGeneratorInterface
         }
 
         return $this->routeCollection;
-    }
-
-    public function supports(string $name): bool
-    {
-        return str_starts_with($name, self::$SLUG);
-    }
-
-    public function getRouteDebugMessage(string $name, array $parameters = []): string
-    {
-        return 'Node bundle route';
     }
 
     protected function getMasterRequest(): ?Request

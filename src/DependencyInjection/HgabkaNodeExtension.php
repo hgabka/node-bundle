@@ -3,14 +3,18 @@
 namespace Hgabka\NodeBundle\DependencyInjection;
 
 use Hgabka\NodeBundle\Api\PageNormalizerInterface;
+use Hgabka\NodeBundle\DependencyInjection\Compiler\RegisterRoutersPass;
 use Hgabka\NodeBundle\Helper\PagesConfiguration;
+use Hgabka\NodeBundle\Router\ChainRouter;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader;
+use Symfony\Component\DependencyInjection\Reference;
 
 /**
  * This is the class that loads and manages your bundle configuration.
@@ -54,10 +58,6 @@ class HgabkaNodeExtension extends Extension implements PrependExtensionInterface
 
     public function prepend(ContainerBuilder $container): void
     {
-        $cmfRoutingExtraConfig['chain']['routers_by_id']['router.default'] = 100;
-        $cmfRoutingExtraConfig['chain']['replace_symfony_router'] = true;
-        $container->prependExtensionConfig('cmf_routing', $cmfRoutingExtraConfig);
-
         $configs = $container->getExtensionConfig($this->getAlias());
         $config = $this->processConfiguration(new Configuration(), $configs);
 
@@ -70,7 +70,13 @@ class HgabkaNodeExtension extends Extension implements PrependExtensionInterface
 
     public function process(ContainerBuilder $container): void
     {
-        $container->setAlias('router', 'cmf_routing.router');
-        $container->getAlias('router')->setPublic(true);
+        // the chain router replaces the Symfony router: it tries "router.default", the node slug router and every
+        // other service tagged "router" by priority (see RegisterRoutersPass)
+        $container->setDefinition(RegisterRoutersPass::CHAIN_ROUTER, (new Definition(ChainRouter::class))
+            ->setArguments([new Reference('logger', ContainerInterface::IGNORE_ON_INVALID_REFERENCE)])
+            ->addMethodCall('setContext', [new Reference('router.request_context')])
+            ->setPublic(true));
+        (new RegisterRoutersPass())->process($container);
+        $container->setAlias('router', RegisterRoutersPass::CHAIN_ROUTER)->setPublic(true);
     }
 }

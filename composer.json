@@ -72,7 +72,6 @@
         "symfony/framework-bundle": "^7.0|^8.0",
         "hgabka/utils-bundle": "^8.5",
         "hgabka/pagepart-bundle": "^8.4",
-        "symfony-cmf/routing-bundle": "^3.0",
         "hgabka/seo-bundle": "^8.1"
     },
     "require-dev": {
