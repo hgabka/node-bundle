@@ -111,7 +111,7 @@ class URLHelper
      *
      * @return null|array
      */
-    private function getNodeTranslationMap()
+    private function getNodeTranslationMap(): array
     {
         if (null === $this->nodeTranslationMap) {
             $sql = 'SELECT id, url, lang FROM hg_node_node_translations';
@@ -130,7 +130,7 @@ class URLHelper
      *
      * @return null|array
      */
-    private function getMediaMap()
+    private function getMediaMap(): array
     {
         if (null === $this->mediaMap) {
             $sql = 'SELECT id, url FROM hg_media_media';

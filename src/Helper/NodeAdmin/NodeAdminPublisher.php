@@ -195,7 +195,7 @@ class NodeAdminPublisher
         NodeTranslation $nodeTranslation,
         NodeVersion $nodeVersion,
         $user,
-    ) {
+    ): NodeVersion {
         $newPublicPage = $this->cloneHelper->deepCloneAndSave($page);
         $newNodeVersion = $this->em->getRepository(NodeVersion::class)->createNodeVersionFor(
             $newPublicPage,

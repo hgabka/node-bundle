@@ -321,7 +321,7 @@ class NodeTranslationRepository extends EntityRepository
         HasNodeInterface $hasNode,
         string $lang,
         Node $node,
-        $owner,
+        object $owner,
     ): NodeTranslation {
         $em = $this->getEntityManager();
         $className = ClassLookup::getClass($hasNode);
@@ -372,7 +372,7 @@ class NodeTranslationRepository extends EntityRepository
         HasNodeInterface $hasNode,
         string $lang,
         Node $node,
-        $owner,
+        object $owner,
     ): ?object {
         $em = $this->getEntityManager();
         $className = ClassLookup::getClass($hasNode);

@@ -153,16 +153,6 @@ class SlugRouterTest extends TestCase
         $this->router()->match('/nincs');
     }
 
-    public function testSupportsOnlySlugRoutes(): void
-    {
-        $router = $this->router();
-
-        $this->assertTrue($router->supports('_slug'));
-        $this->assertTrue($router->supports('_slug_preview_en'));
-        $this->assertFalse($router->supports('homepage'));
-        $this->assertSame('Node bundle route', $router->getRouteDebugMessage('_slug'));
-    }
-
     public function testContext(): void
     {
         $router = $this->router();

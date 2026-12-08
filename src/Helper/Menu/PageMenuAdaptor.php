@@ -98,15 +98,13 @@ class PageMenuAdaptor implements MenuAdaptorInterface
 
     /**
      * Get the list of nodes that is used in the admin menu.
-     *
-     * @return array
      */
     private function getTreeNodes(
         string $lang,
         string $permission,
         AclNativeHelper $aclNativeHelper,
         bool $includeHiddenFromNav,
-    ) {
+    ): array {
         if (null === $this->treeNodes) {
             $repo = $this->em->getRepository(Node::class);
             $this->treeNodes = [];
@@ -143,10 +141,8 @@ class PageMenuAdaptor implements MenuAdaptorInterface
      * expanded.
      *
      * @param mixed $request
-     *
-     * @return array
      */
-    private function getActiveNodeIds($request)
+    private function getActiveNodeIds($request): array
     {
         if (null === $this->activeNodeIds) {
             if (0 === stripos($request->attributes->get('_route'), 'HgabkaNodeBundle_nodes_edit') || 'admin_hgabka_node_node_list' === $request->attributes->get('_route')) {

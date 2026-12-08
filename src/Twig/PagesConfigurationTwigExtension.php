@@ -32,10 +32,7 @@ class PagesConfigurationTwigExtension extends AbstractExtension
         ];
     }
 
-    /**
-     * @param HasNodeInterface|string $reference
-     */
-    public function getPossibleChildTypes($reference): array
+    public function getPossibleChildTypes(HasNodeInterface|string $reference): array
     {
         return $this->pagesConfiguration->getPossibleChildTypes($reference);
     }

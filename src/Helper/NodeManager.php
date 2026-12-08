@@ -3,6 +3,7 @@
 namespace Hgabka\NodeBundle\Helper;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\QueryBuilder;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Entity\PageInterface;
@@ -202,11 +203,9 @@ class NodeManager
     }
 
     /**
-     * @param mixed $includeOffline
-     *
      * @return Node[]
      */
-    public function getChildrenByNodeId(int $nodeId, string $lang, string|array|null $refEntityName = null, $includeOffline = true): array
+    public function getChildrenByNodeId(int $nodeId, string $lang, string|array|null $refEntityName = null, bool $includeOffline = true): array
     {
         return $this
             ->manager
@@ -224,7 +223,7 @@ class NodeManager
         ;
     }
 
-    public function getChildrenByRootNodeQueryBuilder(Node $rootNode, string $lang, string|array|null $refEntityName = null)
+    public function getChildrenByRootNodeQueryBuilder(Node $rootNode, string $lang, string|array|null $refEntityName = null): QueryBuilder
     {
         return $this
             ->manager

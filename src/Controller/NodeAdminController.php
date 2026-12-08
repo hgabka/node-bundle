@@ -46,6 +46,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -66,7 +67,7 @@ class NodeAdminController extends CRUDController
     /**
      * @var BaseUser
      */
-    protected $user;
+    protected ?UserInterface $user = null;
 
     public function __construct(
         protected AclHelper $aclHelper,
@@ -1018,10 +1019,7 @@ class NodeAdminController extends CRUDController
         $this->user = $this->getUser();
     }
 
-    /**
-     * @return bool
-     */
-    private function isNodeVersionLocked(NodeTranslation $nodeTranslation, bool $isPublic)
+    private function isNodeVersionLocked(NodeTranslation $nodeTranslation, bool $isPublic): bool
     {
         if ($this->getParameter('hgabka_node.lock_enabled')) {
             /** @var NodeVersionLockHelper $nodeVersionLockHelper */
@@ -1185,10 +1183,7 @@ class NodeAdminController extends CRUDController
         return $type;
     }
 
-    /**
-     * @return Response
-     */
-    private function renderNodeNotTranslatedPage(Node $node)
+    private function renderNodeNotTranslatedPage(Node $node): Response
     {
         // try to find a parent node with the correct translation, if there is none allow copy.
         // if there is a parent but it doesn't have the language to copy to don't allow it

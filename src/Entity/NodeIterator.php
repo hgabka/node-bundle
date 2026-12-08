@@ -7,7 +7,7 @@ use RecursiveIterator;
 
 class NodeIterator implements RecursiveIterator
 {
-    private $_data;
+    private ?Collection $_data = null;
 
     public function __construct(Collection $data)
     {
