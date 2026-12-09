@@ -12,9 +12,9 @@ class SimpleTreeView
     private array $items = [];
 
     /**
-     * Add an item to the tree array.
+     * Add an item to the tree array; an item without a parent (null or 0) is a root item.
      */
-    public function addItem(int $parentId, array|object $data): void
+    public function addItem(?int $parentId, array|object $data): void
     {
         if (empty($parentId)) {
             $this->items[0][] = $data;
