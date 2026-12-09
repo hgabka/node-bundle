@@ -336,6 +336,45 @@
     </div>
 </div>
 
+<!-- Modal - Duplicate page with children -->
+<div id="duplicate-with-children-page-modal" class="modal fade">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <!-- Head -->
+            <div class="modal-header">
+                <button class="close" data-dismiss="modal">
+                    <i class="fa fa-times"></i>
+                </button>
+                <h3>{{ 'hg_node.modal.duplicate_page_with_children.title.%page%'|trans({'%page%': page.title}) }}</h3>
+            </div>
+
+            <form action="{{ path('HgabkaNodeBundle_nodes_duplicate_with_children', { 'id': node.id }) }}" method="post" novalidate="novalidate">
+
+                <!-- Body -->
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="duplicatewithchildrenpage_title">
+                            {{ 'hg_node.modal.duplicate_page_with_children.label.new_title'|trans() }}
+                        </label>
+                        <input name="title" type="text" id="duplicatewithchildrenpage_title" class="form-control">
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="modal-footer">
+                    <button type="submit" name="submit" class="btn btn-danger btn--raise-on-hover">
+                        {{ 'hg_node.modal.duplicate_page_with_children.button.duplicate'|trans() }}
+                    </button>
+                    <button class="btn btn-default btn--raise-on-hover" data-dismiss="modal">
+                        {{ 'hg_node.modal.duplicate_page_with_children.button.cancel'|trans() }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <!-- Check if there are any node translations other then the current language -->
 {% set translationOptions = {} %}
 {% if node.nodeTranslations(true) is not empty %}

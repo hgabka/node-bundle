@@ -36,6 +36,8 @@ class ExtensionTest extends TestCase
         $this->assertSame('15', $config['unpublish_later_stepping']);
         $this->assertSame('App\Entity\User', $config['user_entity_class']);
         $this->assertTrue($config['show_add_homepage']);
+        $this->assertFalse($config['show_duplicate_with_children']);
+        $this->assertFalse($config['improved_url_chooser']);
         $this->assertFalse($config['lock']['enabled']);
         $this->assertSame([15, 35], [$config['lock']['check_interval'], $config['lock']['threshold']]);
     }
@@ -75,12 +77,16 @@ class ExtensionTest extends TestCase
 
         (new HgabkaNodeExtension())->load([[
             'show_add_homepage' => false,
+            'show_duplicate_with_children' => true,
+            'improved_url_chooser' => true,
             'user_entity_class' => 'App\Entity\Admin',
             'lock' => ['enabled' => true, 'check_interval' => 5, 'threshold' => 20],
             'pages' => ['App\Home' => ['name' => 'Home']],
         ]], $container);
 
         $this->assertFalse($container->getParameter('hgabka_node.show_add_homepage'));
+        $this->assertTrue($container->getParameter('hgabka_node.show_duplicate_with_children'));
+        $this->assertTrue($container->getParameter('hgabka_node.improved_url_chooser'));
         $this->assertSame('App\Entity\Admin', $container->getParameter('hgabka_node.user_entity_class'));
         $this->assertTrue($container->getParameter('hgabka_node.lock_enabled'));
         $this->assertSame([5, 20], [$container->getParameter('hgabka_node.lock_check_interval'), $container->getParameter('hgabka_node.lock_threshold')]);

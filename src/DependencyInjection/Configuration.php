@@ -73,6 +73,8 @@ class Configuration implements ConfigurationInterface
                 ->scalarNode('unpublish_later_stepping')->defaultValue('15')->end()
                 ->scalarNode('user_entity_class')->defaultValue('App\Entity\User')->end()
                 ->booleanNode('show_add_homepage')->defaultTrue()->end()
+                ->booleanNode('show_duplicate_with_children')->defaultFalse()->end()
+                ->booleanNode('improved_url_chooser')->defaultFalse()->end()
                 ->arrayNode('lock')
                     ->addDefaultsIfNotSet()
                     ->canBeEnabled()

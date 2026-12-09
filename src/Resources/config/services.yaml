@@ -36,6 +36,7 @@ services:
 
     hgabka_node.form.type.urlchooser:
         class: Hgabka\NodeBundle\Form\Type\URLChooserType
+        arguments: ['%hgabka_node.improved_url_chooser%']
         tags:
             - { name: 'form.type' }
 
@@ -73,7 +74,7 @@ services:
 
     Hgabka\NodeBundle\Helper\Menu\ActionsMenuBuilder:
         public: true
-        arguments: ['@knp_menu.factory', '@doctrine.orm.entity_manager', '@router', '@event_dispatcher', '@security.authorization_checker', '@hgabka_node.pages_configuration', '@sonata.admin.pool', '@hgabka_utils.hgabka_utils', '@request_stack' ]
+        arguments: ['@knp_menu.factory', '@doctrine.orm.entity_manager', '@router', '@event_dispatcher', '@security.authorization_checker', '@hgabka_node.pages_configuration', '@sonata.admin.pool', '@hgabka_utils.hgabka_utils', '@request_stack', '%hgabka_node.show_duplicate_with_children%' ]
 
     hgabka_node.menu.sub_actions:
         class: Knp\Menu\MenuItem # the service definition requires setting the class
@@ -268,6 +269,9 @@ services:
         autoconfigure: true
         autowire: true
         
+    Hgabka\NodeBundle\Helper\PageCloningHelper:
+        autowire: true
+
     Hgabka\NodeBundle\Controller\NodeAdminController:
         autoconfigure: true
         autowire: true

@@ -1,5 +1,6 @@
 form:
     urlchooser:
+        link_type: Link type
         label: Choose
         modal:
             title: URL chooser
@@ -20,6 +21,7 @@ action:
     delete: "Delete"
     addsubpage: "Add subpage"
     duplicate: "Duplicate"
+    duplicate_with_children: Duplicate with children
 
 modal:
     sourcelanguage: "Source language"
@@ -200,6 +202,13 @@ hg_node:
             button:
                 duplicate:  Duplicate
                 cancel:     Cancel
+        duplicate_page_with_children:
+            'title.%page%': "Duplicate page '%page%' with its children"
+            label:
+                new_title: New title
+            button:
+                duplicate: Duplicate
+                cancel: Cancel
         recopyfromlanguage:
             button:
                 copy:   Copy

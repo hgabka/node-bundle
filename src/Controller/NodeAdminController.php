@@ -24,6 +24,7 @@ use Hgabka\NodeBundle\Form\NodeMenuTabTranslationAdminType;
 use Hgabka\NodeBundle\Helper\Menu\ActionsMenuBuilder;
 use Hgabka\NodeBundle\Helper\NodeAdmin\NodeAdminPublisher;
 use Hgabka\NodeBundle\Helper\NodeAdmin\NodeVersionLockHelper;
+use Hgabka\NodeBundle\Helper\PageCloningHelper;
 use Hgabka\NodeBundle\Helper\Services\ACLPermissionCreatorService;
 use Hgabka\NodeBundle\Repository\NodeVersionRepository;
 use Hgabka\UtilsBundle\AdminList\AdminListFactory;
@@ -80,6 +81,7 @@ class NodeAdminController extends CRUDController
         protected TranslatorInterface $translator,
         protected RequestStack $requestStack,
         protected UrlGeneratorInterface $router,
+        protected PageCloningHelper $pageCloningHelper,
     ) {
     }
 
@@ -474,6 +476,39 @@ class NodeAdminController extends CRUDController
         $this->em->flush();
 
         $this->updateAcl($originalNode, $nodeNewPage);
+
+        $this->addFlash(
+            FlashTypes::SUCCESS,
+            $this->translator->trans('hg_node.admin.duplicate.flash.success'),
+        );
+
+        return $this->redirect(
+            $this->generateUrl('HgabkaNodeBundle_nodes_edit', ['id' => $nodeNewPage->getId()]),
+        );
+    }
+
+    #[Route(
+        '/{id}/duplicate-with-children',
+        name: 'HgabkaNodeBundle_nodes_duplicate_with_children',
+        requirements: ['id' => '\d+'],
+        methods: ['POST'],
+    )]
+    public function duplicateWithChildrenAction(Request $request, int $id): Response
+    {
+        $this->init($request);
+        $this->admin->checkAccess('duplicate');
+
+        if (!$this->getParameter('hgabka_node.show_duplicate_with_children')) {
+            return $this->redirect($this->generateUrl('HgabkaNodeBundle_nodes_edit', ['id' => $id]));
+        }
+
+        $title = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'title');
+        $nodeNewPage = $this->pageCloningHelper->duplicateWithChildren(
+            $id,
+            $this->locale,
+            $this->user,
+            is_string($title) ? $title : null,
+        );
 
         $this->addFlash(
             FlashTypes::SUCCESS,

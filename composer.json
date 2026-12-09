@@ -69,6 +69,8 @@
     "require": {
         "php": "^8.4",
         "doctrine/orm": "^3.7",
+        "symfony/expression-language": "^7.0|^8.0",
+        "symfony/form": "^7.0|^8.0",
         "symfony/framework-bundle": "^7.0|^8.0",
         "hgabka/utils-bundle": "^8.9.1",
         "hgabka/pagepart-bundle": "^8.8",
