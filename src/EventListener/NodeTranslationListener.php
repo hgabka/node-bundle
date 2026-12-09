@@ -2,7 +2,7 @@
 
 namespace Hgabka\NodeBundle\EventListener;
 
-use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Event\PostFlushEventArgs;
 use Doctrine\ORM\Event\PrePersistEventArgs;
@@ -18,7 +18,9 @@ use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Hgabka\UtilsBundle\Helper\SlugifierInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Throwable;
 
 use function array_slice;
 use function count;
@@ -92,7 +94,6 @@ class NodeTranslationListener
         $em = $args->getObjectManager();
 
         foreach ($this->nodeTranslations as $entity) {
-            /** @var NodeTranslation $entity */
             if ($entity instanceof NodeTranslation) {
                 $publicNodeVersion = $entity->getPublicNodeVersion();
 
@@ -105,7 +106,7 @@ class NodeTranslationListener
                     if (!empty($entity->getSlug())) {
                         $entity->setSlug('')->setUrl($entity->getFullSlug());
                         $em->persist($entity);
-                        $em->flush($entity);
+                        $em->flush();
 
                         $this->updateNodeChildren($entity, $em);
                     }
@@ -117,7 +118,7 @@ class NodeTranslationListener
 
                 if (false !== $entity) {
                     $em->persist($entity);
-                    $em->flush($entity);
+                    $em->flush();
 
                     $this->updateNodeChildren($entity, $em);
                 }
@@ -136,7 +137,7 @@ class NodeTranslationListener
 
     private function setSlugWhenEmpty(
         NodeTranslation $nodeTranslation,
-        EntityManager $em,
+        EntityManagerInterface $em,
     ): void {
         $publicNode = $nodeTranslation->getRef($em);
 
@@ -168,11 +169,11 @@ class NodeTranslationListener
     /**
      * Checks if a nodetranslation has children and update their url.
      *
-     * @param EntityManager $em The entity manager
+     * @param EntityManagerInterface $em The entity manager
      */
     private function updateNodeChildren(
         NodeTranslation $node,
-        EntityManager $em,
+        EntityManagerInterface $em,
     ): void {
         $children = $node->getNode()->getChildren();
         if (count($children) > 0) {
@@ -187,7 +188,7 @@ class NodeTranslationListener
 
                     if (false !== $translation) {
                         $em->persist($translation);
-                        $em->flush($translation);
+                        $em->flush();
 
                         $this->updateNodeChildren($translation, $em);
                     }
@@ -199,12 +200,12 @@ class NodeTranslationListener
     /**
      * Update the url for a nodetranslation.
      *
-     * @param EntityManager $em The entity manager
+     * @param EntityManagerInterface $em The entity manager
      *
      * @return bool|NodeTranslation returns the node when all is well because
      *                              it has to be saved
      */
-    private function updateUrl(NodeTranslation $nodeTranslation, EntityManager $em): bool|NodeTranslation
+    private function updateUrl(NodeTranslation $nodeTranslation, EntityManagerInterface $em): bool|NodeTranslation
     {
         $result = $this->ensureUniqueUrl($nodeTranslation, $em);
 
@@ -220,8 +221,8 @@ class NodeTranslationListener
     }
 
     /**
-     * @param NodeTranslation $translation The node translation
-     * @param EntityManager   $em          The entity manager
+     * @param NodeTranslation        $translation The node translation
+     * @param EntityManagerInterface $em          The entity manager
      *
      * A function that checks the URL and sees if it's unique.
      * It's allowed to be the same when the node is a StructureNode.
@@ -241,14 +242,14 @@ class NodeTranslationListener
      * [1] For all languages for now. The issue is that we need a way to know
      * if a node's URL is prepended with the language or not. For now both
      * scenarios are possible so we check for all languages.
-     * @param NodeTranslation &$translation Reference to the NodeTranslation.
-     *                                      This is modified in place.
-     * @param EntityManager   $em           The entity manager
-     * @param array           $flashes      The flash messages array
+     * @param NodeTranslation        &$translation Reference to the NodeTranslation.
+     *                                             This is modified in place.
+     * @param EntityManagerInterface $em           The entity manager
+     * @param array                  $flashes      The flash messages array
      */
     private function ensureUniqueUrl(
         NodeTranslation &$translation,
-        EntityManager $em,
+        EntityManagerInterface $em,
         array $flashes = [],
     ): bool {
         // Can't use GetRef here yet since the NodeVersions aren't loaded yet for some reason.
@@ -326,7 +327,7 @@ class NodeTranslationListener
             // No translations found so we're certain we can show this message.
             $flash = current(array_slice($flashes, -1));
             $session = $this->getSession();
-            if ($session) {
+            if ($session instanceof FlashBagAwareSessionInterface) {
                 $session->getFlashBag()->add(FlashTypes::WARNING, $flash);
             }
         }
@@ -357,7 +358,7 @@ class NodeTranslationListener
             ++$digit;
 
             // Replace the integer with the new digit.
-            return preg_replace($finalDigitGrabberRegex, $digit, $string);
+            return preg_replace($finalDigitGrabberRegex, (string) $digit, $string);
         }
 
         return $string . $append . '1';
@@ -365,6 +366,6 @@ class NodeTranslationListener
 
     private function isInRequestScope(): bool
     {
-        return $this->requestStack && $this->requestStack->getCurrentRequest();
+        return null !== $this->requestStack->getCurrentRequest();
     }
 }

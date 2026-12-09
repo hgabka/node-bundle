@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Request;
 
 class FolderPageController extends AbstractController
 {
-    public function __construct(protected URLHelper $URLHelper)
+    public function __construct(protected URLHelper $urlHelper)
     {
     }
 

@@ -4,7 +4,7 @@ namespace Hgabka\NodeBundle\Helper\Menu;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\NodeBundle\Entity\Node;
-use hgabka\NodeBundle\Helper\NodeMenuItem;
+use Hgabka\NodeBundle\Helper\NodeMenuItem;
 use Hgabka\NodeBundle\Helper\PagesConfiguration;
 use Hgabka\UtilsBundle\Helper\Menu\MenuAdaptorInterface;
 use Hgabka\UtilsBundle\Helper\Menu\MenuBuilder;

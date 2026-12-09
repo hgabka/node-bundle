@@ -1,5 +1,6 @@
 form:
     urlchooser:
+        link_type: Link típusa
         label: Kiválaszt
         modal:
             title: URL választó
@@ -20,6 +21,7 @@ action:
     delete: Törlés
     addsubpage: Aloldal hozzáadása
     duplicate: Másolás
+    duplicate_with_children: Másolás az aloldalakkal
 
 modal:
     sourcelanguage: Forrás nyelvi verzió
@@ -194,6 +196,13 @@ hg_node:
                 cancel: Mégse
         duplicate_page:
             'title.%page%': "A(z) '%page%' oldal duplikálása"
+            label:
+                new_title: Új cím
+            button:
+                duplicate: Duplikálás
+                cancel: Mégse
+        duplicate_page_with_children:
+            'title.%page%': "A(z) '%page%' oldal duplikálása az aloldalaival"
             label:
                 new_title: Új cím
             button:

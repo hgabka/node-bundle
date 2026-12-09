@@ -62,6 +62,8 @@ class NodeVersionLock implements EntityInterface
     public function setPublicVersion(?bool $publicVersion): self
     {
         $this->publicVersion = $publicVersion;
+
+        return $this;
     }
 
     public function setOwner(?string $owner): self

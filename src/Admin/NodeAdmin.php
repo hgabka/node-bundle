@@ -2,11 +2,12 @@
 
 namespace Hgabka\NodeBundle\Admin;
 
-use Doctrine\ORM\QueryBuilder;
+use Doctrine\Persistence\ManagerRegistry;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Search\NodeSearcher;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use Hgabka\UtilsBundle\Helper\Security\Acl\AclHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionDefinition;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
@@ -18,6 +19,12 @@ use SortDirection;
 class NodeAdmin extends AbstractAdmin
 {
     protected ?NodeSearcher $nodeSearcher = null;
+
+    protected ?ManagerRegistry $doctrine = null;
+
+    protected ?AclHelper $aclHelper = null;
+
+    protected ?HgabkaUtils $hgabkaUtils = null;
 
     protected array $accessMapping = [
         'copy' => 'COPY',
@@ -40,6 +47,27 @@ class NodeAdmin extends AbstractAdmin
         return $this;
     }
 
+    public function setDoctrine(ManagerRegistry $doctrine): self
+    {
+        $this->doctrine = $doctrine;
+
+        return $this;
+    }
+
+    public function setAclHelper(AclHelper $aclHelper): self
+    {
+        $this->aclHelper = $aclHelper;
+
+        return $this;
+    }
+
+    public function setHgabkaUtils(HgabkaUtils $hgabkaUtils): self
+    {
+        $this->hgabkaUtils = $hgabkaUtils;
+
+        return $this;
+    }
+
     public function generateBaseRoutePattern(bool $isChildAdmin = false): string
     {
         return 'cms';
@@ -52,28 +80,20 @@ class NodeAdmin extends AbstractAdmin
 
     protected function configureQuery(ProxyQueryInterface $query): ProxyQueryInterface
     {
-        /** @var QueryBuilder $queryBuilder */
-        $queryBuilder = $this->getConfigurationPool()->getContainer()->get('doctrine')->getRepository(NodeTranslation::class)->createQueryBuilder('b');
+        $queryBuilder = $this->doctrine->getRepository(NodeTranslation::class)->createQueryBuilder('b');
         $queryBuilder
             ->select('b,n')
             ->innerJoin('b.node', 'n', 'WITH', 'b.node = n.id')
             ->andWhere('b.lang = :lang')
             ->andWhere('n.deleted = 0')
             ->addOrderBy('b.updated', SortDirection::Descending)
-            ->setParameter('lang', $this->getConfigurationPool()->getContainer()->get(HgabkaUtils::class)->getAdminLocale())
+            ->setParameter('lang', $this->hgabkaUtils->getAdminLocale())
         ;
 
-        $aclHelper = $this->getConfigurationPool()->getContainer()->get('hgabka_utils.acl.helper');
-        $permission = PermissionMap::PERMISSION_VIEW;
-        $permissionDef = new PermissionDefinition([$permission], Node::class, 'n');
+        $permissionDef = new PermissionDefinition([PermissionMap::PERMISSION_VIEW], Node::class, 'n');
 
-        $query = new ProxyQuery($queryBuilder);
-        // Apply ACL restrictions (if applicable)
-        if (null !== $permissionDef && null !== $aclHelper) {
-            $query = $aclHelper->applyToProxyQuery($query, $permissionDef);
-        }
-
-        return $query;
+        // Apply ACL restrictions
+        return $this->aclHelper->applyToProxyQuery(new ProxyQuery($queryBuilder), $permissionDef);
     }
 
     protected function getAccessMapping(): array

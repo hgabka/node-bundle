@@ -3,14 +3,11 @@
 namespace Hgabka\NodeBundle\Helper\Services;
 
 use Doctrine\ORM\EntityManager;
-use Doctrine\ORM\ORMException;
+use Doctrine\ORM\Exception\ORMException;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
-use Hgabka\NodeBundle\Helper\HasPagePartsInterface;
-use Hgabka\NodeBundle\Repository\NodeRepository;
 use Hgabka\SeoBundle\Entity\Seo;
-use Hgabka\SeoBundle\Repository\SeoRepository;
 use InvalidArgumentException;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -90,30 +87,26 @@ class PageCreatorService
      */
     public function createPage(HasNodeInterface $pageTypeInstance, array $translations, array $options = []): Node
     {
-        if (null === $options) {
-            $options = [];
-        }
-
-        if (null === $translations || (0 === count($translations))) {
+        if (0 === count($translations)) {
             throw new InvalidArgumentException('There has to be at least 1 translation in the translations array');
         }
 
         $em = $this->entityManager;
 
-        /** @var NodeRepository $nodeRepo */
         $nodeRepo = $em->getRepository(Node::class);
-        /** @var UserRepository $userRepo */
         $userRepo = $em->getRepository($this->userEntityClass);
 
-        // @var $seoRepo SeoRepository
         try {
             $seoRepo = $em->getRepository(Seo::class);
-        } catch (ORMException $e) {
+        } catch (ORMException) {
             $seoRepo = null;
         }
 
         $pagecreator = array_key_exists('creator', $options) ? $options['creator'] : 'pagecreator';
         $creator = $userRepo->findOneBy(['username' => $pagecreator]);
+        if (null === $creator) {
+            throw new InvalidArgumentException(sprintf('The page creator user "%s" does not exist (use the "creator" option)', $pagecreator));
+        }
 
         $parent = $options['parent'] ?? null;
 
@@ -137,7 +130,7 @@ class PageCreatorService
                 $first = false;
 
                 $em->persist($pageTypeInstance);
-                $em->flush($pageTypeInstance);
+                $em->flush();
 
                 // Fetch the translation instead of creating it.
                 // This returns the rootnode.
@@ -148,14 +141,16 @@ class PageCreatorService
                 }
 
                 if (null !== $parent) {
-                    if ($parent instanceof HasPagePartsInterface) {
+                    if ($parent instanceof NodeTranslation) {
+                        $parent = $parent->getNode();
+                    } elseif ($parent instanceof HasNodeInterface) {
                         $parent = $nodeRepo->getNodeFor($parent);
                     }
                     $rootNode->setParent($parent);
                 }
 
                 $em->persist($rootNode);
-                $em->flush($rootNode);
+                $em->flush();
 
                 $translationNode = $rootNode->getNodeTranslation($language, true);
             } else {
@@ -163,7 +158,7 @@ class PageCreatorService
                 $pageTypeInstance = clone $pageTypeInstance;
 
                 $em->persist($pageTypeInstance);
-                $em->flush($pageTypeInstance);
+                $em->flush();
 
                 // Create the translationnode.
                 $translationNode = $nodeTranslationRepo->createNodeTranslationFor($pageTypeInstance, $language, $rootNode, $creator);
@@ -182,18 +177,18 @@ class PageCreatorService
             $pageTypeInstance->setTitle($translationNode->getTitle());
             $em->persist($pageTypeInstance);
             $em->persist($translationNode);
-            $em->flush($pageTypeInstance);
-            $em->flush($translationNode);
+            $em->flush();
+            $em->flush();
 
             $translationNode->setOnline($setOnline);
 
             if (null !== $seo) {
                 $em->persist($seo);
-                $em->flush($seo);
+                $em->flush();
             }
 
             $em->persist($translationNode);
-            $em->flush($translationNode);
+            $em->flush();
         }
 
         // ACL

@@ -16,11 +16,8 @@ class FixDateListener
     public function onKernelResponse(ResponseEvent $event): void
     {
         $response = $event->getResponse();
-        if ($response) {
-            $date = $response->getDate();
-            if (empty($date)) {
-                $response->setDate(new DateTime());
-            }
+        if (empty($response->getDate())) {
+            $response->setDate(new DateTime());
         }
     }
 }

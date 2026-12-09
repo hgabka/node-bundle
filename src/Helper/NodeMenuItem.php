@@ -5,6 +5,7 @@ namespace Hgabka\NodeBundle\Helper;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
+use InvalidArgumentException;
 
 /**
  * NodeMenuItem.
@@ -52,32 +53,17 @@ class NodeMenuItem
 
     public function getTitle(): ?string
     {
-        $nodeTranslation = $this->getNodeTranslation();
-        if ($nodeTranslation) {
-            return $nodeTranslation->getTitle();
-        }
-
-        return 'Untranslated';
+        return $this->getNodeTranslation()->getTitle();
     }
 
     public function getOnline(): bool
     {
-        $nodeTranslation = $this->getNodeTranslation();
-        if ($nodeTranslation) {
-            return $nodeTranslation->isOnline();
-        }
-
-        return false;
+        return $this->getNodeTranslation()->isOnline();
     }
 
     public function getSlugPart(): ?string
     {
-        $nodeTranslation = $this->getNodeTranslation();
-        if ($nodeTranslation) {
-            return $nodeTranslation->getFullSlug();
-        }
-
-        return null;
+        return $this->getNodeTranslation()->getFullSlug();
     }
 
     public function getSlug(): ?string
@@ -87,12 +73,7 @@ class NodeMenuItem
 
     public function getUrl(): ?string
     {
-        $nodeTranslation = $this->getNodeTranslation();
-        if ($nodeTranslation) {
-            return $nodeTranslation->getUrl();
-        }
-
-        return null;
+        return $this->getNodeTranslation()->getUrl();
     }
 
     public function getParent(): ?self
@@ -112,11 +93,7 @@ class NodeMenuItem
 
     public function getParentOfClass(string $class): ?self
     {
-        // Check for namespace alias
-        if (str_contains($class, ':')) {
-            [$namespaceAlias, $simpleClassName] = explode(':', $class);
-            $class = $this->em->getConfiguration()->getEntityNamespace($namespaceAlias) . '\\' . $simpleClassName;
-        }
+        $class = $this->resolveClass($class);
         if (null === $this->getParent()) {
             return null;
         }
@@ -174,11 +151,7 @@ class NodeMenuItem
      */
     public function getChildrenOfClass(string $class): array
     {
-        // Check for namespace alias
-        if (str_contains($class, ':')) {
-            [$namespaceAlias, $simpleClassName] = explode(':', $class);
-            $class = $this->em->getConfiguration()->getEntityNamespace($namespaceAlias) . '\\' . $simpleClassName;
-        }
+        $class = $this->resolveClass($class);
         $result = [];
         $children = $this->getChildren();
         foreach ($children as $child) {
@@ -195,11 +168,7 @@ class NodeMenuItem
      */
     public function getChildOfClass(string $class): ?self
     {
-        // Check for namespace alias
-        if (str_contains($class, ':')) {
-            [$namespaceAlias, $simpleClassName] = explode(':', $class);
-            $class = $this->em->getConfiguration()->getEntityNamespace($namespaceAlias) . '\\' . $simpleClassName;
-        }
+        $class = $this->resolveClass($class);
         foreach ($this->getChildren() as $child) {
             if ($child->getPage() instanceof $class) {
                 return $child;
@@ -217,5 +186,17 @@ class NodeMenuItem
     public function getActive(): bool
     {
         return $this->menu->getActive($this->getSlug());
+    }
+
+    /**
+     * The entity namespace aliases ("App:Page") are gone from the ORM 3: the class name must be a full one.
+     */
+    private function resolveClass(string $class): string
+    {
+        if (str_contains($class, ':')) {
+            throw new InvalidArgumentException(sprintf('Entity namespace aliases are not supported any more, use the full class name instead of "%s"', $class));
+        }
+
+        return $class;
     }
 }

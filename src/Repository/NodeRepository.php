@@ -2,7 +2,7 @@
 
 namespace Hgabka\NodeBundle\Repository;
 
-use Doctrine\DBAL\Platforms\SqlitePlatform;
+use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Gedmo\Tree\Entity\Repository\NestedTreeRepository;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\Node;
@@ -61,7 +61,7 @@ class NodeRepository extends NestedTreeRepository
         bool $includeHiddenFromNav = false,
         bool $includeHiddenWithInternalName = false,
         ?Node $rootNode = null,
-        ?string $refEntityName = null,
+        string|array|null $refEntityName = null,
         $includeOffline = true,
     ): \Doctrine\ORM\QueryBuilder {
         $qb = $this->createQueryBuilder('b')
@@ -119,24 +119,24 @@ class NodeRepository extends NestedTreeRepository
     }
 
     /**
-     * @param null|int  $parentId             The parent node id
-     * @param string    $lang                 The locale
-     * @param string    $permission           The permission (read, write, ...)
-     * @param bool      $includeHiddenFromNav Include nodes hidden from navigation or not
-     * @param null|Node $rootNode             Root node of the current tree
-     * @param mixed     $includeOffline
+     * @param null|false|int $parentId             The parent node id (false: no parent filter)
+     * @param string         $lang                 The locale
+     * @param string         $permission           The permission (read, write, ...)
+     * @param bool           $includeHiddenFromNav Include nodes hidden from navigation or not
+     * @param null|Node      $rootNode             Root node of the current tree
+     * @param mixed          $includeOffline
      *
      * @return Node[]
      */
     public function getChildNodes(
-        ?int $parentId,
+        false|int|null $parentId,
         string $lang,
         string $permission,
         AclHelper $aclHelper,
         bool $includeHiddenFromNav = false,
         bool $includeHiddenWithInternalName = false,
         ?Node $rootNode = null,
-        ?string $refEntityName = null,
+        string|array|null $refEntityName = null,
         $includeOffline = true,
     ): mixed {
         $qb = $this->getChildNodesQueryBuilder($parentId, $lang, $includeHiddenFromNav, $includeHiddenWithInternalName, $rootNode, $refEntityName, $includeOffline);
@@ -303,7 +303,7 @@ class NodeRepository extends NestedTreeRepository
             $falseValue,
         ) use ($databasePlatform) {
             $statement = match (true) {
-                $databasePlatform instanceof SqlitePlatform => 'CASE WHEN %s THEN %s ELSE %s END',
+                $databasePlatform instanceof SQLitePlatform => 'CASE WHEN %s THEN %s ELSE %s END',
                 default => 'IF(%s, %s, %s)',
             };
 

@@ -43,6 +43,7 @@ class ActionsMenuBuilder
         protected Pool $adminPool,
         protected HgabkaUtils $utils,
         protected RequestStack $requestStack,
+        private bool $showDuplicateWithChildren = false,
     ) {
         $this->nodeAdmin = $adminPool->getAdminByAdminCode('hgabka_node.admin.node');
     }
@@ -54,7 +55,7 @@ class ActionsMenuBuilder
         $menu->setChildrenAttribute('class', 'page-sub-actions');
 
         $utils = $this->utils;
-        if ($utils->getAvailableLocales() > 1) {
+        if (count($utils->getAvailableLocales()) > 1) {
             $menu->addChild(
                 'subaction.langversions',
                 [
@@ -338,6 +339,22 @@ class ActionsMenuBuilder
                     'extras' => ['renderType' => 'button'],
                 ],
             );
+
+            if ($this->showDuplicateWithChildren && !$node->getChildren()->isEmpty()) {
+                $menu->addChild(
+                    'action.duplicate_with_children',
+                    [
+                        'linkAttributes' => [
+                            'type' => 'button',
+                            'class' => 'btn btn-default btn--raise-on-hover',
+                            'data-toggle' => 'modal',
+                            'data-keyboard' => 'true',
+                            'data-target' => '#duplicate-with-children-page-modal',
+                        ],
+                        'extras' => ['renderType' => 'button'],
+                    ],
+                );
+            }
         }
 
         if ((null !== $node->getParent() || $node->getChildren()->isEmpty())

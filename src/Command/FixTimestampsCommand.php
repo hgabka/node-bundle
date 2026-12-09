@@ -2,7 +2,7 @@
 
 namespace Hgabka\NodeBundle\Command;
 
-use Doctrine\DBAL\DBALException;
+use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -43,10 +43,10 @@ class FixTimestampsCommand extends Command
                 nt.updated=(select MAX(updated) from hg_node_node_versions nv where nv.node_translation_id=nt.id AND nv.type='public')
                 SQL;
 
-            $db->exec($sql);
+            $db->executeStatement($sql);
             $db->commit();
             $output->writeln('Updated all node translation timestamps');
-        } catch (DBALException $e) {
+        } catch (DbalException $e) {
             $db->rollBack();
             $output->writeln('<error>An error occured while updating the node translation timestamps</error>');
             $output->writeln('<error>' . $e->getMessage() . '</error>');

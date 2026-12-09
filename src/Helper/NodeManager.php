@@ -256,7 +256,7 @@ class NodeManager
             return null;
         }
 
-        return $this->getUrlNodeTranslation($nodeTranslation, $parameters, $relative);
+        return $this->getUrlByNodeTranslation($nodeTranslation, $parameters, $relative);
     }
 
     /**

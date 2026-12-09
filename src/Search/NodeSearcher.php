@@ -31,13 +31,13 @@ readonly class NodeSearcher
      * 'hu'
      * );
      *
-     * @param string $search          - a keresett szöveg
-     * @param array  $pageClasses     - a keresendő oldalosztályok és a mezők, amelyben a keresés keressen
-     * @param array  $pagepartClasses - a keresendő oldalelem típusok  és a mezők, amelyben a keresés keressen
-     * @param null   $rootNode        - csak ezen node alatt keressen, ha null, akkor minden node jöhet
-     * @param null   $lang            - csak ezen nyelvű változatokban keres, ha null, akkor az aktuális nyelv lesz, ha más üres érték, akkor nincs nyelvi megkötés
+     * @param string            $search          - a keresett szöveg
+     * @param array             $pageClasses     - a keresendő oldalosztályok és a mezők, amelyben a keresés keressen
+     * @param array             $pagepartClasses - a keresendő oldalelem típusok  és a mezők, amelyben a keresés keressen
+     * @param null|Node         $rootNode        - csak ezen node alatt keressen, ha null, akkor minden node jöhet
+     * @param null|false|string $lang            - csak ezen nyelvű változatokban keres, ha null, akkor az aktuális nyelv lesz, ha más üres érték, akkor nincs nyelvi megkötés
      */
-    public function search(string $search, array $pageClasses = [], array $pagepartClasses = [], $rootNode = null, $lang = null): array
+    public function search(string $search, array $pageClasses = [], array $pagepartClasses = [], ?Node $rootNode = null, false|string|null $lang = null): array
     {
         if (null === $lang) {
             $lang = $this->hgabkaUtils->getCurrentLocale();

@@ -2,19 +2,21 @@
 
 namespace Hgabka\NodeBundle\Controller;
 
-use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Entity\NodeVersion;
+use Hgabka\NodeBundle\Entity\PageInterface;
 use Hgabka\NodeBundle\Event\Events;
 use Hgabka\NodeBundle\Event\SlugEvent;
 use Hgabka\NodeBundle\Event\SlugSecurityEvent;
 use Hgabka\NodeBundle\Helper\NodeMenu;
 use Hgabka\NodeBundle\Helper\RenderContext;
+use LogicException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -44,8 +46,10 @@ class SlugController extends AbstractController
      */
     public function slug(Request $request, ?string $url = null, bool $preview = false): Response
     {
-        // @var EntityManager $em
         $em = $this->doctrine->getManager();
+        if (!$em instanceof EntityManagerInterface) {
+            throw new LogicException('The slug controller needs the ORM entity manager');
+        }
         $locale = $request->getLocale();
 
         // @var NodeTranslation $nodeTranslation
@@ -101,7 +105,14 @@ class SlugController extends AbstractController
         $eventDispatcher->dispatch($preEvent, Events::PRE_SLUG_ACTION);
         $renderContext = $preEvent->getRenderContext();
 
-        /** @noinspection PhpUndefinedMethodInspection */
+        if (!$entity instanceof PageInterface) {
+            throw new LogicException(sprintf('%s does not implement %s: it cannot serve a request', $entity::class, PageInterface::class));
+        }
+
+        if (!$this->container instanceof ServiceLocator) {
+            throw new LogicException('The controller container has to be a service locator');
+        }
+
         $response = $entity->service($this->container, $request, $renderContext);
 
         $postEvent = new SlugEvent($response, $renderContext);

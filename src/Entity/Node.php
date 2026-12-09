@@ -133,10 +133,7 @@ class Node implements GedmoNode, EntityInterface
         return $this;
     }
 
-    /**
-     * @return ArrayCollection
-     */
-    public function getChildren(): Collection|array|null
+    public function getChildren(): Collection
     {
         return $this->children->filter(
             static function (self $entry) {
@@ -150,11 +147,9 @@ class Node implements GedmoNode, EntityInterface
     }
 
     /**
-     * @param mixed $sortFields
-     *
-     * @return ArrayCollection
+     * @param array<string, string> $sortFields
      */
-    public function getChildrenSorted($sortFields = ['lft' => 'ASC']): Collection|array|null
+    public function getChildrenSorted(array $sortFields = ['lft' => 'ASC']): Collection
     {
         return $this->getChildren()->matching(Criteria::create()->orderBy($sortFields));
     }
@@ -177,10 +172,7 @@ class Node implements GedmoNode, EntityInterface
         return $this;
     }
 
-    /**
-     * @return ArrayCollection
-     */
-    public function getNodeTranslations(bool $includeOffline = false): Collection|array|null
+    public function getNodeTranslations(bool $includeOffline = false): Collection
     {
         return $this->nodeTranslations
             ->filter(

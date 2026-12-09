@@ -10,20 +10,32 @@ class URLChooserToLinkTransformer implements DataTransformerInterface
 {
     use URLValidator;
 
+    public function __construct(private readonly bool $improvedUrlChooser = false)
+    {
+    }
+
     public function transform($value): mixed
     {
-        if ($this->isEmailAddress($value)) {
-            $linkType = URLChooserType::EMAIL;
-        } elseif ($this->isInternalLink($value) || $this->isInternalMediaLink($value)) {
-            $linkType = URLChooserType::INTERNAL;
-        } else {
-            $linkType = URLChooserType::EXTERNAL;
+        if (!$this->improvedUrlChooser) {
+            return [
+                'link_type' => $this->getLinkType($value),
+                'link_url' => $value,
+            ];
         }
 
-        return [
+        if (null === $value) {
+            return [
+                'link_type' => URLChooserType::INTERNAL,
+                'link_url' => null,
+            ];
+        }
+
+        $linkType = $this->getLinkType($value);
+
+        return array_merge($this->getChoiceOption($linkType, $value), [
             'link_type' => $linkType,
             'link_url' => $value,
-        ];
+        ]);
     }
 
     public function reverseTransform(mixed $value): mixed
@@ -32,6 +44,43 @@ class URLChooserToLinkTransformer implements DataTransformerInterface
             return null;
         }
 
-        return $value['link_url'];
+        if ($this->improvedUrlChooser && !empty($value['link_type'])) {
+            switch ($value['link_type']) {
+                case URLChooserType::INTERNAL:
+                    return $value['link_url'] ?? null;
+                case URLChooserType::EXTERNAL:
+                    return $value['choice_external'] ?? null;
+                case URLChooserType::EMAIL:
+                    return $value['choice_email'] ?? null;
+            }
+        }
+
+        return $value['link_url'] ?? null;
+    }
+
+    private function getLinkType(mixed $value): string
+    {
+        if ($this->isEmailAddress($value)) {
+            return URLChooserType::EMAIL;
+        }
+
+        if ($this->isInternalLink($value) || $this->isInternalMediaLink($value)) {
+            return URLChooserType::INTERNAL;
+        }
+
+        return URLChooserType::EXTERNAL;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function getChoiceOption(string $linkType, string $value): array
+    {
+        return match ($linkType) {
+            URLChooserType::INTERNAL => ['choice_internal' => ['input' => $value]],
+            URLChooserType::EXTERNAL => ['choice_external' => $value],
+            URLChooserType::EMAIL => ['choice_email' => $value],
+            default => [],
+        };
     }
 }

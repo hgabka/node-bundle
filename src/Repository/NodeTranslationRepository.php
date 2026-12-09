@@ -456,7 +456,7 @@ class NodeTranslationRepository extends EntityRepository
         $internalName,
     ) {
         if (!array_key_exists($internalName, $this->nodeTranslationsByLanguageAndInternalName)
-            || !array_key_exists($lang, $this->nodeTranslationsByLanguageAndInternalName[$internalName])
+            || !array_key_exists($language, $this->nodeTranslationsByLanguageAndInternalName[$internalName])
         ) {
             $qb = $this->createQueryBuilder('nt')
                        ->select('nt', 'v')
@@ -480,10 +480,10 @@ class NodeTranslationRepository extends EntityRepository
                ->setParameter('internal_name', $internalName)
             ;
 
-            $this->nodeTranslationsByLanguageAndInternalName[$internalName][$lang] = $qb->getQuery()->getOneOrNullResult();
+            $this->nodeTranslationsByLanguageAndInternalName[$internalName][$language] = $qb->getQuery()->getOneOrNullResult();
         }
 
-        return $this->nodeTranslationsByLanguageAndInternalName[$internalName][$lang];
+        return $this->nodeTranslationsByLanguageAndInternalName[$internalName][$language];
     }
 
     public function getAllNodeTranslationsByRefEntityName($refEntityName)

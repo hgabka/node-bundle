@@ -12,6 +12,9 @@ services:
         class: Hgabka\NodeBundle\Admin\NodeAdmin
         calls:
             - [setNodeSearcher, ['@Hgabka\NodeBundle\Search\NodeSearcher']]
+            - [setDoctrine, ['@doctrine']]
+            - [setAclHelper, ['@Hgabka\UtilsBundle\Helper\Security\Acl\AclHelper']]
+            - [setHgabkaUtils, ['@Hgabka\UtilsBundle\Helper\HgabkaUtils']]
         tags:
             - { name: sonata.admin, model_class: Hgabka\NodeBundle\Entity\Node, controller: Hgabka\NodeBundle\Controller\NodeAdminController, manager_type: orm, group: hg_node.group, icon: '<i class="fa fa-sticky-note"></i>', label: hg_node.admin.node.label, label_translator_strategy: 'sonata.admin.label.strategy.underscore', translation_domain: 'messages' }
 
@@ -33,6 +36,7 @@ services:
 
     hgabka_node.form.type.urlchooser:
         class: Hgabka\NodeBundle\Form\Type\URLChooserType
+        arguments: ['%hgabka_node.improved_url_chooser%']
         tags:
             - { name: 'form.type' }
 
@@ -70,7 +74,7 @@ services:
 
     Hgabka\NodeBundle\Helper\Menu\ActionsMenuBuilder:
         public: true
-        arguments: ['@knp_menu.factory', '@doctrine.orm.entity_manager', '@router', '@event_dispatcher', '@security.authorization_checker', '@hgabka_node.pages_configuration', '@sonata.admin.pool', '@hgabka_utils.hgabka_utils', '@request_stack' ]
+        arguments: ['@knp_menu.factory', '@doctrine.orm.entity_manager', '@router', '@event_dispatcher', '@security.authorization_checker', '@hgabka_node.pages_configuration', '@sonata.admin.pool', '@hgabka_utils.hgabka_utils', '@request_stack', '%hgabka_node.show_duplicate_with_children%' ]
 
     hgabka_node.menu.sub_actions:
         class: Knp\Menu\MenuItem # the service definition requires setting the class
@@ -223,9 +227,6 @@ services:
             - [ setOiaStrategy, [ '@security.acl.object_identity_retrieval_strategy' ] ]
             - [ setPublicAccessRole, [ '%hgabka_utils.public_access_role%'] ]
         
-    Hgabka\NodeBundle\Command\ConvertSequenceNumberToWeightCommand:
-        autowire: true
-        autoconfigure: true
 
     Hgabka\NodeBundle\Command\CronUpdateNodeCommand:
         autowire: true
@@ -268,6 +269,9 @@ services:
         autoconfigure: true
         autowire: true
         
+    Hgabka\NodeBundle\Helper\PageCloningHelper:
+        autowire: true
+
     Hgabka\NodeBundle\Controller\NodeAdminController:
         autoconfigure: true
         autowire: true

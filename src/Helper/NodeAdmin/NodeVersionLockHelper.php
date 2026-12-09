@@ -8,6 +8,7 @@ use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Entity\NodeVersionLock;
 use Hgabka\NodeBundle\Repository\NodeVersionLockRepository;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 use function count;
 
@@ -17,7 +18,7 @@ readonly class NodeVersionLockHelper
     {
     }
 
-    public function isNodeVersionLocked(BaseUser $user, NodeTranslation $nodeTranslation, bool $isPublicNodeVersion): bool
+    public function isNodeVersionLocked(UserInterface $user, NodeTranslation $nodeTranslation, bool $isPublicNodeVersion): bool
     {
         if ($this->params->get('hg_node.lock_enabled')) {
             $this->removeExpiredLocks($nodeTranslation);
@@ -30,7 +31,7 @@ readonly class NodeVersionLockHelper
         return false;
     }
 
-    public function getUsersWithNodeVersionLock(NodeTranslation $nodeTranslation, bool $isPublicNodeVersion, ?BaseUser $userToExclude = null): ?array
+    public function getUsersWithNodeVersionLock(NodeTranslation $nodeTranslation, bool $isPublicNodeVersion, ?UserInterface $userToExclude = null): ?array
     {
         return array_reduce(
             $this->getNodeVersionLocksByNodeTranslation($nodeTranslation, $isPublicNodeVersion, $userToExclude),
@@ -55,7 +56,7 @@ readonly class NodeVersionLockHelper
     /**
      * When editing the node, create a new node translation lock.
      */
-    protected function createNodeVersionLock(BaseUser $user, NodeTranslation $nodeTranslation, bool $isPublicVersion): void
+    protected function createNodeVersionLock(UserInterface $user, NodeTranslation $nodeTranslation, bool $isPublicVersion): void
     {
         $lock = $this->objectManager->getRepository(NodeVersionLock::class)->findOneBy([
             'owner' => $user->getUserIdentifier(),
@@ -79,7 +80,7 @@ readonly class NodeVersionLockHelper
      *
      * @return NodeVersionLock[]
      */
-    protected function getNodeVersionLocksByNodeTranslation(NodeTranslation $nodeTranslation, ?bool $isPublicVersion, ?BaseUser $userToExclude = null): array
+    protected function getNodeVersionLocksByNodeTranslation(NodeTranslation $nodeTranslation, ?bool $isPublicVersion, ?UserInterface $userToExclude = null): array
     {
         $threshold = $this->params->get('hg_node.lock_threshold');
         /** @var NodeVersionLockRepository $objectRepository */

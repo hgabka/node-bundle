@@ -155,4 +155,18 @@ class Events
      * @var string
      */
     public const string POST_SLUG_ACTION = 'hgabka_node.postSlugAction';
+
+    /**
+     * The preDuplicateWithChildren event occurs for a given node, before it is duplicated.
+     *
+     * @var string
+     */
+    public const string PRE_DUPLICATE_WITH_CHILDREN = 'hgabka_node.preDuplicateWithChildren';
+
+    /**
+     * The postDuplicateWithChildren event occurs for a given node, after it is duplicated.
+     *
+     * @var string
+     */
+    public const string POST_DUPLICATE_WITH_CHILDREN = 'hgabka_node.postDuplicateWithChildren';
 }
