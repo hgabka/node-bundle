@@ -255,3 +255,7 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 - Új: javított URL választó (`improved_url_chooser: true`, alapból `false`): külön beviteli mező belső oldalnak, külső URL-nek és e-mail címnek, a külső URL-t (`ValidExternalUrl`) és az e-mailt a választott típusnál ellenőrzi; új `InternalURLSelectorType` és `URLTypeType`. A klasszikus választó változatlan.
 - Javítás: az URL választó oldalválasztó modálja 500-at adott (`SimpleTreeView::addItem()` nem fogadott `null` szülőt).
 - A `symfony/form` és a `symfony/expression-language` függőségként deklarálva. Minimum: `hgabka/utils-bundle`, `hgabka/pagepart-bundle`, `hgabka/seo-bundle` ^8.9.4.
+
+## 8.10.0
+
+- Kódkarbantartás: PHPStan 5-7. szint hibamentes, a duplikált kód közös ősosztályokba és metódusokba került (`AbstractCopyPageTranslationNodeEvent`, `NodeAdminPublisher::queueAction`, `SlugRouter::buildRouteParameters`), importok, `new` zárójelek nélkül.
