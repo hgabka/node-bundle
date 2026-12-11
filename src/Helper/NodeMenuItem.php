@@ -2,6 +2,7 @@
 
 namespace Hgabka\NodeBundle\Helper;
 
+use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
@@ -12,7 +13,7 @@ use InvalidArgumentException;
  */
 class NodeMenuItem
 {
-    private ?\Doctrine\ORM\EntityManagerInterface $em = null;
+    private ?EntityManagerInterface $em = null;
 
     /**
      * @var NodeMenuItem[]

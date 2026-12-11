@@ -7,6 +7,7 @@ use Doctrine\ORM\Exception\ORMException;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
+use Hgabka\NodeBundle\Repository\NodeTranslationRepository;
 use Hgabka\SeoBundle\Entity\Seo;
 use InvalidArgumentException;
 use LogicException;
@@ -134,7 +135,7 @@ class PageCreatorService
         $first = true;
         $rootNode = null;
 
-        /** @var \Hgabka\NodeBundle\Repository\NodeTranslationRepository $nodeTranslationRepo */
+        /** @var NodeTranslationRepository $nodeTranslationRepo */
         $nodeTranslationRepo = $em->getRepository(NodeTranslation::class);
 
         foreach ($translations as $translation) {

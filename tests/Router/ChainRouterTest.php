@@ -2,6 +2,7 @@
 
 namespace Hgabka\NodeBundle\Tests\Router;
 
+use Throwable;
 use Hgabka\NodeBundle\Router\ChainRouter;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -211,10 +212,10 @@ class ChainRouterTest extends TestCase
     }
 
     /** a router that matches requests (the way the Symfony router does) */
-    private function matcher(array|\Throwable $result): RouterInterface
+    private function matcher(array|Throwable $result): RouterInterface
     {
         $router = $this->createStubForIntersectionOfInterfaces([RouterInterface::class, RequestMatcherInterface::class]);
-        if ($result instanceof \Throwable) {
+        if ($result instanceof Throwable) {
             $router->method('matchRequest')->willThrowException($result);
         } else {
             $router->method('matchRequest')->willReturn($result);

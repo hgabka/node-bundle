@@ -3,6 +3,7 @@
 namespace Hgabka\NodeBundle\Repository;
 
 use DateTimeImmutable;
+use Doctrine\ORM\EntityRepository;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Entity\NodeVersionLock;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -15,7 +16,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
  *
  * @extends \Doctrine\ORM\EntityRepository<NodeVersionLock>
  */
-class NodeVersionLockRepository extends \Doctrine\ORM\EntityRepository
+class NodeVersionLockRepository extends EntityRepository
 {
     /**
      * Check if there is a nodetranslation lock that's not passed the 30 minute threshold.

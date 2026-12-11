@@ -5,6 +5,7 @@ namespace Hgabka\NodeBundle\Controller;
 use Hgabka\NodeBundle\Entity\Pages\LinkPage;
 use Hgabka\NodeBundle\Helper\URLHelper;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 
 class LinkPageController extends AbstractController
@@ -16,7 +17,7 @@ class LinkPageController extends AbstractController
     {
     }
 
-    public function service(Request $request): \Symfony\Component\HttpFoundation\RedirectResponse
+    public function service(Request $request): RedirectResponse
     {
         $page = $request->attributes->get('_entity');
 

@@ -2,6 +2,8 @@
 
 namespace Hgabka\NodeBundle\Tests\Helper;
 
+use InvalidArgumentException;
+use stdClass;
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
@@ -109,7 +111,7 @@ class NodeMenuTest extends TestCase
         $root = $this->node(1, null);
         $item = new NodeMenuItem($root, $root->getNodeTranslation('hu', true), null, $this->menu([$root]));
 
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('full class name');
 
         $item->getChildOfClass('App:Page');
@@ -120,6 +122,6 @@ class NodeMenuTest extends TestCase
         $root = $this->node(1, null);
         $item = new NodeMenuItem($root, $root->getNodeTranslation('hu', true), null, $this->menu([$root]));
 
-        $this->assertSame([], $item->getChildrenOfClass(\stdClass::class));
+        $this->assertSame([], $item->getChildrenOfClass(stdClass::class));
     }
 }

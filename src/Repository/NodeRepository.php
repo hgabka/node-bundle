@@ -3,6 +3,7 @@
 namespace Hgabka\NodeBundle\Repository;
 
 use Doctrine\DBAL\Platforms\SQLitePlatform;
+use Doctrine\ORM\QueryBuilder;
 use Gedmo\Tree\Entity\Repository\NestedTreeRepository;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\Node;
@@ -66,7 +67,7 @@ class NodeRepository extends NestedTreeRepository
         ?Node $rootNode = null,
         string|array|null $refEntityName = null,
         $includeOffline = true,
-    ): \Doctrine\ORM\QueryBuilder {
+    ): QueryBuilder {
         $qb = $this->createQueryBuilder('b')
                    ->select('b', 't', 'v')
                    ->leftJoin('b.nodeTranslations', 't', 'WITH', 't.lang = :lang')

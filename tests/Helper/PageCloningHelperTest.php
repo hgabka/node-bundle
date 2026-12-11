@@ -2,6 +2,8 @@
 
 namespace Hgabka\NodeBundle\Tests\Helper;
 
+use Doctrine\ORM\EntityRepository;
+use function in_array;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\NodeBundle\Entity\DuplicateSubPageInterface;
@@ -83,7 +85,7 @@ class PageCloningHelperTest extends TestCase
             return $node;
         });
 
-        $pageRepository = $this->createStub(\Doctrine\ORM\EntityRepository::class);
+        $pageRepository = $this->createStub(EntityRepository::class);
         $pageRepository->method('find')->willReturnCallback(fn ($id) => $this->pages[$id] ?? null);
 
         $em = $this->createStub(EntityManagerInterface::class);
@@ -161,7 +163,7 @@ class PageCloningHelperTest extends TestCase
 
         $acl = $this->createMock(AclHelper::class);
         $acl->expects($this->exactly(2))->method('updateAcl')->with(
-            $this->callback(static fn (Node $n) => \in_array($n, [$original, $child], true)),
+            $this->callback(static fn (Node $n) => in_array($n, [$original, $child], true)),
             $this->isInstanceOf(Node::class),
         );
 

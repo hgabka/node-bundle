@@ -10,6 +10,8 @@ use Hgabka\PagePartBundle\Entity\PagePartRef;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 
+use function is_string;
+
 readonly class NodeSearcher
 {
     /**
@@ -182,7 +184,7 @@ readonly class NodeSearcher
                 $ret[$row]['page'] = $result;
                 $fields = $pageClasses[$result::class];
                 if (!empty($fields)) {
-                    if (\is_string($fields)) {
+                    if (is_string($fields)) {
                         $fields = [$fields];
                     }
 

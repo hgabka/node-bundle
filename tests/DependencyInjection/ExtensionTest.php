@@ -2,6 +2,7 @@
 
 namespace Hgabka\NodeBundle\Tests\DependencyInjection;
 
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Hgabka\NodeBundle\DependencyInjection\Configuration;
 use Hgabka\NodeBundle\DependencyInjection\HgabkaNodeExtension;
 use Hgabka\NodeBundle\Helper\PagesConfiguration;
@@ -47,7 +48,7 @@ class ExtensionTest extends TestCase
         $this->assertSame(300, $this->process()['api']['cache_max_age']);
         $this->assertSame(0, $this->process(['api' => ['cache_max_age' => 0]])['api']['cache_max_age']);
 
-        $this->expectException(\Symfony\Component\Config\Definition\Exception\InvalidConfigurationException::class);
+        $this->expectException(InvalidConfigurationException::class);
         $this->process(['api' => ['cache_max_age' => -1]]);
     }
 
@@ -67,7 +68,7 @@ class ExtensionTest extends TestCase
 
     public function testPageNameIsRequired(): void
     {
-        $this->expectException(\Symfony\Component\Config\Definition\Exception\InvalidConfigurationException::class);
+        $this->expectException(InvalidConfigurationException::class);
         $this->process(['pages' => ['App\Home' => ['icon' => 'x']]]);
     }
 
