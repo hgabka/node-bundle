@@ -24,7 +24,7 @@ class FolderPageControllerTest extends TestCase
         $urlHelper = $this->createStub(URLHelper::class);
         $urlHelper->method('replaceUrl')->willReturn('https://example.com/target');
 
-        $response = (new FolderPageController($urlHelper))->service($this->request('[url]'));
+        $response = new FolderPageController($urlHelper)->service($this->request('[url]'));
 
         $this->assertSame('https://example.com/target', $response->getTargetUrl());
     }
@@ -33,6 +33,6 @@ class FolderPageControllerTest extends TestCase
     {
         $this->expectException(NotFoundHttpException::class);
 
-        (new FolderPageController($this->createStub(URLHelper::class)))->service($this->request(null));
+        new FolderPageController($this->createStub(URLHelper::class))->service($this->request(null));
     }
 }

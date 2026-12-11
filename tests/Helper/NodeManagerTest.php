@@ -34,7 +34,7 @@ class NodeManagerTest extends TestCase
 
     private function translation(): NodeTranslation
     {
-        return (new NodeTranslation())->setLang('hu')->setSlug('page')->setUrl('page')->setNode((new Node())->setId(5));
+        return new NodeTranslation()->setLang('hu')->setSlug('page')->setUrl('page')->setNode(new Node()->setId(5));
     }
 
     public function testTheUrlOfANodeIsTheAbsoluteUrlOfItsTranslation(): void
@@ -45,12 +45,12 @@ class NodeManagerTest extends TestCase
             ->willReturn('https://example.com/hu/page');
 
         // getUrlByNode() called a method that does not exist (getUrlNodeTranslation)
-        $this->assertSame('https://example.com/hu/page', $this->manager($router, $this->translation())->getUrlByNode((new Node())->setId(5)));
+        $this->assertSame('https://example.com/hu/page', $this->manager($router, $this->translation())->getUrlByNode(new Node()->setId(5)));
     }
 
     public function testTheUrlOfAnUntranslatedNodeIsNull(): void
     {
-        $this->assertNull($this->manager($this->createStub(UrlGeneratorInterface::class), null)->getUrlByNode((new Node())->setId(5)));
+        $this->assertNull($this->manager($this->createStub(UrlGeneratorInterface::class), null)->getUrlByNode(new Node()->setId(5)));
     }
 
     public function testThePathOfANodeIsTheAbsolutePathOfItsTranslation(): void
@@ -60,6 +60,6 @@ class NodeManagerTest extends TestCase
             ->with('_slug', $this->anything(), UrlGeneratorInterface::ABSOLUTE_PATH)
             ->willReturn('/hu/page');
 
-        $this->assertSame('/hu/page', $this->manager($router, $this->translation())->getPathByNode((new Node())->setId(5)));
+        $this->assertSame('/hu/page', $this->manager($router, $this->translation())->getPathByNode(new Node()->setId(5)));
     }
 }

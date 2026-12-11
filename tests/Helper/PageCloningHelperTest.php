@@ -55,14 +55,14 @@ class PageCloningHelperTest extends TestCase
 
     private function node(int $id, ?Node $parent, ?HasNodeInterface $page): Node
     {
-        $node = (new Node())->setId($id)->setParent($parent);
+        $node = new Node()->setId($id)->setParent($parent);
         $node->setChildren(new ArrayCollection());
         // getChildren() returns a filtered copy, so the collection has to be replaced
         $parent?->setChildren(new ArrayCollection([...$parent->getChildren()->toArray(), $node]));
 
         if (null !== $page) {
-            $translation = (new NodeTranslation())->setLang('hu')->setOnline(true)->setTitle($page->getTitle())->setSlug('n-' . $id);
-            $version = (new NodeVersion())->setType('public')->setRef($page);
+            $translation = new NodeTranslation()->setLang('hu')->setOnline(true)->setTitle($page->getTitle())->setSlug('n-' . $id);
+            $version = new NodeVersion()->setType('public')->setRef($page);
             $translation->addNodeVersion($version);
             $translation->setPublicNodeVersion($version);
             $node->addNodeTranslation($translation);

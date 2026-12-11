@@ -28,7 +28,7 @@ class NodeVersionTest extends TestCase
         $page = new ContentPage();
         $page->setId(11);
 
-        $version = (new NodeVersion())->setRef($page);
+        $version = new NodeVersion()->setRef($page);
 
         $this->assertSame(11, $version->getRefId());
         $this->assertSame(ContentPage::class, $version->getRefEntityName());
@@ -36,7 +36,7 @@ class NodeVersionTest extends TestCase
 
     public function testTimestampsAndOwner(): void
     {
-        $version = (new NodeVersion())->setOwner('admin');
+        $version = new NodeVersion()->setOwner('admin');
         $date = new \DateTimeImmutable('2024-01-01');
         $version->setCreated($date)->setUpdated($date);
 
@@ -84,9 +84,9 @@ class NodeVersionTest extends TestCase
             }
         };
 
-        $this->assertSame('jane', (new NodeVersion())->setOwner($user)->getOwner());
-        $this->assertSame('John Doe', (new NodeVersion())->setOwner($namedUser)->getOwner());
-        $this->assertNull((new NodeVersion())->setOwner(null)->getOwner());
+        $this->assertSame('jane', new NodeVersion()->setOwner($user)->getOwner());
+        $this->assertSame('John Doe', new NodeVersion()->setOwner($namedUser)->getOwner());
+        $this->assertNull(new NodeVersion()->setOwner(null)->getOwner());
     }
 
     public function testRefIsNullWithoutAPageClass(): void
@@ -94,10 +94,10 @@ class NodeVersionTest extends TestCase
         $em = $this->createMock(ObjectManager::class);
         $em->expects($this->never())->method('getRepository');
 
-        $this->assertNull((new NodeVersion())->getRef($em));
+        $this->assertNull(new NodeVersion()->getRef($em));
 
         $version = new NodeVersion();
-        (new ReflectionMethod($version, 'setRefEntityName'))->invoke($version, 'Missing\\PageClass');
+        new ReflectionMethod($version, 'setRefEntityName')->invoke($version, 'Missing\\PageClass');
         $this->assertNull($version->getRef($em));
     }
 
@@ -105,7 +105,7 @@ class NodeVersionTest extends TestCase
     {
         $origin = new NodeVersion();
 
-        $version = (new NodeVersion())->setOrigin($origin);
+        $version = new NodeVersion()->setOrigin($origin);
 
         $this->assertSame($origin, $version->getOrigin());
     }

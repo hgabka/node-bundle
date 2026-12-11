@@ -16,11 +16,11 @@ class RegisterRoutersPassTest extends TestCase
         $container->setDefinition(RegisterRoutersPass::CHAIN_ROUTER, new Definition(ChainRouter::class));
         $container->setDefinition('router.default', new Definition('stdClass'));
         $container->setDefinition('jms_i18n_routing.router', new Definition('stdClass'));
-        $container->setDefinition('hgabka_node.slugrouter', (new Definition('stdClass'))->addTag('router', ['priority' => 100]));
-        $container->setDefinition('app.sub_unit_router', (new Definition('stdClass'))->addTag('router', ['priority' => 50]));
-        $container->setDefinition('app.default_priority_router', (new Definition('stdClass'))->addTag('router'));
+        $container->setDefinition('hgabka_node.slugrouter', new Definition('stdClass')->addTag('router', ['priority' => 100]));
+        $container->setDefinition('app.sub_unit_router', new Definition('stdClass')->addTag('router', ['priority' => 50]));
+        $container->setDefinition('app.default_priority_router', new Definition('stdClass')->addTag('router'));
 
-        (new RegisterRoutersPass())->process($container);
+        new RegisterRoutersPass()->process($container);
 
         $calls = array_map(
             static fn (array $call): array => [(string) $call[1][0], $call[1][1]],
@@ -40,9 +40,9 @@ class RegisterRoutersPassTest extends TestCase
     {
         $container = new ContainerBuilder();
         $container->setDefinition(RegisterRoutersPass::CHAIN_ROUTER, new Definition(ChainRouter::class));
-        $container->setDefinition('jms_i18n_routing.router', (new Definition('stdClass'))->addTag('router', ['priority' => 300]));
+        $container->setDefinition('jms_i18n_routing.router', new Definition('stdClass')->addTag('router', ['priority' => 300]));
 
-        (new RegisterRoutersPass())->process($container);
+        new RegisterRoutersPass()->process($container);
 
         $this->assertCount(1, $container->getDefinition(RegisterRoutersPass::CHAIN_ROUTER)->getMethodCalls());
     }
@@ -52,7 +52,7 @@ class RegisterRoutersPassTest extends TestCase
         $container = new ContainerBuilder();
         $container->setDefinition('router.default', new Definition('stdClass'));
 
-        (new RegisterRoutersPass())->process($container);
+        new RegisterRoutersPass()->process($container);
 
         $this->assertFalse($container->hasDefinition(RegisterRoutersPass::CHAIN_ROUTER));
     }

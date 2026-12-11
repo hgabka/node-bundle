@@ -22,7 +22,7 @@ class URLChooserToLinkTransformerTest extends TestCase
     #[DataProvider('values')]
     public function testClassicModeKeepsTheValueAndGuessesTheType(string $value, string $type): void
     {
-        $this->assertSame(['link_type' => $type, 'link_url' => $value], (new URLChooserToLinkTransformer())->transform($value));
+        $this->assertSame(['link_type' => $type, 'link_url' => $value], new URLChooserToLinkTransformer()->transform($value));
     }
 
     public function testClassicModeTakesTheLinkUrlBack(): void
@@ -38,7 +38,7 @@ class URLChooserToLinkTransformerTest extends TestCase
     {
         $this->assertSame(
             ['link_type' => 'internal', 'link_url' => null],
-            (new URLChooserToLinkTransformer(true))->transform(null),
+            new URLChooserToLinkTransformer(true)->transform(null),
         );
     }
 
@@ -54,7 +54,7 @@ class URLChooserToLinkTransformerTest extends TestCase
     #[DataProvider('improvedValues')]
     public function testImprovedModeFillsTheInputOfTheDetectedType(string $value, array $expected): void
     {
-        $this->assertSame($expected, (new URLChooserToLinkTransformer(true))->transform($value));
+        $this->assertSame($expected, new URLChooserToLinkTransformer(true)->transform($value));
     }
 
     public function testImprovedModeTakesTheValueFromTheInputOfTheChosenType(): void
@@ -69,11 +69,11 @@ class URLChooserToLinkTransformerTest extends TestCase
 
     public function testImprovedModeFallsBackToTheLinkUrlForAnUnknownType(): void
     {
-        $this->assertSame('[NT1]', (new URLChooserToLinkTransformer(true))->reverseTransform(['link_type' => 'other', 'link_url' => '[NT1]']));
+        $this->assertSame('[NT1]', new URLChooserToLinkTransformer(true)->reverseTransform(['link_type' => 'other', 'link_url' => '[NT1]']));
     }
 
     public function testImprovedModeToleratesMissingInputs(): void
     {
-        $this->assertNull((new URLChooserToLinkTransformer(true))->reverseTransform(['link_type' => 'external']));
+        $this->assertNull(new URLChooserToLinkTransformer(true)->reverseTransform(['link_type' => 'external']));
     }
 }

@@ -13,12 +13,12 @@ class NodeTest extends TestCase
 {
     private function node(int $id): Node
     {
-        return (new Node())->setId($id);
+        return new Node()->setId($id);
     }
 
     private function translation(string $lang, bool $online): NodeTranslation
     {
-        return (new NodeTranslation())->setLang($lang)->setOnline($online);
+        return new NodeTranslation()->setLang($lang)->setOnline($online);
     }
 
     public function testCollectionsCanBeSetFromArraysAndNull(): void
@@ -140,7 +140,7 @@ class NodeTest extends TestCase
         $first = $this->node(2);
         $second = $this->node(3);
         foreach ([[$second, 20], [$first, 10]] as [$child, $left]) {
-            (new \ReflectionProperty(Node::class, 'lft'))->setValue($child, $left);
+            new \ReflectionProperty(Node::class, 'lft')->setValue($child, $left);
             $parent->addNode($child);
         }
 

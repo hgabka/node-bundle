@@ -15,7 +15,7 @@ class ExtensionTest extends TestCase
 {
     private function process(array $config = []): array
     {
-        return (new Processor())->processConfiguration(new Configuration(), [$config]);
+        return new Processor()->processConfiguration(new Configuration(), [$config]);
     }
 
     private function container(): ContainerBuilder
@@ -75,7 +75,7 @@ class ExtensionTest extends TestCase
     {
         $container = $this->container();
 
-        (new HgabkaNodeExtension())->load([[
+        new HgabkaNodeExtension()->load([[
             'show_add_homepage' => false,
             'show_duplicate_with_children' => true,
             'improved_url_chooser' => true,
@@ -101,7 +101,7 @@ class ExtensionTest extends TestCase
         $container = new ContainerBuilder();
         $container->prependExtensionConfig('hgabka_node', ['publish_later_stepping' => '30']);
 
-        (new HgabkaNodeExtension())->prepend($container);
+        new HgabkaNodeExtension()->prepend($container);
 
         $this->assertSame([], $container->getExtensionConfig('cmf_routing'));
         $globals = $container->getExtensionConfig('twig')[0]['globals'];
@@ -114,7 +114,7 @@ class ExtensionTest extends TestCase
     {
         $container = new ContainerBuilder();
 
-        (new HgabkaNodeExtension())->process($container);
+        new HgabkaNodeExtension()->process($container);
 
         $this->assertSame(ChainRouter::class, $container->getDefinition('hgabka_node.chain_router')->getClass());
         $this->assertSame('hgabka_node.chain_router', (string) $container->getAlias('router'));
