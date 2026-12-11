@@ -259,3 +259,7 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 ## 8.10.0
 
 - Kódkarbantartás: PHPStan 5-7. szint hibamentes, a duplikált kód közös ősosztályokba és metódusokba került (`AbstractCopyPageTranslationNodeEvent`, `NodeAdminPublisher::queueAction`, `SlugRouter::buildRouteParameters`), importok, `new` zárójelek nélkül.
+
+## 8.10.1
+
+- Javítás: az admin menü (`PageMenuAdaptor`) a node lista oldalon (nincs `id` paraméter) 500-as hibát dobott.
