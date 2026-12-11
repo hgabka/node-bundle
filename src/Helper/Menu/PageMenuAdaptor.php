@@ -149,7 +149,9 @@ class PageMenuAdaptor implements MenuAdaptorInterface
             if (0 === stripos($request->attributes->get('_route'), 'HgabkaNodeBundle_nodes_edit') || 'admin_hgabka_node_node_list' === $request->attributes->get('_route')) {
                 $repo = $this->em->getRepository(Node::class);
 
-                $currentNode = $repo->find($request->attributes->get('id'));
+                // the list route has no id: there is no current node then
+                $currentId = $request->attributes->get('id');
+                $currentNode = null === $currentId ? null : $repo->find($currentId);
                 $parentNodes = $repo->getAllParents($currentNode);
                 $this->activeNodeIds = [];
                 foreach ($parentNodes as $parentNode) {
