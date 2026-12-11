@@ -2,6 +2,7 @@
 
 namespace Hgabka\NodeBundle\Tests\EventListener;
 
+use ReflectionMethod;
 use Hgabka\NodeBundle\EventListener\NodeTranslationListener;
 use Hgabka\NodeBundle\Helper\PagesConfiguration;
 use Hgabka\UtilsBundle\Helper\SlugifierInterface;
@@ -26,7 +27,7 @@ class NodeTranslationListenerTest extends TestCase
 
     private function session(NodeTranslationListener $listener): mixed
     {
-        return new \ReflectionMethod($listener, 'getSession')->invoke($listener);
+        return new ReflectionMethod($listener, 'getSession')->invoke($listener);
     }
 
     public function testThereIsNoSessionOutsideOfARequest(): void
@@ -47,7 +48,7 @@ class NodeTranslationListenerTest extends TestCase
 
     public function testAUrlThatEndsWithANumberIsIncremented(): void
     {
-        $increment = new \ReflectionMethod(NodeTranslationListener::class, 'incrementString');
+        $increment = new ReflectionMethod(NodeTranslationListener::class, 'incrementString');
 
         $this->assertSame('page-v1', $increment->invoke(null, 'page'));
         $this->assertSame('page-v2', $increment->invoke(null, 'page-v1'));

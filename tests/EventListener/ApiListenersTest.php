@@ -2,6 +2,8 @@
 
 namespace Hgabka\NodeBundle\Tests\EventListener;
 
+use RuntimeException;
+use Throwable;
 use Hgabka\NodeBundle\EventListener\ApiExceptionListener;
 use Hgabka\NodeBundle\EventListener\ApiResponseListener;
 use PHPUnit\Framework\TestCase;
@@ -20,7 +22,7 @@ class ApiListenersTest extends TestCase
         return new Request(attributes: ['_route' => $route]);
     }
 
-    private function exceptionEvent(Request $request, \Throwable $e): ExceptionEvent
+    private function exceptionEvent(Request $request, Throwable $e): ExceptionEvent
     {
         return new ExceptionEvent($this->createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST, $e);
     }
@@ -37,7 +39,7 @@ class ApiListenersTest extends TestCase
 
     public function testServerErrorsDoNotLeakTheMessage(): void
     {
-        $event = $this->exceptionEvent($this->request('hgabka_node_api_nodes'), new \RuntimeException('SQL secret'));
+        $event = $this->exceptionEvent($this->request('hgabka_node_api_nodes'), new RuntimeException('SQL secret'));
 
         (new ApiExceptionListener())($event);
 

@@ -2,6 +2,7 @@
 
 namespace Hgabka\NodeBundle\Tests\Entity;
 
+use ReflectionProperty;
 use Doctrine\Common\Collections\ArrayCollection;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
@@ -140,7 +141,7 @@ class NodeTest extends TestCase
         $first = $this->node(2);
         $second = $this->node(3);
         foreach ([[$second, 20], [$first, 10]] as [$child, $left]) {
-            new \ReflectionProperty(Node::class, 'lft')->setValue($child, $left);
+            new ReflectionProperty(Node::class, 'lft')->setValue($child, $left);
             $parent->addNode($child);
         }
 

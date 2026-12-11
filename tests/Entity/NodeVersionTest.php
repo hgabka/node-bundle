@@ -2,6 +2,7 @@
 
 namespace Hgabka\NodeBundle\Tests\Entity;
 
+use DateTimeImmutable;
 use Hgabka\NodeBundle\Entity\NodeVersion;
 use Hgabka\NodeBundle\Tests\Fixtures\ContentPage;
 use Doctrine\Persistence\ObjectManager;
@@ -37,7 +38,7 @@ class NodeVersionTest extends TestCase
     public function testTimestampsAndOwner(): void
     {
         $version = new NodeVersion()->setOwner('admin');
-        $date = new \DateTimeImmutable('2024-01-01');
+        $date = new DateTimeImmutable('2024-01-01');
         $version->setCreated($date)->setUpdated($date);
 
         $this->assertSame('admin', $version->getOwner());

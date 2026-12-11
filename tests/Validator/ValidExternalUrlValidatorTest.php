@@ -2,6 +2,7 @@
 
 namespace Hgabka\NodeBundle\Tests\Validator;
 
+use Symfony\Component\Validator\Constraints\Url;
 use Hgabka\NodeBundle\Validator\Constraint\ValidExternalUrl;
 use Hgabka\NodeBundle\Validator\Constraint\ValidExternalUrlValidator;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -53,7 +54,7 @@ class ValidExternalUrlValidatorTest extends ConstraintValidatorTestCase
 
         $this->buildViolation('This value is not a valid URL.')
             ->setParameter('{{ value }}', '"' . $value . '"')
-            ->setCode(\Symfony\Component\Validator\Constraints\Url::INVALID_URL_ERROR)
+            ->setCode(Url::INVALID_URL_ERROR)
             ->assertRaised();
     }
 
@@ -63,7 +64,7 @@ class ValidExternalUrlValidatorTest extends ConstraintValidatorTestCase
 
         $this->buildViolation('This URL is missing a top-level domain.')
             ->setParameter('{{ value }}', '"http://localhost"')
-            ->setCode(\Symfony\Component\Validator\Constraints\Url::MISSING_TLD_ERROR)
+            ->setCode(Url::MISSING_TLD_ERROR)
             ->assertRaised();
     }
 

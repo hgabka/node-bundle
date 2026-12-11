@@ -2,6 +2,7 @@
 
 namespace Hgabka\NodeBundle\Tests\Helper;
 
+use stdClass;
 use Hgabka\NodeBundle\Helper\PagesConfiguration;
 use Hgabka\NodeBundle\Tests\Fixtures\ContentPage;
 use Hgabka\NodeBundle\Tests\Fixtures\HomePage;
@@ -29,7 +30,7 @@ class PagesConfigurationTest extends TestCase
     {
         $config = new PagesConfiguration([]);
 
-        $this->assertSame('stdClass', $config->getName(\stdClass::class));
+        $this->assertSame('stdClass', $config->getName(stdClass::class));
         $this->assertSame('ContentPage', $config->getName(new ContentPage()));
     }
 

@@ -2,6 +2,7 @@
 
 namespace Hgabka\NodeBundle\Tests\Command;
 
+use Exception;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -30,7 +31,7 @@ class NodeCommandsTest extends TestCase
     public function testAFailedUpdateIsRolledBackAndReported(): void
     {
         $connection = $this->createMock(Connection::class);
-        $connection->method('executeStatement')->willThrowException(new class('boom') extends \Exception implements DbalException {
+        $connection->method('executeStatement')->willThrowException(new class('boom') extends Exception implements DbalException {
         });
         $connection->expects($this->once())->method('rollBack');
         $connection->expects($this->never())->method('commit');

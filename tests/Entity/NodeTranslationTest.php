@@ -2,6 +2,7 @@
 
 namespace Hgabka\NodeBundle\Tests\Entity;
 
+use DateTimeImmutable;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Entity\NodeVersion;
@@ -23,8 +24,8 @@ class NodeTranslationTest extends TestCase
         $translation = new NodeTranslation();
 
         $this->assertFalse($translation->isOnline());
-        $this->assertInstanceOf(\DateTimeImmutable::class, $translation->getCreated());
-        $this->assertInstanceOf(\DateTimeImmutable::class, $translation->getUpdated());
+        $this->assertInstanceOf(DateTimeImmutable::class, $translation->getCreated());
+        $this->assertInstanceOf(DateTimeImmutable::class, $translation->getUpdated());
         $this->assertCount(0, $translation->getNodeVersions());
         $this->assertNull($translation->getPublicNodeVersion());
         $this->assertSame(NodeTranslationAdminType::class, $translation->getDefaultAdminType());
