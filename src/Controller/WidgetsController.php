@@ -8,6 +8,7 @@ use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\StructureNode;
 use Hgabka\NodeBundle\Helper\Menu\SimpleTreeView;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use Hgabka\UtilsBundle\Helper\RequestHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\AclNativeHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -61,6 +62,9 @@ class WidgetsController extends AbstractController
         return $this->render('@HgabkaNode/Widgets/selectLink.html.twig', $params);
     }
 
+    /**
+     * @return null|array<mixed>|bool|float|int|string|UnitEnum
+     */
     protected function getParameter(string $name): array|bool|string|int|float|UnitEnum|null
     {
         return $this->params->get($name);
@@ -68,12 +72,17 @@ class WidgetsController extends AbstractController
 
     protected function getBaseTemplate(): string
     {
-        return $this->getParameter('sonata.admin.configuration.templates')['layout'];
+        $templates = $this->getParameter('sonata.admin.configuration.templates');
+        $layout = is_array($templates) ? ($templates['layout'] ?? null) : null;
+
+        return is_string($layout) ? $layout : '@SonataAdmin/standard_layout.html.twig';
     }
 
     /**
      * Get the parameters needed in the template. This is common for the
      * default link chooser and the cke link chooser.
+     *
+     * @return array<string, mixed>
      */
     private function getTemplateParameters(Request $request): array
     {
@@ -102,9 +111,9 @@ class WidgetsController extends AbstractController
         $allBundles = $this->getParameter('kernel.bundles');
         $mediaChooserLink = null;
 
-        if (array_key_exists('HgabkaMediaBundle', $allBundles)) {
+        if (is_array($allBundles) && array_key_exists('HgabkaMediaBundle', $allBundles)) {
             $params = ['linkChooser' => 1];
-            $cKEditorFuncNum = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'CKEditorFuncNum');
+            $cKEditorFuncNum = RequestHelper::get($request, 'CKEditorFuncNum');
             if (null !== $cKEditorFuncNum) {
                 $params['CKEditorFuncNum'] = $cKEditorFuncNum;
             }

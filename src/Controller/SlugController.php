@@ -13,9 +13,9 @@ use Hgabka\NodeBundle\Event\SlugEvent;
 use Hgabka\NodeBundle\Event\SlugSecurityEvent;
 use Hgabka\NodeBundle\Helper\NodeMenu;
 use Hgabka\NodeBundle\Helper\RenderContext;
+use Hgabka\UtilsBundle\Helper\RequestHelper;
 use LogicException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -103,7 +103,7 @@ class SlugController extends AbstractController
         }
         $preEvent = new SlugEvent(null, $renderContext);
         $eventDispatcher->dispatch($preEvent, Events::PRE_SLUG_ACTION);
-        $renderContext = $preEvent->getRenderContext();
+        $renderContext = $preEvent->renderContext;
 
         if (!$entity instanceof PageInterface) {
             throw new LogicException(sprintf('%s does not implement %s: it cannot serve a request', $entity::class, PageInterface::class));
@@ -118,8 +118,8 @@ class SlugController extends AbstractController
         $postEvent = new SlugEvent($response, $renderContext);
         $eventDispatcher->dispatch($postEvent, Events::POST_SLUG_ACTION);
 
-        $response = $postEvent->getResponse();
-        $renderContext = $postEvent->getRenderContext();
+        $response = $postEvent->response;
+        $renderContext = $postEvent->renderContext;
 
         if ($response instanceof Response) {
             return $response;
@@ -133,15 +133,11 @@ class SlugController extends AbstractController
         return $this->render($view, $renderContext->getArrayCopy());
     }
 
-    /**
-     * @return HasNodeInterface
-     */
-    private function getPageEntity(Request $request, bool $preview, EntityManagerInterface $em, NodeTranslation $nodeTranslation)
+    private function getPageEntity(Request $request, bool $preview, EntityManagerInterface $em, NodeTranslation $nodeTranslation): HasNodeInterface
     {
-        // @var HasNodeInterface $entity
         $entity = null;
         if ($preview) {
-            $version = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'version');
+            $version = RequestHelper::get($request, 'version');
             if (!empty($version) && is_numeric($version)) {
                 $nodeVersion = $em->getRepository(NodeVersion::class)->find($version);
                 if (null !== $nodeVersion) {
@@ -149,10 +145,10 @@ class SlugController extends AbstractController
                 }
             }
         }
-        if (null === $entity) {
-            $entity = $nodeTranslation->getPublicNodeVersion()->getRef($em);
+        $entity ??= $nodeTranslation->getPublicNodeVersion()?->getRef($em);
 
-            return $entity;
+        if (null === $entity) {
+            throw $this->createNotFoundException('The page of the node translation does not exist');
         }
 
         return $entity;

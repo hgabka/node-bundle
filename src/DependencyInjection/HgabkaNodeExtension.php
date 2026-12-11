@@ -2,6 +2,7 @@
 
 namespace Hgabka\NodeBundle\DependencyInjection;
 
+use Exception;
 use Hgabka\NodeBundle\Api\PageNormalizerInterface;
 use Hgabka\NodeBundle\DependencyInjection\Compiler\RegisterRoutersPass;
 use Hgabka\NodeBundle\Helper\PagesConfiguration;
@@ -25,6 +26,8 @@ class HgabkaNodeExtension extends Extension implements PrependExtensionInterface
 {
     /**
      * {@inheritdoc}
+     *
+     * @throws Exception
      */
     public function load(array $configs, ContainerBuilder $container): void
     {
@@ -33,8 +36,9 @@ class HgabkaNodeExtension extends Extension implements PrependExtensionInterface
 
         $loader = new Loader\YamlFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
 
+        $formResources = $container->getParameter('twig.form.resources');
         $container->setParameter('twig.form.resources', array_merge(
-            $container->getParameter('twig.form.resources'),
+            is_array($formResources) ? $formResources : [],
             ['@HgabkaNode/Form/formWidgets.html.twig']
         ));
 

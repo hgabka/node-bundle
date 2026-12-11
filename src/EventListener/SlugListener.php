@@ -58,7 +58,10 @@ readonly class SlugListener
 
             // Set the right controller
             $request->attributes->set('_controller', $entity->getControllerAction());
-            $event->setController($this->resolver->getController($request));
+            $controller = $this->resolver->getController($request);
+            if (false !== $controller) {
+                $event->setController($controller);
+            }
         }
     }
 }

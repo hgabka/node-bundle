@@ -2,10 +2,12 @@
 
 namespace Hgabka\NodeBundle\Router;
 
+use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\NodeBundle\Controller\SlugController;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Repository\NodeTranslationRepository;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use LogicException;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -55,6 +57,9 @@ class SlugRouter implements RouterInterface
         $this->hgabkaUtils = $hgabkaUtils;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function match(string $pathinfo): array
     {
         $urlMatcher = new UrlMatcher(
@@ -64,7 +69,6 @@ class SlugRouter implements RouterInterface
         $result = $urlMatcher->match($pathinfo);
 
         if (!empty($result)) {
-            /** @var NodeTranslation $nodeTranslation */
             $nodeTranslation = $this->getNodeTranslation($result);
             if (null === $nodeTranslation) {
                 throw new ResourceNotFoundException('No page found for slug ' . $pathinfo);
@@ -96,6 +100,9 @@ class SlugRouter implements RouterInterface
         $this->context = $context;
     }
 
+    /**
+     * @param array<string, mixed> $parameters
+     */
     public function generate(string $name, array $parameters = [], int $referenceType = UrlGeneratorInterface::ABSOLUTE_PATH): string
     {
         $strategy = $this->getRouteConfig()['strategy'];
@@ -146,9 +153,8 @@ class SlugRouter implements RouterInterface
 
     protected function getMasterRequest(): ?Request
     {
-        /** @var RequestStack $requestStack */
-        $requestStack = $this->container->get('request_stack');
-        if (null === $requestStack) {
+        $requestStack = $this->container?->get('request_stack');
+        if (!$requestStack instanceof RequestStack) {
             return null;
         }
 
@@ -167,61 +173,20 @@ class SlugRouter implements RouterInterface
         $this->addRoute(self::$SLUG . ($addLocale && $locale ? '_' . $locale : ''), $routeParameters);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function getPreviewRouteParameters(?string $locale = null, bool $addLocale = false): array
     {
-        $previewPath = '/preview' . $this->adjustPath($this->getRoutePattern());
-        if ($locale) {
-            if ($addLocale) {
-                $previewPath = '/' . $locale . str_replace('/{_locale}', '', $previewPath);
-            } else {
-                $previewPath = str_replace('/{_locale}', '', $previewPath);
-            }
-        }
-
-        $previewDefaults = [
-            '_controller' => SlugController::class . '::slug',
-            'preview' => true,
-            'url' => '',
-            '_locale' => $locale ?: $this->getDefaultLocale(),
-        ];
-        $previewRequirements = [
-            'url' => $this->getSlugPattern(),
-        ];
-
-        return [
-            'path' => $previewPath,
-            'defaults' => $previewDefaults,
-            'requirements' => $previewRequirements,
-        ];
+        return $this->buildRouteParameters('/preview' . $this->adjustPath($this->getRoutePattern()), true, $locale, $addLocale);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function getSlugRouteParameters(?string $locale = null, bool $addLocale = false): array
     {
-        $slugPath = $this->adjustPath($this->getRoutePattern());
-
-        if ($locale) {
-            if ($addLocale) {
-                $slugPath = '/' . $locale . str_replace('/{_locale}', '', $slugPath);
-            } else {
-                $slugPath = str_replace('/{_locale}', '', $slugPath);
-            }
-        }
-
-        $slugDefaults = [
-            '_controller' => SlugController::class . '::slug',
-            'preview' => false,
-            'url' => '',
-            '_locale' => $locale ?: $this->getDefaultLocale(),
-        ];
-        $slugRequirements = [
-            'url' => $this->getSlugPattern(),
-        ];
-
-        return [
-            'path' => $slugPath,
-            'defaults' => $slugDefaults,
-            'requirements' => $slugRequirements,
-        ];
+        return $this->buildRouteParameters($this->adjustPath($this->getRoutePattern()), false, $locale, $addLocale);
     }
 
     protected function adjustPath(string $path): string
@@ -229,9 +194,14 @@ class SlugRouter implements RouterInterface
         return '/{_locale}' . str_replace('/{_locale}', '', $path);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function getRouteConfig(): array
     {
-        return $this->container->getParameter('hgabka_node.route_config');
+        $config = $this->container?->getParameter('hgabka_node.route_config');
+
+        return is_array($config) ? $config : [];
     }
 
     protected function getRoutePattern(): string
@@ -258,6 +228,9 @@ class SlugRouter implements RouterInterface
         return $this->slugPattern;
     }
 
+    /**
+     * @param array<string, mixed> $parameters
+     */
     protected function addRoute(string $name, array $parameters = []): void
     {
         $this->routeCollection->add(
@@ -270,6 +243,9 @@ class SlugRouter implements RouterInterface
         );
     }
 
+    /**
+     * @param array<string, mixed> $matchResult
+     */
     protected function getNodeTranslation(array $matchResult): ?NodeTranslation
     {
         // The route matches, now check if it actually exists (needed for proper chain router chaining!)
@@ -286,16 +262,18 @@ class SlugRouter implements RouterInterface
 
     protected function getNodeTranslationRepository(): NodeTranslationRepository
     {
-        $em = $this->container->get('doctrine.orm.entity_manager');
-
-        // @var NodeTranslationRepository $nodeTranslationRepo
-        $nodeTranslationRepo = $em->getRepository(
-            NodeTranslation::class
-        );
+        $em = $this->container?->get('doctrine.orm.entity_manager');
+        $nodeTranslationRepo = $em instanceof EntityManagerInterface ? $em->getRepository(NodeTranslation::class) : null;
+        if (!$nodeTranslationRepo instanceof NodeTranslationRepository) {
+            throw new LogicException('The slug router needs the ORM entity manager and the NodeTranslationRepository');
+        }
 
         return $nodeTranslationRepo;
     }
 
+    /**
+     * @param list<string> $locales
+     */
     protected function getEscapedLocales(array $locales): string
     {
         $escapedLocales = [];
@@ -304,5 +282,28 @@ class SlugRouter implements RouterInterface
         }
 
         return implode('|', $escapedLocales);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function buildRouteParameters(string $path, bool $preview, ?string $locale, bool $addLocale): array
+    {
+        if ($locale) {
+            $path = $addLocale ? '/' . $locale . str_replace('/{_locale}', '', $path) : str_replace('/{_locale}', '', $path);
+        }
+
+        return [
+            'path' => $path,
+            'defaults' => [
+                '_controller' => SlugController::class . '::slug',
+                'preview' => $preview,
+                'url' => '',
+                '_locale' => $locale ?: $this->getDefaultLocale(),
+            ],
+            'requirements' => [
+                'url' => $this->getSlugPattern(),
+            ],
+        ];
     }
 }

@@ -15,24 +15,27 @@ use function is_string;
 
 class PagesConfiguration
 {
-    private $configuration;
-
-    public function __construct($configuration)
+    /**
+     * @param array<string, array<string, mixed>> $configuration The page configuration by the page class
+     */
+    public function __construct(private array $configuration)
     {
-        $this->configuration = $configuration;
     }
 
-    public function getName($refName): mixed
+    public function getName(object|string $refName): mixed
     {
-        return $this->getValue($refName, 'name', substr($refName, strrpos($refName, '\\') + 1));
+        $class = is_object($refName) ? ClassLookup::getClass($refName) : $refName;
+        $position = strrpos($class, '\\');
+
+        return $this->getValue($refName, 'name', false === $position ? $class : substr($class, $position + 1));
     }
 
-    public function getIcon($refName): mixed
+    public function getIcon(object|string $refName): mixed
     {
         return $this->getValue($refName, 'icon');
     }
 
-    public function isHiddenFromTree($refName): mixed
+    public function isHiddenFromTree(object|string $refName): mixed
     {
         return $this->getValue($refName, 'hidden_from_tree', static function ($page) {
             // @noinspection PhpDeprecationInspection
@@ -40,23 +43,22 @@ class PagesConfiguration
         });
     }
 
-    public function isIndexable($refName): mixed
+    public function isIndexable(object|string $refName): mixed
     {
         return $this->getValue($refName, 'indexable', static function ($page) {
-            // @var IndexableInterface $page
-            return false === $page instanceof IndexableInterface || $page->isIndexable();
+            // the search bundle is optional
+            return false === $page instanceof IndexableInterface || $page->isIndexable(); // @phpstan-ignore class.notFound, class.notFound
         });
     }
 
-    public function getSearchType($refName): mixed
+    public function getSearchType(object|string $refName): mixed
     {
         return $this->getValue($refName, 'search_type', static function ($page) {
-            // @noinspection PhpDeprecationInspection
-            return $page instanceof SearchTypeInterface ? $page->getSearchType() : (is_object($page) ? ClassLookup::getClass($page) : false);
+            return is_object($page) ? ClassLookup::getClass($page) : false;
         });
     }
 
-    public function isStructureNode($refName): mixed
+    public function isStructureNode(object|string $refName): mixed
     {
         return $this->getValue($refName, 'structure_node', static function ($page) {
             // @noinspection PhpDeprecationInspection
@@ -64,7 +66,10 @@ class PagesConfiguration
         });
     }
 
-    public function getPossibleChildTypes($refName): array
+    /**
+     * @return array<array<string, mixed>>
+     */
+    public function getPossibleChildTypes(object|string $refName): array
     {
         $types = $this->getValue($refName, 'allowed_children', static function ($page) {
             // @noinspection PhpDeprecationInspection
@@ -76,7 +81,7 @@ class PagesConfiguration
         }, $types);
     }
 
-    public function isHomePage($refName): mixed
+    public function isHomePage(object|string $refName): mixed
     {
         return $this->getValue($refName, 'is_homepage', static function ($page) {
             // @noinspection PhpDeprecationInspection
@@ -85,7 +90,7 @@ class PagesConfiguration
     }
 
     /**
-     * @return mixed[]
+     * @return array<string, mixed>
      */
     public function getHomepageTypes(): array
     {

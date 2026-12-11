@@ -3,6 +3,7 @@
 namespace Hgabka\NodeBundle\Helper\Menu;
 
 use Doctrine\ORM\EntityManager;
+use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeVersion;
 use Hgabka\NodeBundle\Entity\QueuedNodeTranslationAction;
 use Hgabka\NodeBundle\Event\ConfigureActionMenuEvent;
@@ -12,6 +13,7 @@ use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
 use Knp\Menu\FactoryInterface;
 use Knp\Menu\ItemInterface;
+use Sonata\AdminBundle\Admin\AdminInterface;
 use Sonata\AdminBundle\Admin\Pool;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\RouterInterface;
@@ -22,7 +24,8 @@ use function count;
 
 class ActionsMenuBuilder
 {
-    protected ?\Sonata\AdminBundle\Admin\AdminInterface $nodeAdmin = null;
+    /** @var null|AdminInterface<Node> */
+    protected ?AdminInterface $nodeAdmin = null;
 
     private ?NodeVersion $activeNodeVersion = null;
 
@@ -45,7 +48,9 @@ class ActionsMenuBuilder
         protected RequestStack $requestStack,
         private bool $showDuplicateWithChildren = false,
     ) {
-        $this->nodeAdmin = $adminPool->getAdminByAdminCode('hgabka_node.admin.node');
+        /** @var AdminInterface<Node> $nodeAdmin */
+        $nodeAdmin = $adminPool->getAdminByAdminCode('hgabka_node.admin.node');
+        $this->nodeAdmin = $nodeAdmin;
     }
 
     public function createSubActionsMenu(): ItemInterface

@@ -11,6 +11,8 @@ use Hgabka\NodeBundle\Entity\NodeVersion;
 use Hgabka\UtilsBundle\Helper\ClassLookup;
 use InvalidArgumentException;
 use SortDirection;
+use Stringable;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
  * NodeRepository.
@@ -19,10 +21,13 @@ use SortDirection;
  */
 class NodeTranslationRepository extends EntityRepository
 {
+    /** @var array<int, array<string, null|NodeTranslation>> */
     protected array $nodeTranslationsByNode = [];
 
+    /** @var array<string, array<string, null|NodeTranslation>> */
     protected array $nodeTranslationsByLanguageAndInternalName = [];
 
+    /** @var array<string, list<NodeTranslation>> */
     protected array $nodeTranslationsByRefEntityName = [];
 
     /**
@@ -139,9 +144,9 @@ class NodeTranslationRepository extends EntityRepository
      * @param string $lang (optional, if not specified all languages will be
      *                     returned)
      *
-     * @return array
+     * @return list<NodeTranslation>
      */
-    public function getOnlineChildren(Node $parent, ?string $lang = null): mixed
+    public function getOnlineChildren(Node $parent, ?string $lang = null): array
     {
         return $this->getOnlineChildrenQueryBuilder($parent, $lang)
             ->getQuery()->getResult();
@@ -194,7 +199,7 @@ class NodeTranslationRepository extends EntityRepository
      * @param Node            $rootNode       Optional Root node of the tree you
      *                                        wish to use
      *
-     * @return array
+     * @return list<NodeTranslation>
      */
     public function getAllNodeTranslationsForUrl(
         ?string $urlSlug,
@@ -202,7 +207,7 @@ class NodeTranslationRepository extends EntityRepository
         bool $includeDeleted = false,
         ?NodeTranslation $toExclude = null,
         ?Node $rootNode = null,
-    ): mixed {
+    ): array {
         $qb = $this->createQueryBuilder('b')
             ->select('b', 'v')
             ->innerJoin('b.node', 'n', 'WITH', 'b.node = n.id')
@@ -299,8 +304,8 @@ class NodeTranslationRepository extends EntityRepository
     /**
      * Create a node translation for a given node.
      *
-     * @param string $lang  The locale
-     * @param object $owner The user
+     * @param string                               $lang  The locale
+     * @param null|string|Stringable|UserInterface $owner The user
      *
      * @throws InvalidArgumentException
      */
@@ -308,7 +313,7 @@ class NodeTranslationRepository extends EntityRepository
         HasNodeInterface $hasNode,
         string $lang,
         Node $node,
-        object $owner,
+        Stringable|string|UserInterface|null $owner,
     ): NodeTranslation {
         $em = $this->getEntityManager();
         $className = ClassLookup::getClass($hasNode);
@@ -346,8 +351,8 @@ class NodeTranslationRepository extends EntityRepository
     /**
      * Add a draft node version for a given node.
      *
-     * @param string $lang  The locale
-     * @param object $owner The user
+     * @param string                               $lang  The locale
+     * @param null|string|Stringable|UserInterface $owner The user
      *
      * @throws InvalidArgumentException
      *
@@ -357,7 +362,7 @@ class NodeTranslationRepository extends EntityRepository
         HasNodeInterface $hasNode,
         string $lang,
         Node $node,
-        object $owner,
+        Stringable|string|UserInterface|null $owner,
     ): ?object {
         $em = $this->getEntityManager();
         $className = ClassLookup::getClass($hasNode);
@@ -447,14 +452,11 @@ class NodeTranslationRepository extends EntityRepository
      *
      * It'll only return the latest version. It'll also hide deleted & offline
      * nodes.
-     *
-     * @param mixed $language
-     * @param mixed $internalName
      */
     public function getNodeTranslationByLanguageAndInternalName(
-        $language,
-        $internalName,
-    ) {
+        string $language,
+        string $internalName,
+    ): ?NodeTranslation {
         if (!array_key_exists($internalName, $this->nodeTranslationsByLanguageAndInternalName)
             || !array_key_exists($language, $this->nodeTranslationsByLanguageAndInternalName[$internalName])
         ) {
@@ -486,7 +488,10 @@ class NodeTranslationRepository extends EntityRepository
         return $this->nodeTranslationsByLanguageAndInternalName[$internalName][$language];
     }
 
-    public function getAllNodeTranslationsByRefEntityName($refEntityName)
+    /**
+     * @return list<NodeTranslation>
+     */
+    public function getAllNodeTranslationsByRefEntityName(string $refEntityName): array
     {
         if (!array_key_exists($refEntityName, $this->nodeTranslationsByRefEntityName)) {
             $qb = $this->createQueryBuilder('nt')
@@ -502,7 +507,7 @@ class NodeTranslationRepository extends EntityRepository
         return $this->nodeTranslationsByRefEntityName[$refEntityName];
     }
 
-    public function getParentNodeTranslation(NodeTranslation $nodeTranslation)
+    public function getParentNodeTranslation(NodeTranslation $nodeTranslation): ?NodeTranslation
     {
         $parent = $nodeTranslation->getNode()->getParent();
         if (null === $parent) {

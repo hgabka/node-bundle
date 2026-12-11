@@ -16,7 +16,7 @@ trait URLValidator
      */
     public function isEmailAddress($link): bool
     {
-        return filter_var($link, FILTER_VALIDATE_EMAIL);
+        return false !== filter_var($link, FILTER_VALIDATE_EMAIL);
     }
 
     /**

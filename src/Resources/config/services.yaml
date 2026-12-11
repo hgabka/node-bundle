@@ -20,7 +20,7 @@ services:
 
     hgabka_node.nodetranslation.listener:
         class: Hgabka\NodeBundle\EventListener\NodeTranslationListener
-        arguments: ['@request_stack', '@hgabka_utils.logger' , '@hgabka_utils.slugifier', '@hgabka_utils.hgabka_utils', '@hgabka_node.pages_configuration']
+        arguments: ['@request_stack', '@hgabka_utils.logger' , '@hgabka_utils.slugifier', '@hgabka_node.pages_configuration']
         tags:
             - { name: 'doctrine.event_listener', event: 'onFlush', method: 'onFlush' }
             - { name: 'doctrine.event_listener', event: 'postFlush', method: 'postFlush' }
@@ -183,7 +183,7 @@ services:
 
     Hgabka\NodeBundle\Helper\NodeMenu:
         public: true
-        arguments: ['@doctrine.orm.entity_manager', '@security.token_storage', '@hgabka_utils.acl.helper', '@hgabka_utils.hgabka_utils']
+        arguments: ['@doctrine.orm.entity_manager', '@security.token_storage', '@hgabka_utils.acl.helper']
 
     hgabka_node.node_menu:
         alias: Hgabka\NodeBundle\Helper\NodeMenu
@@ -200,8 +200,6 @@ services:
             - '@doctrine.orm.entity_manager'
             - '@router'
             - '@logger'
-            - '@request_stack'
-            - '@hgabka_utils.hgabka_utils'
 
     Hgabka\NodeBundle\Controller\UrlReplaceController:
         autoconfigure: true

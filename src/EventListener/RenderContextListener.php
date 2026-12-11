@@ -5,6 +5,7 @@ namespace Hgabka\NodeBundle\EventListener;
 use ArrayObject;
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\NodeBundle\Entity\NodeVersion;
+use Hgabka\UtilsBundle\Helper\RequestHelper;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ViewEvent;
 use Twig\Environment;
@@ -37,8 +38,8 @@ readonly class RenderContextListener
             $nodeMenu = $request->attributes->get('_nodeMenu');
             $parameters = $request->attributes->get('_renderContext');
 
-            if (true === \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'preview')) {
-                $version = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'version');
+            if (true === RequestHelper::get($request, 'preview')) {
+                $version = RequestHelper::get($request, 'version');
                 if (!empty($version) && is_numeric($version)) {
                     $nodeVersion = $this->em->getRepository(NodeVersion::class)->find($version);
                     if (null !== $nodeVersion) {

@@ -14,7 +14,6 @@ use Hgabka\NodeBundle\Entity\NodeVersion;
 use Hgabka\NodeBundle\Helper\PagesConfiguration;
 use Hgabka\NodeBundle\Repository\NodeTranslationRepository;
 use Hgabka\UtilsBundle\FlashMessages\FlashTypes;
-use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Hgabka\UtilsBundle\Helper\SlugifierInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -31,13 +30,13 @@ use function count;
  */
 class NodeTranslationListener
 {
+    /** @var list<NodeTranslation> */
     private array $nodeTranslations = [];
 
     public function __construct(
         private RequestStack $requestStack,
         private readonly LoggerInterface $logger,
         private readonly SlugifierInterface $slugifier,
-        private readonly HgabkaUtils $hgabkaUtils,
         private readonly PagesConfiguration $pagesConfiguration,
     ) {
     }
@@ -94,34 +93,32 @@ class NodeTranslationListener
         $em = $args->getObjectManager();
 
         foreach ($this->nodeTranslations as $entity) {
-            if ($entity instanceof NodeTranslation) {
-                $publicNodeVersion = $entity->getPublicNodeVersion();
+            $publicNodeVersion = $entity->getPublicNodeVersion();
 
-                /** @var NodeVersion $publicNodeVersion */
-                $publicNode = $publicNodeVersion->getRef($em);
+            /** @var NodeVersion $publicNodeVersion */
+            $publicNode = $publicNodeVersion->getRef($em);
 
-                // Do nothing for StructureNode objects, skip
-                if ($publicNode instanceof HasNodeInterface && $publicNode->isStructureNode()
-                ) {
-                    if (!empty($entity->getSlug())) {
-                        $entity->setSlug('')->setUrl($entity->getFullSlug());
-                        $em->persist($entity);
-                        $em->flush();
-
-                        $this->updateNodeChildren($entity, $em);
-                    }
-
-                    continue;
-                }
-
-                $entity = $this->updateUrl($entity, $em);
-
-                if (false !== $entity) {
+            // Do nothing for StructureNode objects, skip
+            if ($publicNode instanceof HasNodeInterface && $publicNode->isStructureNode()
+            ) {
+                if (!empty($entity->getSlug())) {
+                    $entity->setSlug('')->setUrl($entity->getFullSlug());
                     $em->persist($entity);
                     $em->flush();
 
                     $this->updateNodeChildren($entity, $em);
                 }
+
+                continue;
+            }
+
+            $entity = $this->updateUrl($entity, $em);
+
+            if (false !== $entity) {
+                $em->persist($entity);
+                $em->flush();
+
+                $this->updateNodeChildren($entity, $em);
             }
         }
     }
@@ -130,7 +127,7 @@ class NodeTranslationListener
     {
         try {
             return $this->requestStack->getSession();
-        } catch (Throwable $e) {
+        } catch (Throwable) {
             return null;
         }
     }
@@ -202,10 +199,10 @@ class NodeTranslationListener
      *
      * @param EntityManagerInterface $em The entity manager
      *
-     * @return bool|NodeTranslation returns the node when all is well because
-     *                              it has to be saved
+     * @return false|NodeTranslation returns the node when all is well because
+     *                               it has to be saved
      */
-    private function updateUrl(NodeTranslation $nodeTranslation, EntityManagerInterface $em): bool|NodeTranslation
+    private function updateUrl(NodeTranslation $nodeTranslation, EntityManagerInterface $em): false|NodeTranslation
     {
         $result = $this->ensureUniqueUrl($nodeTranslation, $em);
 
@@ -242,10 +239,10 @@ class NodeTranslationListener
      * [1] For all languages for now. The issue is that we need a way to know
      * if a node's URL is prepended with the language or not. For now both
      * scenarios are possible so we check for all languages.
-     * @param NodeTranslation        &$translation Reference to the NodeTranslation.
-     *                                             This is modified in place.
-     * @param EntityManagerInterface $em           The entity manager
-     * @param array                  $flashes      The flash messages array
+     * @param NodeTranslation          &$translation Reference to the NodeTranslation.
+     *                                               This is modified in place.
+     * @param EntityManagerInterface   $em           The entity manager
+     * @param array<int|string, mixed> $flashes      The flash messages array
      */
     private function ensureUniqueUrl(
         NodeTranslation &$translation,
@@ -254,10 +251,8 @@ class NodeTranslationListener
     ): bool {
         // Can't use GetRef here yet since the NodeVersions aren't loaded yet for some reason.
         $nodeVersion = $translation->getPublicNodeVersion();
-        $page = $em->getRepository($nodeVersion->getRefEntityName())
-                   ->find($nodeVersion->getRefId())
-        ;
-        $isStructureNode = $page->isStructureNode();
+        $page = $nodeVersion->getRef($em);
+        $isStructureNode = $page?->isStructureNode() ?? false;
 
         // If it's a StructureNode the slug and url should be empty.
         if ($isStructureNode) {

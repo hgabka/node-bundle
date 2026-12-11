@@ -51,10 +51,11 @@ class NodeTranslation implements EntityInterface
     #[ORM\JoinColumn(name: 'public_node_version_id', referencedColumnName: 'id')]
     protected ?NodeVersion $publicNodeVersion = null;
 
+    /** @var Collection<int, NodeVersion> */
     #[ORM\OneToMany(targetEntity: NodeVersion::class, mappedBy: 'nodeTranslation')]
     #[ORM\OrderBy(['created' => SortDirection::Ascending])]
     #[Assert\Valid]
-    protected Collection|array|null $nodeVersions = null;
+    protected Collection $nodeVersions;
 
     #[ORM\Column(name: 'weight', type: 'smallint', nullable: true)]
     protected ?int $weight = null;
@@ -197,14 +198,20 @@ class NodeTranslation implements EntityInterface
         return $this->getNodeVersion('draft');
     }
 
-    public function getNodeVersions(): Collection|array|null
+    /**
+     * @return Collection<int, NodeVersion>
+     */
+    public function getNodeVersions(): Collection
     {
         return $this->nodeVersions;
     }
 
+    /**
+     * @param null|Collection<int, NodeVersion>|list<NodeVersion> $nodeVersions
+     */
     public function setNodeVersions(Collection|array|null $nodeVersions): self
     {
-        $this->nodeVersions = $nodeVersions;
+        $this->nodeVersions = $nodeVersions instanceof Collection ? $nodeVersions : new ArrayCollection($nodeVersions ?? []);
 
         return $this;
     }
@@ -250,13 +257,16 @@ class NodeTranslation implements EntityInterface
     /**
      * @param ObjectManager $em The entity manager
      *
-     * @return null|object
+     * @return null|HasNodeInterface
      */
-    public function getRef(ObjectManager $em, string $type = 'public'): mixed
+    public function getRef(ObjectManager $em, string $type = 'public'): ?HasNodeInterface
     {
         $nodeVersion = $this->getNodeVersion($type);
-        if ($nodeVersion) {
-            return $em->getRepository($nodeVersion->getRefEntityName())->find($nodeVersion->getRefId());
+        $refEntityName = $nodeVersion?->getRefEntityName();
+        if (null !== $refEntityName && class_exists($refEntityName)) {
+            $page = $em->getRepository($refEntityName)->find($nodeVersion->getRefId());
+
+            return $page instanceof HasNodeInterface ? $page : null;
         }
 
         return null;

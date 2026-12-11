@@ -31,11 +31,13 @@ readonly class NodeSearcher
      * 'hu'
      * );
      *
-     * @param string            $search          - a keresett szöveg
-     * @param array             $pageClasses     - a keresendő oldalosztályok és a mezők, amelyben a keresés keressen
-     * @param array             $pagepartClasses - a keresendő oldalelem típusok  és a mezők, amelyben a keresés keressen
-     * @param null|Node         $rootNode        - csak ezen node alatt keressen, ha null, akkor minden node jöhet
-     * @param null|false|string $lang            - csak ezen nyelvű változatokban keres, ha null, akkor az aktuális nyelv lesz, ha más üres érték, akkor nincs nyelvi megkötés
+     * @param string                             $search          - a keresett szöveg
+     * @param array<string, list<string>|string> $pageClasses     - a keresendő oldalosztályok és a mezők, amelyben a keresés keressen
+     * @param array<string, list<string>|string> $pagepartClasses - a keresendő oldalelem típusok  és a mezők, amelyben a keresés keressen
+     * @param null|Node                          $rootNode        - csak ezen node alatt keressen, ha null, akkor minden node jöhet
+     * @param null|false|string                  $lang            - csak ezen nyelvű változatokban keres, ha null, akkor az aktuális nyelv lesz, ha más üres érték, akkor nincs nyelvi megkötés
+     *
+     * @return array<int|string, array<string, mixed>>
      */
     public function search(string $search, array $pageClasses = [], array $pagepartClasses = [], ?Node $rootNode = null, false|string|null $lang = null): array
     {
@@ -204,6 +206,9 @@ readonly class NodeSearcher
         return $ret;
     }
 
+    /**
+     * @return array<string, list<string>>
+     */
     public function getAllPageClasses(): array
     {
         $res =
@@ -233,6 +238,9 @@ readonly class NodeSearcher
         return $classes;
     }
 
+    /**
+     * @return array<string, list<string>>
+     */
     public function getAllPagePartClasses(): array
     {
         $res =
@@ -262,20 +270,21 @@ readonly class NodeSearcher
         return $classes;
     }
 
+    /**
+     * @return list<string>
+     */
     protected function getEntityTextFields(string $class): array
     {
         $textFields = [];
-        $md = $this->doctrine->getClassMetadata($class);
+        if (!class_exists($class)) {
+            return $textFields;
+        }
 
-        if ($md) {
-            if (!empty($fields = $md->fieldMappings)) {
-                foreach ($fields as $name => $fieldData) {
-                    $type = $fieldData['type'] ?? null;
+        foreach ($this->doctrine->getClassMetadata($class)->fieldMappings as $name => $fieldData) {
+            $type = $fieldData['type'] ?? null;
 
-                    if (null !== $type && in_array($type, ['integer', 'string', 'text', 'json', 'blob', 'json_array', 'array', 'simple_array'], true)) {
-                        $textFields[] = $name;
-                    }
-                }
+            if (null !== $type && in_array($type, ['integer', 'string', 'text', 'json', 'blob', 'json_array', 'array', 'simple_array'], true)) {
+                $textFields[] = $name;
             }
         }
 

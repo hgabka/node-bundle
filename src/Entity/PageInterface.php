@@ -17,5 +17,10 @@ interface PageInterface extends HasNodeInterface
      *
      * @return RedirectResponse|void
      */
+    /**
+     * @param ServiceLocator<object> $container
+     *
+     * @return null|RedirectResponse|void
+     */
     public function service(ServiceLocator $container, Request $request, RenderContext $context);
 }

@@ -3,6 +3,7 @@
 namespace Hgabka\NodeBundle\Controller;
 
 use Hgabka\NodeBundle\Helper\URLHelper;
+use Hgabka\UtilsBundle\Helper\RequestHelper;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
@@ -21,7 +22,7 @@ readonly class UrlReplaceController
     {
         $response = new JsonResponse();
 
-        $response->setData(['text' => $this->urlHelper->replaceUrl(\Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'text'))]);
+        $response->setData(['text' => $this->urlHelper->replaceUrl(RequestHelper::get($request, 'text'))]);
 
         return $response;
     }

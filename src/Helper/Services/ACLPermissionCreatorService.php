@@ -3,6 +3,7 @@
 namespace Hgabka\NodeBundle\Helper\Services;
 
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\MaskBuilder;
+use LogicException;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\Security\Acl\Domain\RoleSecurityIdentity;
 use Symfony\Component\Security\Acl\Exception\AclNotFoundException;
@@ -14,20 +15,18 @@ use Symfony\Component\Security\Acl\Model\ObjectIdentityRetrievalStrategyInterfac
  */
 class ACLPermissionCreatorService
 {
-    // @var MutableAclProviderInterface $aclProvider
-    protected $aclProvider;
+    protected ?MutableAclProviderInterface $aclProvider = null;
 
-    // @var ObjectIdentityRetrievalStrategyInterface $oidStrategy
-    protected $oidStrategy;
+    protected ?ObjectIdentityRetrievalStrategyInterface $oidStrategy = null;
 
     protected ?string $publicAccessRole = null;
 
-    public function setAclProvider($aclProvider): void
+    public function setAclProvider(MutableAclProviderInterface $aclProvider): void
     {
         $this->aclProvider = $aclProvider;
     }
 
-    public function setObjectIdentityRetrievalStrategy($oidStrategy): void
+    public function setObjectIdentityRetrievalStrategy(ObjectIdentityRetrievalStrategyInterface $oidStrategy): void
     {
         $this->oidStrategy = $oidStrategy;
     }
@@ -50,29 +49,40 @@ class ACLPermissionCreatorService
      */
     public function setContainer(?ContainerInterface $container = null): void
     {
-        $this->setAclProvider($container->get('security.acl.provider'));
-        $this->setObjectIdentityRetrievalStrategy($container->get('security.acl.object_identity_retrieval_strategy'));
+        $aclProvider = $container?->get('security.acl.provider');
+        if ($aclProvider instanceof MutableAclProviderInterface) {
+            $this->setAclProvider($aclProvider);
+        }
+        $oidStrategy = $container?->get('security.acl.object_identity_retrieval_strategy');
+        if ($oidStrategy instanceof ObjectIdentityRetrievalStrategyInterface) {
+            $this->setObjectIdentityRetrievalStrategy($oidStrategy);
+        }
     }
 
     /**
-     * Create ACL permissions for an object
+     * Create ACL permissions for an object.
+     *
+     * @throws LogicException when the ACL provider or the object identity retrieval strategy was not set
      */
     public function createPermission(object $object): void
     {
         $aclProvider = $this->aclProvider;
 
         $oidStrategy = $this->oidStrategy;
+        if (null === $aclProvider || null === $oidStrategy) {
+            throw new LogicException('The ACL provider and the object identity retrieval strategy are needed to create permissions');
+        }
 
         $objectIdentity = $oidStrategy->getObjectIdentity($object);
 
         try {
             $aclProvider->deleteAcl($objectIdentity);
-        } catch (AclNotFoundException $e) {
+        } catch (AclNotFoundException) {
             // Don't fail when the ACL didn't exist yet.
         }
         $acl = $aclProvider->createAcl($objectIdentity);
 
-        $securityIdentity = new RoleSecurityIdentity($this->publicAccessRole);
+        $securityIdentity = new RoleSecurityIdentity((string) $this->publicAccessRole);
         $acl->insertObjectAce($securityIdentity, MaskBuilder::MASK_VIEW);
 
         $securityIdentity = new RoleSecurityIdentity('ROLE_ADMIN');

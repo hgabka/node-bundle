@@ -6,6 +6,9 @@ use Hgabka\NodeBundle\Form\Type\URLChooserType;
 use Hgabka\NodeBundle\Validation\URLValidator;
 use Symfony\Component\Form\DataTransformerInterface;
 
+/**
+ * @implements DataTransformerInterface<null|string, array<string, mixed>>
+ */
 class URLChooserToLinkTransformer implements DataTransformerInterface
 {
     use URLValidator;
@@ -14,7 +17,7 @@ class URLChooserToLinkTransformer implements DataTransformerInterface
     {
     }
 
-    public function transform($value): mixed
+    public function transform(mixed $value): mixed
     {
         if (!$this->improvedUrlChooser) {
             return [

@@ -31,6 +31,9 @@ readonly class NodeVersionLockHelper
         return false;
     }
 
+    /**
+     * @return null|list<null|string>
+     */
     public function getUsersWithNodeVersionLock(NodeTranslation $nodeTranslation, bool $isPublicNodeVersion, ?UserInterface $userToExclude = null): ?array
     {
         return array_reduce(
@@ -46,8 +49,7 @@ readonly class NodeVersionLockHelper
 
     protected function removeExpiredLocks(NodeTranslation $nodeTranslation): void
     {
-        $threshold = $this->params->get('hg_node.lock_threshold');
-        $locks = $this->objectManager->getRepository(NodeVersionLock::class)->getExpiredLocks($nodeTranslation, $threshold);
+        $locks = $this->objectManager->getRepository(NodeVersionLock::class)->getExpiredLocks($nodeTranslation, $this->getLockThreshold());
         foreach ($locks as $lock) {
             $this->objectManager->remove($lock);
         }
@@ -82,10 +84,16 @@ readonly class NodeVersionLockHelper
      */
     protected function getNodeVersionLocksByNodeTranslation(NodeTranslation $nodeTranslation, ?bool $isPublicVersion, ?UserInterface $userToExclude = null): array
     {
-        $threshold = $this->params->get('hg_node.lock_threshold');
         /** @var NodeVersionLockRepository $objectRepository */
         $objectRepository = $this->objectManager->getRepository(NodeVersionLock::class);
 
-        return $objectRepository->getLocksForNodeTranslation($nodeTranslation, $isPublicVersion, $threshold, $userToExclude);
+        return $objectRepository->getLocksForNodeTranslation($nodeTranslation, $isPublicVersion, $this->getLockThreshold(), $userToExclude);
+    }
+
+    private function getLockThreshold(): ?int
+    {
+        $threshold = $this->params->get('hg_node.lock_threshold');
+
+        return is_numeric($threshold) ? (int) $threshold : null;
     }
 }

@@ -21,6 +21,22 @@ class NodeTest extends TestCase
         return (new NodeTranslation())->setLang($lang)->setOnline($online);
     }
 
+    public function testCollectionsCanBeSetFromArraysAndNull(): void
+    {
+        $child = $this->node(2);
+        $translation = $this->translation('hu', true);
+
+        $node = $this->node(1)->setChildren([$child])->setNodeTranslations([$translation]);
+
+        $this->assertSame([$child], $node->getChildren()->getValues());
+        $this->assertSame([$translation], $node->getNodeTranslations(true)->getValues());
+
+        $node->setChildren(null)->setNodeTranslations(null);
+
+        $this->assertCount(0, $node->getChildren());
+        $this->assertCount(0, $node->getNodeTranslations(true));
+    }
+
     public function testNewNodeDefaults(): void
     {
         $node = $this->node(1);

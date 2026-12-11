@@ -15,10 +15,13 @@ interface HasNodeInterface extends EntityInterface
 
     public function getParent(): ?self;
 
-    public function setParent(?self $hasNode): self;
+    public function setParent(?self $parent): self;
 
     public function getDefaultAdminType(): ?string;
 
+    /**
+     * @return array<array<string, mixed>>
+     */
     public function getPossibleChildTypes(): array;
 
     /**

@@ -25,6 +25,14 @@ class PagesConfigurationTest extends TestCase
         $this->assertTrue($config->isHomePage(HomePage::class));
     }
 
+    public function testTheDefaultNameOfAClassWithoutNamespaceIsTheWholeName(): void
+    {
+        $config = new PagesConfiguration([]);
+
+        $this->assertSame('stdClass', $config->getName(\stdClass::class));
+        $this->assertSame('ContentPage', $config->getName(new ContentPage()));
+    }
+
     public function testConfiguredValuesOverrideTheDefaults(): void
     {
         $config = new PagesConfiguration([

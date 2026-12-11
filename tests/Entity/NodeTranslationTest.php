@@ -30,6 +30,18 @@ class NodeTranslationTest extends TestCase
         $this->assertSame(NodeTranslationAdminType::class, $translation->getDefaultAdminType());
     }
 
+    public function testNodeVersionsCanBeSetFromArraysAndNull(): void
+    {
+        $version = new NodeVersion();
+        $translation = new NodeTranslation();
+
+        $translation->setNodeVersions([$version]);
+        $this->assertSame([$version], $translation->getNodeVersions()->getValues());
+
+        $translation->setNodeVersions(null);
+        $this->assertCount(0, $translation->getNodeVersions());
+    }
+
     public function testSlugPartOfARootNodeIsItsOwnSlug(): void
     {
         $node = (new Node())->setId(1);

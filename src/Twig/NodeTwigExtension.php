@@ -30,7 +30,7 @@ class NodeTwigExtension extends AbstractExtension
     /**
      * Returns a list of functions to add to the existing list.
      *
-     * @return array An array of functions
+     * @return list<TwigFunction> An array of functions
      */
     public function getFunctions(): array
     {
@@ -154,9 +154,9 @@ class NodeTwigExtension extends AbstractExtension
     }
 
     /**
-     * @param string $internalName Internal name of the node
-     * @param array  $parameters   (optional) extra parameters
-     * @param bool   $relative     (optional) return relative path?
+     * @param string               $internalName Internal name of the node
+     * @param array<string, mixed> $parameters   (optional) extra parameters
+     * @param bool                 $relative     (optional) return relative path?
      */
     public function getPathByInternalName(string $internalName, ?string $locale = null, array $parameters = [], bool $relative = false): string
     {
@@ -164,9 +164,9 @@ class NodeTwigExtension extends AbstractExtension
     }
 
     /**
-     * @param string $internalName   Internal name of the node
-     * @param array  $parameters     (optional) extra parameters
-     * @param bool   $schemeRelative (optional) return relative scheme?
+     * @param string               $internalName   Internal name of the node
+     * @param array<string, mixed> $parameters     (optional) extra parameters
+     * @param bool                 $schemeRelative (optional) return relative scheme?
      */
     public function getUrlByInternalName(string $internalName, ?string $locale = null, array $parameters = [], bool $schemeRelative = false): string
     {
@@ -174,8 +174,8 @@ class NodeTwigExtension extends AbstractExtension
     }
 
     /**
-     * @param array $parameters (optional) extra parameters
-     * @param bool  $relative   (optional) return relative path?
+     * @param array<string, mixed> $parameters (optional) extra parameters
+     * @param bool                 $relative   (optional) return relative path?
      */
     public function getPathByNodeTranslation(NodeTranslation $nodeTranslation, array $parameters = [], bool $relative = false): string
     {
@@ -183,8 +183,8 @@ class NodeTwigExtension extends AbstractExtension
     }
 
     /**
-     * @param array $parameters (optional) extra parameters
-     * @param bool  $relative   (optional) return relative path?
+     * @param array<string, mixed> $parameters (optional) extra parameters
+     * @param bool                 $relative   (optional) return relative path?
      */
     public function getUrlByNodeTranslation(NodeTranslation $nodeTranslation, array $parameters = [], bool $relative = false): string
     {
@@ -192,8 +192,8 @@ class NodeTwigExtension extends AbstractExtension
     }
 
     /**
-     * @param array $parameters (optional) extra parameters
-     * @param bool  $relative   (optional) return relative path?
+     * @param array<string, mixed> $parameters (optional) extra parameters
+     * @param bool                 $relative   (optional) return relative path?
      */
     public function getPathByNode(Node $node, ?string $locale = null, array $parameters = [], bool $relative = false): ?string
     {
@@ -201,8 +201,8 @@ class NodeTwigExtension extends AbstractExtension
     }
 
     /**
-     * @param array $parameters (optional) extra parameters
-     * @param bool  $relative   (optional) return relative path?
+     * @param array<string, mixed> $parameters (optional) extra parameters
+     * @param bool                 $relative   (optional) return relative path?
      */
     public function getUrlByNode(Node $node, ?string $locale = null, array $parameters = [], bool $relative = false): ?string
     {
@@ -210,8 +210,8 @@ class NodeTwigExtension extends AbstractExtension
     }
 
     /**
-     * @param array $parameters (optional) extra parameters
-     * @param bool  $relative   (optional) return relative path?
+     * @param array<string, mixed> $parameters (optional) extra parameters
+     * @param bool                 $relative   (optional) return relative path?
      */
     public function getPathByPage(PageInterface $page, array $parameters = [], bool $relative = false): ?string
     {
@@ -219,8 +219,8 @@ class NodeTwigExtension extends AbstractExtension
     }
 
     /**
-     * @param array $parameters (optional) extra parameters
-     * @param bool  $relative   (optional) return relative path?
+     * @param array<string, mixed> $parameters (optional) extra parameters
+     * @param bool                 $relative   (optional) return relative path?
      */
     public function getUrlByPage(PageInterface $page, array $parameters = [], bool $relative = false): ?string
     {
@@ -242,17 +242,20 @@ class NodeTwigExtension extends AbstractExtension
         return $this->nodeMenu;
     }
 
-    public function isStructureNode($page): bool
+    public function isStructureNode(mixed $page): bool
     {
         return $page instanceof StructureNode;
     }
 
-    public function fileExists($filename): bool
+    public function fileExists(string $filename): bool
     {
         return file_exists($filename);
     }
 
-    public function getChildrenByNodeId($nodeId, $lang): array
+    /**
+     * @return Node[]
+     */
+    public function getChildrenByNodeId(int $nodeId, string $lang): array
     {
         return
             $this
@@ -261,7 +264,12 @@ class NodeTwigExtension extends AbstractExtension
         ;
     }
 
-    public function getChildrenByRootNode($rootNode, $lang, $refEntityName = null)
+    /**
+     * @param null|list<string>|string $refEntityName
+     *
+     * @return Node[]
+     */
+    public function getChildrenByRootNode(Node $rootNode, string $lang, string|array|null $refEntityName = null): array
     {
         return
             $this
@@ -277,11 +285,17 @@ class NodeTwigExtension extends AbstractExtension
         return empty($pageTitle) ? $page->getTitle() : $pageTitle;
     }
 
+    /**
+     * @return list<Node>
+     */
     public function getTreePathForPage(PageInterface $page, ?int $topLevel = null, bool $includeSelf = false): array
     {
         return $this->nodeManager->getTreePathForPage($page, $topLevel, $includeSelf);
     }
 
+    /**
+     * @return list<Node>
+     */
     public function getTreePathForNode(Node $node, ?int $topLevel = null, bool $includeSelf = false): array
     {
         return $this->nodeManager->getTreePathForNode($node, $topLevel, $includeSelf);

@@ -7,7 +7,6 @@ use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Repository\NodeRepository;
-use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Hgabka\UtilsBundle\Helper\Security\Acl\AclHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
@@ -44,8 +43,10 @@ class NodeMenu
      */
     private array $allNodes = [];
 
+    /** @var array<int, list<Node>> */
     private array $childNodes = [];
 
+    /** @var array<string, list<Node>> */
     private array $nodesByInternalName = [];
 
     private bool $initialized = false;
@@ -56,13 +57,11 @@ class NodeMenu
      * @param EntityManagerInterface $em           The entity manager
      * @param TokenStorageInterface  $tokenStorage The security token storage
      * @param AclHelper              $aclHelper    The ACL helper pages
-     * @param HgabkaUtils            $hgabkaUtils  The current domain configuration
      */
     public function __construct(
         private EntityManagerInterface $em,
         private TokenStorageInterface $tokenStorage,
         private AclHelper $aclHelper,
-        private HgabkaUtils $hgabkaUtils,
     ) {
     }
 
@@ -347,7 +346,6 @@ class NodeMenu
             );
 
             if (null !== $parent) {
-                /** @var Node $parentNode */
                 if ($parent instanceof NodeTranslation) {
                     $parentNode = $parent->getNode();
                 } elseif ($parent instanceof NodeMenuItem) {
@@ -416,21 +414,7 @@ class NodeMenu
     public function getRootNodeMenuItem(): ?NodeMenuItem
     {
         if (null === $this->rootNodeMenuItem) {
-            $rootNode = null;
-            if (null !== $rootNode) {
-                $nodeTranslation = $rootNode->getNodeTranslation(
-                    $this->locale,
-                    $this->includeOffline,
-                );
-                $this->rootNodeMenuItem = new NodeMenuItem(
-                    $rootNode,
-                    $nodeTranslation,
-                    false,
-                    $this,
-                );
-            } else {
-                $this->rootNodeMenuItem = $this->breadCrumb[0];
-            }
+            $this->rootNodeMenuItem = $this->breadCrumb[0] ?? null;
         }
 
         return $this->rootNodeMenuItem;
@@ -521,11 +505,7 @@ class NodeMenu
         foreach ($nodes as $node) {
             $this->allNodes[$node->getId()] = $node;
 
-            if ($node->getParent()) {
-                $this->childNodes[$node->getParent()->getId()][] = $node;
-            } else {
-                $this->childNodes[0][] = $node;
-            }
+            $this->childNodes[$node->getParent()?->getId() ?? 0][] = $node;
             $internalName = $node->getInternalName();
             if ($internalName) {
                 $this->nodesByInternalName[$internalName][] = $node;
@@ -534,6 +514,9 @@ class NodeMenu
         $this->initialized = true;
     }
 
+    /**
+     * @return list<NodeMenuItem>
+     */
     private function getTopNodeMenuItems(): array
     {
         $topNodeMenuItems = [];

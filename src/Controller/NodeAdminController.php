@@ -34,6 +34,7 @@ use Hgabka\UtilsBundle\Helper\CloneHelper;
 use Hgabka\UtilsBundle\Helper\FormWidgets\FormWidget;
 use Hgabka\UtilsBundle\Helper\FormWidgets\Tabs\Tab;
 use Hgabka\UtilsBundle\Helper\FormWidgets\Tabs\TabPane;
+use Hgabka\UtilsBundle\Helper\RequestHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\AclHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
 use InvalidArgumentException;
@@ -56,6 +57,9 @@ use function is_string;
 
 /**
  * NodeAdminController.
+ */
+/**
+ * @extends CRUDController<Node>
  */
 class NodeAdminController extends CRUDController
 {
@@ -125,7 +129,7 @@ class NodeAdminController extends CRUDController
         $adminlist = $this->adminListFactory->createList($nodeAdminListConfigurator);
         $adminlist->bindRequest($request);
 
-        return $this->renderWithExtraParams('@HgabkaNode/Admin/list.html.twig', [
+        return $this->render('@HgabkaNode/Admin/list.html.twig', [
             'adminlist' => $adminlist,
         ]);
     }
@@ -145,12 +149,11 @@ class NodeAdminController extends CRUDController
 
         $this->denyAccessUnlessGranted(PermissionMap::PERMISSION_EDIT, $node);
 
-        $originalLanguage = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'originallanguage');
+        $originalLanguage = RequestHelper::get($request, 'originallanguage');
         $otherLanguageNodeTranslation = $node->getNodeTranslation($originalLanguage, true);
         $otherLanguageNodeNodeVersion = $otherLanguageNodeTranslation->getPublicNodeVersion();
         $otherLanguagePage = $otherLanguageNodeNodeVersion->getRef($this->em);
-        $myLanguagePage = $this->cloneHelper
-            ->deepCloneAndSave($otherLanguagePage);
+        $myLanguagePage = $this->cloneAndSave($otherLanguagePage);
 
         // @var NodeTranslation $nodeTranslation
         $nodeTranslation = $this->em->getRepository(NodeTranslation::class)
@@ -190,11 +193,10 @@ class NodeAdminController extends CRUDController
 
         $this->denyAccessUnlessGranted(PermissionMap::PERMISSION_EDIT, $node);
 
-        $otherLanguageNodeTranslation = $this->em->getRepository(NodeTranslation::class)->find(\Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'source'));
+        $otherLanguageNodeTranslation = $this->em->getRepository(NodeTranslation::class)->find(RequestHelper::get($request, 'source'));
         $otherLanguageNodeNodeVersion = $otherLanguageNodeTranslation->getPublicNodeVersion();
         $otherLanguagePage = $otherLanguageNodeNodeVersion->getRef($this->em);
-        $myLanguagePage = $this->cloneHelper
-            ->deepCloneAndSave($otherLanguagePage);
+        $myLanguagePage = $this->cloneAndSave($otherLanguagePage);
 
         // @var NodeTranslation $nodeTranslation
         $nodeTranslation = $this->em->getRepository(NodeTranslation::class)
@@ -269,9 +271,9 @@ class NodeAdminController extends CRUDController
         $nodeTranslation = $node->getNodeTranslation($this->locale, true);
         $request = $this->requestStack->getCurrentRequest();
 
-        if (\Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'pub_date')) {
+        if (RequestHelper::get($request, 'pub_date')) {
             $date = new DateTimeImmutable(
-                \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'pub_date') . ' ' . \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'pub_time'),
+                RequestHelper::get($request, 'pub_date') . ' ' . RequestHelper::get($request, 'pub_time'),
             );
             $this->nodeAdminPublisher->publishLater(
                 $nodeTranslation,
@@ -310,8 +312,8 @@ class NodeAdminController extends CRUDController
         $nodeTranslation = $node->getNodeTranslation($this->locale, true);
         $request = $this->requestStack->getCurrentRequest();
 
-        if (\Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'unpub_date')) {
-            $date = new DateTimeImmutable(\Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'unpub_date') . ' ' . \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'unpub_time'));
+        if (RequestHelper::get($request, 'unpub_date')) {
+            $date = new DateTimeImmutable(RequestHelper::get($request, 'unpub_date') . ' ' . RequestHelper::get($request, 'unpub_time'));
             $this->nodeAdminPublisher->unPublishLater($nodeTranslation, $date);
             $this->addFlash(
                 FlashTypes::SUCCESS,
@@ -363,7 +365,7 @@ class NodeAdminController extends CRUDController
     {
         $this->assertObjectExists($request, true);
 
-        $id = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, $this->admin->getIdParameter());
+        $id = RequestHelper::get($request, $this->admin->getIdParameter());
         $this->admin->checkAccess('delete');
 
         $this->init($request);
@@ -443,11 +445,10 @@ class NodeAdminController extends CRUDController
 
         $originalNodeTranslations = $originalNode->getNodeTranslation($this->locale, true);
         $originalRef = $originalNodeTranslations->getPublicNodeVersion()->getRef($this->em);
-        $newPage = $this->cloneHelper
-            ->deepCloneAndSave($originalRef);
+        $newPage = $this->cloneAndSave($originalRef);
 
         // set the title
-        $title = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'title');
+        $title = RequestHelper::get($request, 'title');
         if (is_string($title) && !empty($title)) {
             $newPage->setTitle($title);
         } else {
@@ -502,7 +503,7 @@ class NodeAdminController extends CRUDController
             return $this->redirect($this->generateUrl('HgabkaNodeBundle_nodes_edit', ['id' => $id]));
         }
 
-        $title = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'title');
+        $title = RequestHelper::get($request, 'title');
         $nodeNewPage = $this->pageCloningHelper->duplicateWithChildren(
             $id,
             $this->locale,
@@ -536,7 +537,7 @@ class NodeAdminController extends CRUDController
 
         $this->denyAccessUnlessGranted(PermissionMap::PERMISSION_EDIT, $node);
 
-        $version = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'version');
+        $version = RequestHelper::get($request, 'version');
 
         if (empty($version) || !is_numeric($version)) {
             throw new InvalidArgumentException('No version was specified');
@@ -555,8 +556,7 @@ class NodeAdminController extends CRUDController
         $nodeTranslation = $node->getNodeTranslation($this->locale, true);
         $page = $nodeVersion->getRef($this->em);
         // @var HasNodeInterface $clonedPage
-        $clonedPage = $this->cloneHelper
-            ->deepCloneAndSave($page);
+        $clonedPage = $this->cloneAndSave($page);
         $newNodeVersion = $nodeVersionRepo->createNodeVersionFor(
             $clonedPage,
             $nodeTranslation,
@@ -721,8 +721,8 @@ class NodeAdminController extends CRUDController
         $this->init($request);
         $this->admin->checkAccess('reorder');
         $nodes = [];
-        $nodeIds = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'nodes');
-        $changeParents = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'parent');
+        $nodeIds = RequestHelper::get($request, 'nodes');
+        $changeParents = RequestHelper::get($request, 'parent');
 
         foreach ($nodeIds as $id) {
             // @var Node $node
@@ -776,7 +776,7 @@ class NodeAdminController extends CRUDController
 
     public function editAction(Request $request): Response
     {
-        $id = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, $this->admin->getIdParameter());
+        $id = RequestHelper::get($request, $this->admin->getIdParameter());
 
         return $this->redirectToRoute('HgabkaNodeBundle_nodes_edit', ['id' => $id]);
     }
@@ -821,7 +821,7 @@ class NodeAdminController extends CRUDController
         // @var HasNodeInterface $page
         $page = null;
         $draft = ('draft' === $subaction);
-        $saveAsDraft = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'saveasdraft');
+        $saveAsDraft = RequestHelper::get($request, 'saveasdraft');
         if ((!$draft && !empty($saveAsDraft)) || ($draft && null === $draftNodeVersion)) {
             // Create a new draft version
             $draft = true;
@@ -841,16 +841,12 @@ class NodeAdminController extends CRUDController
                 $nodeVersionIsLocked = $this->isNodeVersionLocked($nodeTranslation, true);
 
                 // Check the version timeout and make a new nodeversion if the timeout is passed
+                $versionTimeout = $this->getParameter('hgabka_node.version_timeout');
                 $thresholdDate = date(
                     'Y-m-d H:i:s',
-                    time() - $this->getParameter(
-                        'hgabka_node.version_timeout',
-                    ),
+                    time() - (is_numeric($versionTimeout) ? (int) $versionTimeout : 0),
                 );
-                $updatedDate = date(
-                    'Y-m-d H:i:s',
-                    strtotime($nodeVersion->getUpdated()->format('Y-m-d H:i:s')),
-                );
+                $updatedDate = $nodeVersion->getUpdated()->format('Y-m-d H:i:s');
                 if ($thresholdDate >= $updatedDate || $nodeVersionIsLocked) {
                     $page = $nodeVersion->getRef($this->em);
                     if ($nodeVersion === $nodeTranslation->getPublicNodeVersion()) {
@@ -997,7 +993,7 @@ class NodeAdminController extends CRUDController
             'nodeVersionLockInterval' => $this->getParameter('hgabka_node.lock_check_interval'),
         ];
 
-        return $this->renderWithExtraParams('@HgabkaNode/NodeAdmin/edit' . ($request->isXmlHttpRequest() ? 'Ajax' : '') . '.html.twig', $params);
+        return $this->render('@HgabkaNode/NodeAdmin/edit' . ($request->isXmlHttpRequest() ? 'Ajax' : '') . '.html.twig', $params);
     }
 
     #[Route(
@@ -1068,8 +1064,7 @@ class NodeAdminController extends CRUDController
         NodeTranslation $nodeTranslation,
         NodeVersion $nodeVersion,
     ): NodeVersion {
-        $publicPage = $this->cloneHelper
-            ->deepCloneAndSave($page);
+        $publicPage = $this->cloneAndSave($page);
         // @var NodeVersion $publicNodeVersion
 
         $publicNodeVersion = $this->em->getRepository(
@@ -1118,10 +1113,10 @@ class NodeAdminController extends CRUDController
     }
 
     /**
-     * @param EntityManager $em       The Entity Manager
-     * @param UserInterface $user     The user who deletes the children
-     * @param string        $locale   The locale that was used
-     * @param Collection    $children The children array
+     * @param EntityManager         $em       The Entity Manager
+     * @param UserInterface         $user     The user who deletes the children
+     * @param string                $locale   The locale that was used
+     * @param Collection<int, Node> $children The children array
      */
     private function deleteNodeChildren(
         EntityManager $em,
@@ -1173,14 +1168,16 @@ class NodeAdminController extends CRUDController
     }
 
     /**
-     * @return HasNodeInterface
+     * @throws LogicException when the type is not a page class
      */
-    private function createNewPage(Request $request, string $type): object
+    private function createNewPage(Request $request, string $type): HasNodeInterface
     {
-        // @var HasNodeInterface $newPage
+        if (!is_a($type, HasNodeInterface::class, true)) {
+            throw new LogicException(sprintf('The type "%s" is not a page class', $type));
+        }
         $newPage = new $type();
 
-        $title = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'title');
+        $title = RequestHelper::get($request, 'title');
         if (is_string($title) && !empty($title)) {
             $newPage->setTitle($title);
         } else {
@@ -1199,7 +1196,7 @@ class NodeAdminController extends CRUDController
      */
     private function validatePageType(Request $request)
     {
-        $type = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'type');
+        $type = RequestHelper::get($request, 'type');
 
         if (empty($type)) {
             throw new InvalidArgumentException('Please specify a type of page you want to create');
@@ -1235,7 +1232,7 @@ class NodeAdminController extends CRUDController
             $parentsAreOk = true;
         }
 
-        return $this->renderWithExtraParams(
+        return $this->render(
             '@HgabkaNode/NodeAdmin/pagenottranslated.html.twig',
             [
                 'node' => $node,
@@ -1245,5 +1242,20 @@ class NodeAdminController extends CRUDController
                 'copyfromotherlanguages' => $parentsAreOk,
             ],
         );
+    }
+
+    /**
+     * Deep clones and saves a page; the clone is of the same type as the original.
+     *
+     * @throws LogicException when the clone is not a page
+     */
+    private function cloneAndSave(HasNodeInterface $page): HasNodeInterface
+    {
+        $clone = $this->cloneHelper->deepCloneAndSave($page);
+        if (!$clone instanceof HasNodeInterface) {
+            throw new LogicException('The clone of a page must be a page');
+        }
+
+        return $clone;
     }
 }

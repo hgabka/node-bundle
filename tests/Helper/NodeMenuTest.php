@@ -8,7 +8,6 @@ use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Helper\NodeMenu;
 use Hgabka\NodeBundle\Helper\NodeMenuItem;
 use Hgabka\NodeBundle\Repository\NodeRepository;
-use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Hgabka\UtilsBundle\Helper\Security\Acl\AclHelper;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
@@ -35,7 +34,7 @@ class NodeMenuTest extends TestCase
         $em = $this->createStub(EntityManagerInterface::class);
         $em->method('getRepository')->willReturn($repository);
 
-        $menu = new NodeMenu($em, $this->createStub(TokenStorageInterface::class), $this->createStub(AclHelper::class), $this->createStub(HgabkaUtils::class));
+        $menu = new NodeMenu($em, $this->createStub(TokenStorageInterface::class), $this->createStub(AclHelper::class));
         $menu->setLocale('hu');
 
         return $menu;

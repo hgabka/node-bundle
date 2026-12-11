@@ -2,11 +2,10 @@
 
 namespace Hgabka\NodeBundle\Helper;
 
+use Doctrine\DBAL\Exception;
 use Doctrine\ORM\EntityManager;
 use Hgabka\NodeBundle\Validation\URLValidator;
-use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\RouterInterface;
 
 use function count;
@@ -20,26 +19,30 @@ class URLHelper
 {
     use URLValidator;
 
+    /** @var null|list<array<string, mixed>> */
     private ?array $nodeTranslationMap = null;
 
+    /** @var null|list<array<string, mixed>> */
     private ?array $mediaMap = null;
 
     public function __construct(
         private EntityManager $em,
         private RouterInterface $router,
         private LoggerInterface $logger,
-        private RequestStack $requestStack,
-        private HgabkaUtils $hgabkaUtils,
     ) {
     }
 
     /**
      * Replace a given text, according to the node translation id and the multidomain site id.
      *
-     * @param mixed $text
+     * @throws Exception
      */
-    public function replaceUrl($text)
+    public function replaceUrl(?string $text): ?string
     {
+        if (null === $text) {
+            return null;
+        }
+
         if ($this->isEmailAddress($text)) {
             $text = sprintf('%s:%s', 'mailto', $text);
         }
@@ -52,10 +55,6 @@ class URLHelper
                 foreach ($matches as $match) {
                     $nodeTranslationFound = false;
                     $fullTag = $match[0];
-                    $hostId = $match[2];
-                    $hostConfig = null;
-                    $hostBaseUrl = null;
-
                     $nodeTranslationId = $match[3];
 
                     foreach ($map as $nodeTranslation) {
@@ -107,7 +106,9 @@ class URLHelper
     /**
      * Get a map of all node translations. Only called once for caching.
      *
-     * @throws \Doctrine\DBAL\DBALException
+     * @throws Exception
+     *
+     * @return list<array<string, mixed>>
      */
     private function getNodeTranslationMap(): array
     {
@@ -124,7 +125,9 @@ class URLHelper
     /**
      * Get a map of all media items. Only called once for caching.
      *
-     * @throws \Doctrine\DBAL\DBALException
+     * @throws Exception
+     *
+     * @return list<array<string, mixed>>
      */
     private function getMediaMap(): array
     {

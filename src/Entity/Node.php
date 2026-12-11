@@ -55,8 +55,9 @@ class Node implements GedmoNode, EntityInterface
     #[Gedmo\TreeParent]
     protected ?Node $parent = null;
 
+    /** @var Collection<int, Node> */
     #[ORM\OneToMany(targetEntity: self::class, mappedBy: 'parent')]
-    protected Collection|array|null $children = null;
+    protected Collection $children;
 
     #[ORM\Column(name: 'lft', type: 'integer', nullable: true)]
     #[Gedmo\TreeLeft]
@@ -70,9 +71,10 @@ class Node implements GedmoNode, EntityInterface
     #[Gedmo\TreeRight]
     protected ?int $rgt = null;
 
+    /** @var Collection<int, NodeTranslation> */
     #[ORM\OneToMany(targetEntity: NodeTranslation::class, mappedBy: 'node')]
     #[Assert\Valid]
-    protected Collection|array|null $nodeTranslations = null;
+    protected Collection $nodeTranslations;
 
     #[ORM\Column(name: 'deleted', type: 'boolean')]
     protected bool $deleted = false;
@@ -133,6 +135,9 @@ class Node implements GedmoNode, EntityInterface
         return $this;
     }
 
+    /**
+     * @return Collection<int, Node>
+     */
     public function getChildren(): Collection
     {
         return $this->children->filter(
@@ -148,15 +153,20 @@ class Node implements GedmoNode, EntityInterface
 
     /**
      * @param array<string, string> $sortFields
+     *
+     * @return Collection<int, Node>
      */
     public function getChildrenSorted(array $sortFields = ['lft' => 'ASC']): Collection
     {
         return $this->getChildren()->matching(Criteria::create()->orderBy($sortFields));
     }
 
+    /**
+     * @param null|Collection<int, Node>|list<Node> $children
+     */
     public function setChildren(Collection|array|null $children): self
     {
-        $this->children = $children;
+        $this->children = $children instanceof Collection ? $children : new ArrayCollection($children ?? []);
 
         return $this;
     }
@@ -172,6 +182,9 @@ class Node implements GedmoNode, EntityInterface
         return $this;
     }
 
+    /**
+     * @return Collection<int, NodeTranslation>
+     */
     public function getNodeTranslations(bool $includeOffline = false): Collection
     {
         return $this->nodeTranslations
@@ -186,9 +199,12 @@ class Node implements GedmoNode, EntityInterface
             );
     }
 
+    /**
+     * @param null|Collection<int, NodeTranslation>|list<NodeTranslation> $nodeTranslations
+     */
     public function setNodeTranslations(Collection|array|null $nodeTranslations): self
     {
-        $this->nodeTranslations = $nodeTranslations;
+        $this->nodeTranslations = $nodeTranslations instanceof Collection ? $nodeTranslations : new ArrayCollection($nodeTranslations ?? []);
 
         return $this;
     }

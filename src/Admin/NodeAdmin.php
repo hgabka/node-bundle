@@ -16,6 +16,9 @@ use Sonata\AdminBundle\Route\RouteCollectionInterface;
 use Sonata\DoctrineORMAdminBundle\Datagrid\ProxyQuery;
 use SortDirection;
 
+/**
+ * @extends AbstractAdmin<Node>
+ */
 class NodeAdmin extends AbstractAdmin
 {
     protected ?NodeSearcher $nodeSearcher = null;
@@ -26,6 +29,7 @@ class NodeAdmin extends AbstractAdmin
 
     protected ?HgabkaUtils $hgabkaUtils = null;
 
+    /** @var array<string, string> */
     protected array $accessMapping = [
         'copy' => 'COPY',
         'duplicate' => 'DUPLICATE',

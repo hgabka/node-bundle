@@ -8,6 +8,8 @@ use Doctrine\Persistence\ObjectManager;
 use Hgabka\NodeBundle\Repository\NodeVersionRepository;
 use Hgabka\UtilsBundle\Entity\EntityInterface;
 use Hgabka\UtilsBundle\Helper\ClassLookup;
+use Stringable;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ORM\Entity(repositoryClass: NodeVersionRepository::class)]
 #[ORM\Table(name: 'hg_node_node_versions')]
@@ -105,9 +107,12 @@ class NodeVersion implements EntityInterface
         return $this;
     }
 
-    public function setOwner(?string $owner): self
+    public function setOwner(Stringable|string|UserInterface|null $owner): self
     {
-        $this->owner = $owner;
+        if ($owner instanceof UserInterface && !$owner instanceof Stringable) {
+            $owner = $owner->getUserIdentifier();
+        }
+        $this->owner = null === $owner ? null : (string) $owner;
 
         return $this;
     }
@@ -164,12 +169,15 @@ class NodeVersion implements EntityInterface
         return $this;
     }
 
-    /**
-     * @return HasNodeInterface
-     */
-    public function getRef(ObjectManager $em): ?object
+    public function getRef(ObjectManager $em): ?HasNodeInterface
     {
-        return $em->getRepository($this->getRefEntityName())->find($this->getRefId());
+        $refEntityName = $this->getRefEntityName();
+        if (null === $refEntityName || !class_exists($refEntityName)) {
+            return null;
+        }
+        $page = $em->getRepository($refEntityName)->find($this->getRefId());
+
+        return $page instanceof HasNodeInterface ? $page : null;
     }
 
     public function setOrigin(?self $origin): static

@@ -15,6 +15,8 @@ use Hgabka\UtilsBundle\Helper\Security\Acl\AclNativeHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionDefinition;
 use InvalidArgumentException;
 use SortDirection;
+use Stringable;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
  * NodeRepository.
@@ -49,11 +51,12 @@ class NodeRepository extends NestedTreeRepository
     }
 
     /**
-     * @param null|false|int $parentId             The parent node id (false: no parent filter)
-     * @param string         $lang                 The locale
-     * @param bool           $includeHiddenFromNav Include nodes hidden from navigation or not
-     * @param null|Node      $rootNode             Root node of the current tree
-     * @param mixed          $includeOffline
+     * @param null|false|int           $parentId             The parent node id (false: no parent filter)
+     * @param string                   $lang                 The locale
+     * @param bool                     $includeHiddenFromNav Include nodes hidden from navigation or not
+     * @param null|Node                $rootNode             Root node of the current tree
+     * @param mixed                    $includeOffline
+     * @param null|list<string>|string $refEntityName
      */
     public function getChildNodesQueryBuilder(
         false|int|null $parentId,
@@ -119,12 +122,13 @@ class NodeRepository extends NestedTreeRepository
     }
 
     /**
-     * @param null|false|int $parentId             The parent node id (false: no parent filter)
-     * @param string         $lang                 The locale
-     * @param string         $permission           The permission (read, write, ...)
-     * @param bool           $includeHiddenFromNav Include nodes hidden from navigation or not
-     * @param null|Node      $rootNode             Root node of the current tree
-     * @param mixed          $includeOffline
+     * @param null|false|int           $parentId             The parent node id (false: no parent filter)
+     * @param string                   $lang                 The locale
+     * @param string                   $permission           The permission (read, write, ...)
+     * @param bool                     $includeHiddenFromNav Include nodes hidden from navigation or not
+     * @param null|Node                $rootNode             Root node of the current tree
+     * @param mixed                    $includeOffline
+     * @param null|list<string>|string $refEntityName
      *
      * @return Node[]
      */
@@ -194,7 +198,7 @@ class NodeRepository extends NestedTreeRepository
      *
      * @return null|Node
      */
-    public function getNodeForSlug(Node $parentNode, string $slug): ?object
+    public function getNodeForSlug(?Node $parentNode, string $slug): ?object
     {
         $slugParts = explode('/', $slug);
         $result = null;
@@ -220,17 +224,17 @@ class NodeRepository extends NestedTreeRepository
     }
 
     /**
-     * @param HasNodeInterface $hasNode      The object to link to
-     * @param string           $lang         The locale
-     * @param object           $owner        The user
-     * @param string           $internalName The internal name (may be null)
+     * @param HasNodeInterface                     $hasNode      The object to link to
+     * @param string                               $lang         The locale
+     * @param null|string|Stringable|UserInterface $owner        The user
+     * @param string                               $internalName The internal name (may be null)
      *
      * @throws InvalidArgumentException
      */
     public function createNodeFor(
         HasNodeInterface $hasNode,
         string $lang,
-        object $owner,
+        Stringable|string|UserInterface|null $owner,
         ?string $internalName = null,
     ): Node {
         $em = $this->getEntityManager();
@@ -286,6 +290,8 @@ class NodeRepository extends NestedTreeRepository
      * @param bool   $includeHiddenFromNav Include nodes hidden from
      *                                     navigation or not
      *                                     current site
+     *
+     * @return list<array<string, mixed>>
      */
     public function getAllMenuNodes(
         string $lang,

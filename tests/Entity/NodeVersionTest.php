@@ -4,7 +4,11 @@ namespace Hgabka\NodeBundle\Tests\Entity;
 
 use Hgabka\NodeBundle\Entity\NodeVersion;
 use Hgabka\NodeBundle\Tests\Fixtures\ContentPage;
+use Doctrine\Persistence\ObjectManager;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
+use Stringable;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 class NodeVersionTest extends TestCase
 {
@@ -40,6 +44,61 @@ class NodeVersionTest extends TestCase
         $this->assertSame($date, $version->getCreated());
         $this->assertSame($date, $version->getUpdated());
         $this->assertNull($version->getDefaultAdminType());
+    }
+
+    public function testTheOwnerIsStoredAsAString(): void
+    {
+        $user = new class implements UserInterface {
+            public function getRoles(): array
+            {
+                return [];
+            }
+
+            public function eraseCredentials(): void
+            {
+            }
+
+            public function getUserIdentifier(): string
+            {
+                return 'jane';
+            }
+        };
+        $namedUser = new class implements Stringable, UserInterface {
+            public function getRoles(): array
+            {
+                return [];
+            }
+
+            public function eraseCredentials(): void
+            {
+            }
+
+            public function getUserIdentifier(): string
+            {
+                return 'john';
+            }
+
+            public function __toString(): string
+            {
+                return 'John Doe';
+            }
+        };
+
+        $this->assertSame('jane', (new NodeVersion())->setOwner($user)->getOwner());
+        $this->assertSame('John Doe', (new NodeVersion())->setOwner($namedUser)->getOwner());
+        $this->assertNull((new NodeVersion())->setOwner(null)->getOwner());
+    }
+
+    public function testRefIsNullWithoutAPageClass(): void
+    {
+        $em = $this->createMock(ObjectManager::class);
+        $em->expects($this->never())->method('getRepository');
+
+        $this->assertNull((new NodeVersion())->getRef($em));
+
+        $version = new NodeVersion();
+        (new ReflectionMethod($version, 'setRefEntityName'))->invoke($version, 'Missing\\PageClass');
+        $this->assertNull($version->getRef($em));
     }
 
     public function testOrigin(): void
