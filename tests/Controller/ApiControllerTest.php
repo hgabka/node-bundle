@@ -49,8 +49,8 @@ class ApiControllerTest extends TestCase
 
     private function onlineTranslation(bool $online = true): NodeTranslation
     {
-        $node = (new Node())->setId(1);
-        $translation = (new NodeTranslation())->setLang('hu')->setTitle('Home')->setOnline($online);
+        $node = new Node()->setId(1);
+        $translation = new NodeTranslation()->setLang('hu')->setTitle('Home')->setOnline($online);
         $node->addNodeTranslation($translation);
 
         return $translation;

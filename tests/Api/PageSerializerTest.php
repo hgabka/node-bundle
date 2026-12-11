@@ -21,9 +21,9 @@ class PageSerializerTest extends TestCase
 {
     private function translations(): NodeTranslation
     {
-        $node = (new Node())->setId(7);
-        $hu = (new NodeTranslation())->setLang('hu')->setSlug('rolunk')->setTitle('Rólunk')->setUrl('rolunk')->setOnline(true);
-        $en = (new NodeTranslation())->setLang('en')->setSlug('about')->setTitle('About')->setUrl('about')->setOnline(true);
+        $node = new Node()->setId(7);
+        $hu = new NodeTranslation()->setLang('hu')->setSlug('rolunk')->setTitle('Rólunk')->setUrl('rolunk')->setOnline(true);
+        $en = new NodeTranslation()->setLang('en')->setSlug('about')->setTitle('About')->setUrl('about')->setOnline(true);
         $node->addNodeTranslation($hu);
         $node->addNodeTranslation($en);
 
@@ -82,7 +82,7 @@ class PageSerializerTest extends TestCase
 
     public function testSeoIsNormalized(): void
     {
-        $seo = (new Seo())->setMetaTitle('Title')->setMetaDescription('Desc');
+        $seo = new Seo()->setMetaTitle('Title')->setMetaDescription('Desc');
 
         $data = $this->serializer($seo)->serialize($this->translations(), $this->page(), 'hu');
 

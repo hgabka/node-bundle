@@ -12,7 +12,7 @@ class NodeTranslationTest extends TestCase
 {
     private function translation(?Node $node, string $lang, ?string $slug): NodeTranslation
     {
-        $translation = (new NodeTranslation())->setLang($lang)->setSlug($slug);
+        $translation = new NodeTranslation()->setLang($lang)->setSlug($slug);
         $node?->addNodeTranslation($translation);
 
         return $translation;
@@ -44,7 +44,7 @@ class NodeTranslationTest extends TestCase
 
     public function testSlugPartOfARootNodeIsItsOwnSlug(): void
     {
-        $node = (new Node())->setId(1);
+        $node = new Node()->setId(1);
         $translation = $this->translation($node, 'hu', 'rolunk');
 
         $this->assertSame('rolunk', $translation->getSlugPart());
@@ -53,9 +53,9 @@ class NodeTranslationTest extends TestCase
 
     public function testSlugPartIsBuiltFromTheAncestors(): void
     {
-        $root = (new Node())->setId(1);
-        $middle = (new Node())->setId(2);
-        $leaf = (new Node())->setId(3);
+        $root = new Node()->setId(1);
+        $middle = new Node()->setId(2);
+        $leaf = new Node()->setId(3);
         $root->addNode($middle);
         $middle->addNode($leaf);
         $this->translation($root, 'hu', 'cegunk');
@@ -68,14 +68,14 @@ class NodeTranslationTest extends TestCase
 
     public function testParentWithoutSlugIsSkippedAndTrailingSlashIsNormalised(): void
     {
-        $root = (new Node())->setId(1);
-        $leaf = (new Node())->setId(2);
+        $root = new Node()->setId(1);
+        $leaf = new Node()->setId(2);
         $root->addNode($leaf);
         $this->translation($root, 'hu', '');
         $this->assertSame('x', $this->translation($leaf, 'hu', 'x')->getSlugPart());
 
-        $root2 = (new Node())->setId(3);
-        $leaf2 = (new Node())->setId(4);
+        $root2 = new Node()->setId(3);
+        $leaf2 = new Node()->setId(4);
         $root2->addNode($leaf2);
         $this->translation($root2, 'hu', 'a/');
         $this->assertSame('a/b', $this->translation($leaf2, 'hu', 'b')->getSlugPart());
@@ -83,15 +83,15 @@ class NodeTranslationTest extends TestCase
 
     public function testEmptySlugHasNoFullSlug(): void
     {
-        $translation = $this->translation((new Node())->setId(1), 'hu', '');
+        $translation = $this->translation(new Node()->setId(1), 'hu', '');
 
         $this->assertNull($translation->getFullSlug());
     }
 
     public function testParentWithoutTranslationInTheLanguageIsIgnored(): void
     {
-        $root = (new Node())->setId(1);
-        $leaf = (new Node())->setId(2);
+        $root = new Node()->setId(1);
+        $leaf = new Node()->setId(2);
         $root->addNode($leaf);
         $this->translation($root, 'en', 'company');
 
@@ -101,8 +101,8 @@ class NodeTranslationTest extends TestCase
     public function testPublicVersionIsTrackedWhenAdded(): void
     {
         $translation = new NodeTranslation();
-        $public = (new NodeVersion())->setType(NodeVersion::PUBLIC_VERSION);
-        $draft = (new NodeVersion())->setType(NodeVersion::DRAFT_VERSION);
+        $public = new NodeVersion()->setType(NodeVersion::PUBLIC_VERSION);
+        $draft = new NodeVersion()->setType(NodeVersion::DRAFT_VERSION);
 
         $translation->addNodeVersion($public)->addNodeVersion($draft);
 
@@ -116,8 +116,8 @@ class NodeTranslationTest extends TestCase
     public function testNewestVersionOfATypeWins(): void
     {
         $translation = new NodeTranslation();
-        $old = (new NodeVersion())->setType('draft');
-        $new = (new NodeVersion())->setType('draft');
+        $old = new NodeVersion()->setType('draft');
+        $new = new NodeVersion()->setType('draft');
 
         $translation->addNodeVersion($old)->addNodeVersion($new);
 
@@ -126,7 +126,7 @@ class NodeTranslationTest extends TestCase
 
     public function testAccessors(): void
     {
-        $translation = (new NodeTranslation())->setUrl('/a')->setWeight(3)->setTitle('Title')->setOnline(true)->setId(9);
+        $translation = new NodeTranslation()->setUrl('/a')->setWeight(3)->setTitle('Title')->setOnline(true)->setId(9);
 
         $this->assertSame(['/a', 3, 'Title', true, 9], [$translation->getUrl(), $translation->getWeight(), $translation->getTitle(), $translation->isOnline(), $translation->getId()]);
     }

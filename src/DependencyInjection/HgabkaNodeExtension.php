@@ -82,7 +82,7 @@ class HgabkaNodeExtension extends Extension implements PrependExtensionInterface
             ->setArguments([new Reference('logger', ContainerInterface::IGNORE_ON_INVALID_REFERENCE)])
             ->addMethodCall('setContext', [new Reference('router.request_context')])
             ->setPublic(true));
-        (new RegisterRoutersPass())->process($container);
+        new RegisterRoutersPass()->process($container);
         $container->setAlias('router', RegisterRoutersPass::CHAIN_ROUTER)->setPublic(true);
     }
 }

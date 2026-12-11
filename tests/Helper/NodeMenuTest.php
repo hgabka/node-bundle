@@ -16,9 +16,9 @@ class NodeMenuTest extends TestCase
 {
     private function node(int $id, ?Node $parent, ?string $lang = 'hu'): Node
     {
-        $node = (new Node())->setId($id)->setParent($parent);
+        $node = new Node()->setId($id)->setParent($parent);
         if (null !== $lang) {
-            $node->addNodeTranslation((new NodeTranslation())->setLang($lang)->setOnline(true)->setTitle('Node ' . $id)->setSlug('node-' . $id));
+            $node->addNodeTranslation(new NodeTranslation()->setLang($lang)->setOnline(true)->setTitle('Node ' . $id)->setSlug('node-' . $id));
         }
 
         return $node;

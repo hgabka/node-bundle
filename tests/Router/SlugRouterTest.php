@@ -128,7 +128,7 @@ class SlugRouterTest extends TestCase
 
     public function testMatchResolvesTheNodeTranslation(): void
     {
-        $translation = (new NodeTranslation())->setLang('hu')->setUrl('rolunk');
+        $translation = new NodeTranslation()->setLang('hu')->setUrl('rolunk');
         $this->translations['hu:rolunk'] = $translation;
 
         $match = $this->router()->match('/rolunk');
@@ -141,7 +141,7 @@ class SlugRouterTest extends TestCase
 
     public function testMatchOverridesTheLocaleWithTheTranslationsLanguage(): void
     {
-        $this->translations['hu:about'] = (new NodeTranslation())->setLang('en')->setUrl('about');
+        $this->translations['hu:about'] = new NodeTranslation()->setLang('en')->setUrl('about');
 
         $this->assertSame('en', $this->router()->match('/about')['_locale']);
     }

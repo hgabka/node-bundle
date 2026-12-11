@@ -26,7 +26,7 @@ class NodeTranslationListenerTest extends TestCase
 
     private function session(NodeTranslationListener $listener): mixed
     {
-        return (new \ReflectionMethod($listener, 'getSession'))->invoke($listener);
+        return new \ReflectionMethod($listener, 'getSession')->invoke($listener);
     }
 
     public function testThereIsNoSessionOutsideOfARequest(): void

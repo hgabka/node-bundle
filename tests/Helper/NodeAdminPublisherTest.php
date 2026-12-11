@@ -66,7 +66,7 @@ class NodeAdminPublisherTest extends TestCase
     public function testTheActionIsQueuedForTheDate(string $method, string $permission, string $action): void
     {
         $date = new DateTimeImmutable('2030-01-02 03:04:05');
-        $translation = (new NodeTranslation())->setNode(new Node());
+        $translation = new NodeTranslation()->setNode(new Node());
         $existing = new QueuedNodeTranslationAction();
 
         $em = $this->entityManager($existing);
@@ -100,7 +100,7 @@ class NodeAdminPublisherTest extends TestCase
         $checked = null;
 
         try {
-            $this->publisher($em, false, $checked)->{$method}((new NodeTranslation())->setNode(new Node()), new DateTimeImmutable());
+            $this->publisher($em, false, $checked)->{$method}(new NodeTranslation()->setNode(new Node()), new DateTimeImmutable());
             $this->fail('The missing permission has to be refused');
         } catch (AccessDeniedException) {
             $this->assertSame($permission, $checked);

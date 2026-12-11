@@ -33,7 +33,7 @@ class ChainRouterTest extends TestCase
 
         $this->assertSame([$high, $first, $second, $low], $chain->all());
         $this->assertTrue($chain->hasRouters());
-        $this->assertFalse((new ChainRouter())->hasRouters());
+        $this->assertFalse(new ChainRouter()->hasRouters());
     }
 
     public function testMatchFallsThroughOnResourceNotFound(): void

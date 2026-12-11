@@ -76,7 +76,7 @@ readonly class PageSerializer
      */
     public function getType(HasNodeInterface $page): string
     {
-        $name = (new ReflectionClass($page))->getShortName();
+        $name = new ReflectionClass($page)->getShortName();
 
         return strtolower((string) preg_replace('/(?<!^)[A-Z]/', '_$0', $name));
     }
