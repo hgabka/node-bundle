@@ -18,6 +18,7 @@ use Hgabka\UtilsBundle\Helper\DomainConfigurationInterface;
 use Hgabka\UtilsBundle\Helper\Security\Acl\AclHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionDefinition;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
+use InvalidArgumentException;
 use SortDirection;
 use Symfony\Bundle\SecurityBundle\Security;
 
@@ -129,9 +130,16 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
             ->addField('online', 'hg_node.admin.list.header.online', true, '@HgabkaNode/Admin/online.html.twig');
     }
 
+    /**
+     * @param array<string, mixed>|object $item
+     *
+     * @return array<string, mixed>
+     */
     public function getEditUrlFor($item): array
     {
-        // @var Node $node
+        if (!$item instanceof NodeTranslation) {
+            throw new InvalidArgumentException('The items of the node list are node translations');
+        }
         $node = $item->getNode();
 
         return [
@@ -145,6 +153,9 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
         return false;
     }
 
+    /**
+     * @param array<string, mixed>|object $item
+     */
     public function canEdit(array|object $item): bool
     {
         return $item instanceof NodeTranslation && $this->security->isGranted(PermissionMap::PERMISSION_EDIT, $item->getNode());
@@ -152,6 +163,8 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
 
     /**
      * Return if current user can delete the specified item.
+     *
+     * @param array<string, mixed>|object $item
      */
     public function canDelete(array|object $item): bool
     {
@@ -160,6 +173,8 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
 
     /**
      * @param object $item
+     *
+     * @return array<string, mixed>
      */
     public function getDeleteUrlFor($item): array
     {
@@ -218,8 +233,9 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
             return;
         }
 
+        /** @var mixed $rootNode the interface still documents the Kunstmaan node */
         $rootNode = $this->domainConfiguration->getRootNode();
-        if (null !== $rootNode) {
+        if ($rootNode instanceof Node) {
             $queryBuilder->andWhere('n.lft >= :left')
                          ->andWhere('n.rgt <= :right')
                          ->setParameter('left', $rootNode->getLeft())
@@ -234,6 +250,8 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
 
     /**
      * Return the url to list all the items.
+     *
+     * @return array<string, mixed>
      */
     public function getIndexUrl(): array
     {

@@ -9,10 +9,13 @@ use function array_key_exists;
  */
 class SimpleTreeView
 {
+    /** @var array<int, list<array<string, mixed>|object>> */
     private array $items = [];
 
     /**
      * Add an item to the tree array; an item without a parent (null or 0) is a root item.
+     *
+     * @param array<string, mixed>|object $data
      */
     public function addItem(?int $parentId, array|object $data): void
     {
@@ -25,6 +28,8 @@ class SimpleTreeView
 
     /**
      * Get the top tree items.
+     *
+     * @return list<array<string, mixed>|object>
      */
     public function getRootItems(): array
     {
@@ -33,6 +38,8 @@ class SimpleTreeView
 
     /**
      * Get the child items for a tree item.
+     *
+     * @return list<array<string, mixed>|object>
      */
     public function getChildren(int $parentId): array
     {

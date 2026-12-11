@@ -7,6 +7,8 @@ use Symfony\Component\Validator\Constraints\Url;
 use Symfony\Component\Validator\Constraints\UrlValidator;
 use Symfony\Component\Validator\ConstraintValidator;
 
+use function is_string;
+
 final class ValidExternalUrlValidator extends ConstraintValidator
 {
     public function validate(mixed $value, Constraint $constraint): void
@@ -15,7 +17,7 @@ final class ValidExternalUrlValidator extends ConstraintValidator
             throw new \Symfony\Component\Validator\Exception\UnexpectedTypeException($constraint, ValidExternalUrl::class);
         }
 
-        if (!\is_string($value) || '' === $value) {
+        if (!is_string($value) || '' === $value) {
             return;
         }
 

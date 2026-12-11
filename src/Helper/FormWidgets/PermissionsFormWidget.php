@@ -55,6 +55,9 @@ class PermissionsFormWidget extends FormWidget
     {
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getFormErrors(FormView $formView): array
     {
         return [];
@@ -125,6 +128,9 @@ class PermissionsFormWidget extends FormWidget
         return $this->node;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getExtraParams(Request $request): array
     {
         return [];

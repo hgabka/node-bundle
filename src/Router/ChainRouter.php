@@ -65,16 +65,25 @@ class ChainRouter implements RouterInterface, RequestMatcherInterface, WarmableI
         return $this->sortedRouters;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function match(string $pathinfo): array
     {
         return $this->doMatch($pathinfo);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function matchRequest(Request $request): array
     {
         return $this->doMatch($request->getPathInfo(), $request);
     }
 
+    /**
+     * @param array<string, mixed> $parameters
+     */
     public function generate(string $name, array $parameters = [], int $referenceType = UrlGeneratorInterface::ABSOLUTE_PATH): string
     {
         $debug = [];
@@ -149,6 +158,9 @@ class ChainRouter implements RouterInterface, RequestMatcherInterface, WarmableI
         return 0 !== count($this->routers);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function doMatch(string $pathinfo, ?Request $request = null): array
     {
         $methodNotAllowed = null;
@@ -199,6 +211,9 @@ class ChainRouter implements RouterInterface, RequestMatcherInterface, WarmableI
         return Request::create($uri, $context->getMethod(), $context->getParameters(), [], [], $server);
     }
 
+    /**
+     * @param array<string, mixed> $parameters
+     */
     private function getErrorMessage(string $name, ?object $router = null, array $parameters = []): string
     {
         if (null !== $router && method_exists($router, 'getRouteDebugMessage')) {

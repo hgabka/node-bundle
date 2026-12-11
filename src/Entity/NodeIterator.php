@@ -5,23 +5,33 @@ namespace Hgabka\NodeBundle\Entity;
 use Doctrine\Common\Collections\Collection;
 use RecursiveIterator;
 
+/**
+ * @implements RecursiveIterator<null|int|string, false|Node>
+ */
 class NodeIterator implements RecursiveIterator
 {
-    private ?Collection $_data = null;
-
-    public function __construct(Collection $data)
+    /**
+     * @param Collection<int, Node> $_data
+     */
+    public function __construct(private readonly Collection $_data)
     {
-        $this->_data = $data;
     }
 
     public function hasChildren(): bool
     {
-        return !$this->_data->current()->getChildren()->isEmpty();
+        $current = $this->_data->current();
+
+        return $current instanceof Node && !$current->getChildren()->isEmpty();
     }
 
+    /**
+     * @return null|RecursiveIterator<null|int|string, false|Node>
+     */
     public function getChildren(): ?RecursiveIterator
     {
-        return new self($this->_data->current()->getChildren());
+        $current = $this->_data->current();
+
+        return $current instanceof Node ? new self($current->getChildren()) : null;
     }
 
     public function current(): mixed

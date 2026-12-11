@@ -94,14 +94,15 @@ class NodeMenuItem
     public function getParentOfClass(string $class): ?self
     {
         $class = $this->resolveClass($class);
-        if (null === $this->getParent()) {
+        $parent = $this->getParent();
+        if (null === $parent) {
             return null;
         }
-        if ($this->parent->getPage() instanceof $class) {
-            return $this->parent;
+        if ($parent->getPage() instanceof $class) {
+            return $parent;
         }
 
-        return $this->parent->getParentOfClass($class);
+        return $parent->getParentOfClass($class);
     }
 
     /**

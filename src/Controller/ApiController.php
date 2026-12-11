@@ -39,7 +39,7 @@ readonly class ApiController
     ) {
     }
 
-    #[Route('/locales', name: 'hgabka_node_api_locales', methods: ['GET'], defaults: ['_format' => 'json'], options: ['i18n' => false])]
+    #[Route('/locales', name: 'hgabka_node_api_locales', options: ['i18n' => false], defaults: ['_format' => 'json'], methods: ['GET'])]
     public function locales(Request $request): JsonResponse
     {
         return $this->respond($request, [
@@ -49,7 +49,7 @@ readonly class ApiController
         ]);
     }
 
-    #[Route('/pages/{locale}/{slug}', name: 'hgabka_node_api_page', requirements: ['slug' => '.*'], defaults: ['slug' => '', '_format' => 'json'], methods: ['GET'], options: ['i18n' => false], priority: -10)]
+    #[Route('/pages/{locale}/{slug}', name: 'hgabka_node_api_page', requirements: ['slug' => '.*'], options: ['i18n' => false], defaults: ['slug' => '', '_format' => 'json'], methods: ['GET'], priority: -10)]
     public function page(Request $request, string $locale, string $slug = ''): JsonResponse
     {
         $this->assertLocale($request, $locale);
@@ -69,7 +69,7 @@ readonly class ApiController
         return $this->respond($request, $this->pageSerializer->serialize($nodeTranslation, $page, $locale));
     }
 
-    #[Route('/menu/{locale}', name: 'hgabka_node_api_menu', methods: ['GET'], defaults: ['_format' => 'json'], options: ['i18n' => false])]
+    #[Route('/menu/{locale}', name: 'hgabka_node_api_menu', options: ['i18n' => false], defaults: ['_format' => 'json'], methods: ['GET'])]
     public function menu(Request $request, string $locale): JsonResponse
     {
         $this->assertLocale($request, $locale);
@@ -89,7 +89,7 @@ readonly class ApiController
     /**
      * Every online page of every enabled locale, e.g. for generateStaticParams() / a sitemap.
      */
-    #[Route('/nodes', name: 'hgabka_node_api_nodes', methods: ['GET'], defaults: ['_format' => 'json'], options: ['i18n' => false])]
+    #[Route('/nodes', name: 'hgabka_node_api_nodes', options: ['i18n' => false], defaults: ['_format' => 'json'], methods: ['GET'])]
     public function nodes(Request $request): JsonResponse
     {
         $entries = [];

@@ -2,6 +2,8 @@
 
 namespace Hgabka\NodeBundle\Event;
 
+use Hgabka\NodeBundle\Entity\Node;
+use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\EventDispatcher\Event;
 
@@ -10,51 +12,51 @@ use Symfony\Contracts\EventDispatcher\Event;
  */
 final class SlugSecurityEvent extends Event
 {
-    private $node;
+    private Node $node;
 
-    private $nodeTranslation;
+    private NodeTranslation $nodeTranslation;
 
-    private $entity;
+    private object $entity;
 
-    private $request;
+    private Request $request;
 
-    public function getNode()
+    public function getNode(): Node
     {
         return $this->node;
     }
 
-    public function setNode($node): self
+    public function setNode(Node $node): self
     {
         $this->node = $node;
 
         return $this;
     }
 
-    public function getNodeTranslation()
+    public function getNodeTranslation(): NodeTranslation
     {
         return $this->nodeTranslation;
     }
 
-    public function setNodeTranslation($nodeTranslation): self
+    public function setNodeTranslation(NodeTranslation $nodeTranslation): self
     {
         $this->nodeTranslation = $nodeTranslation;
 
         return $this;
     }
 
-    public function getEntity()
+    public function getEntity(): object
     {
         return $this->entity;
     }
 
-    public function setEntity($entity): self
+    public function setEntity(object $entity): self
     {
         $this->entity = $entity;
 
         return $this;
     }
 
-    public function getRequest()
+    public function getRequest(): Request
     {
         return $this->request;
     }

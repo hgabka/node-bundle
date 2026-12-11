@@ -50,6 +50,9 @@ class LinkPage extends AbstractPage implements SlugActionInterface
         return LinkPageAdminType::class;
     }
 
+    /**
+     * @return array<array<string, mixed>>
+     */
     public function getPossibleChildTypes(): array
     {
         return [];

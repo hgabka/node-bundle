@@ -9,7 +9,9 @@ use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\SeoBundle\Entity\Seo;
 use InvalidArgumentException;
+use LogicException;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 use function array_key_exists;
 use function count;
@@ -52,36 +54,46 @@ class PageCreatorService
      */
     public function setContainer(?ContainerInterface $container = null): void
     {
-        $this->setEntityManager($container->get('doctrine.orm.entity_manager'));
-        $this->setACLPermissionCreatorService($container->get('hgabka_node.acl_permission_creator_service'));
-        $this->setUserEntityClass($container->getParameter('hgabka_utils.backend_user_class'));
+        $em = $container?->get('doctrine.orm.entity_manager');
+        if ($em instanceof EntityManager) {
+            $this->setEntityManager($em);
+        }
+        $aclPermissionCreator = $container?->get('hgabka_node.acl_permission_creator_service');
+        if ($aclPermissionCreator instanceof ACLPermissionCreatorService) {
+            $this->setACLPermissionCreatorService($aclPermissionCreator);
+        }
+        $userEntityClass = $container?->getParameter('hgabka_utils.backend_user_class');
+        if (is_string($userEntityClass)) {
+            $this->setUserEntityClass($userEntityClass);
+        }
     }
 
     /**
-     * @param array $translations Containing arrays. Sample:
-     *                            [
-     *                            [   "language" => "nl",
-     *                            "callback" => function($page, $translation) {
-     *                            $translation->setTitle('NL titel');
-     *                            }
-     *                            ],
-     *                            [   "language" => "fr",
-     *                            "callback" => function($page, $translation) {
-     *                            $translation->setTitle('FR titel');
-     *                            }
-     *                            ]
-     *                            ]
-     *                            Perhaps it's cleaner when you create one array and append another array for each language.
-     * @param array $options      Possible options:
-     *                            parent: type node, nodetransation or page.
-     *                            page_internal_name: string. name the page will have in the database.
-     *                            set_online: bool. if true the page will be set as online after creation.
-     *                            hidden_from_nav: bool. if true the page will not be show in the navigation
-     *                            creator: username
+     * @param list<array{language: string, callback: callable}> $translations Containing arrays. Sample:
+     *                                                                        [
+     *                                                                        [   "language" => "nl",
+     *                                                                        "callback" => function($page, $translation) {
+     *                                                                        $translation->setTitle('NL titel');
+     *                                                                        }
+     *                                                                        ],
+     *                                                                        [   "language" => "fr",
+     *                                                                        "callback" => function($page, $translation) {
+     *                                                                        $translation->setTitle('FR titel');
+     *                                                                        }
+     *                                                                        ]
+     *                                                                        ]
+     *                                                                        Perhaps it's cleaner when you create one array and append another array for each language.
+     * @param array<string, mixed>                              $options      Possible options:
+     *                                                                        parent: type node, nodetransation or page.
+     *                                                                        page_internal_name: string. name the page will have in the database.
+     *                                                                        set_online: bool. if true the page will be set as online after creation.
+     *                                                                        hidden_from_nav: bool. if true the page will not be show in the navigation
+     *                                                                        creator: username
      *
      * Automatically calls the ACL + sets the slugs to empty when the page is an Abstract node.
      *
      * @throws InvalidArgumentException
+     * @throws LogicException           when the entity manager or the user entity class was not set
      *
      * @return Node the new node for the page
      */
@@ -92,6 +104,9 @@ class PageCreatorService
         }
 
         $em = $this->entityManager;
+        if (null === $em || null === $this->userEntityClass || !class_exists($this->userEntityClass)) {
+            throw new LogicException('The entity manager and the user entity class are needed to create pages');
+        }
 
         $nodeRepo = $em->getRepository(Node::class);
         $userRepo = $em->getRepository($this->userEntityClass);
@@ -104,7 +119,7 @@ class PageCreatorService
 
         $pagecreator = array_key_exists('creator', $options) ? $options['creator'] : 'pagecreator';
         $creator = $userRepo->findOneBy(['username' => $pagecreator]);
-        if (null === $creator) {
+        if (!$creator instanceof UserInterface) {
             throw new InvalidArgumentException(sprintf('The page creator user "%s" does not exist (use the "creator" option)', $pagecreator));
         }
 

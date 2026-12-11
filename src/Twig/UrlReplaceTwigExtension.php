@@ -19,7 +19,7 @@ class UrlReplaceTwigExtension extends AbstractExtension
         ];
     }
 
-    public function replaceUrl($text)
+    public function replaceUrl(?string $text): ?string
     {
         return $this->urlHelper->replaceUrl($text);
     }

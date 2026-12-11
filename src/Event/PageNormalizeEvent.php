@@ -13,6 +13,9 @@ class PageNormalizeEvent extends Event
 {
     public const string NAME = 'hgabka_node.api.normalize_page';
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public function __construct(
         private readonly HasNodeInterface $page,
         private readonly NodeTranslation $nodeTranslation,

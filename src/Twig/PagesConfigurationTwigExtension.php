@@ -16,7 +16,7 @@ class PagesConfigurationTwigExtension extends AbstractExtension
     /**
      * Returns a list of functions to add to the existing list.
      *
-     * @return array An array of functions
+     * @return array<string, TwigFunction> An array of functions
      */
     public function getFunctions(): array
     {
@@ -32,11 +32,17 @@ class PagesConfigurationTwigExtension extends AbstractExtension
         ];
     }
 
+    /**
+     * @return array<array<string, mixed>>
+     */
     public function getPossibleChildTypes(HasNodeInterface|string $reference): array
     {
         return $this->pagesConfiguration->getPossibleChildTypes($reference);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getHomepageTypes(): array
     {
         return $this->pagesConfiguration->getHomepageTypes();

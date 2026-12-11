@@ -13,6 +13,7 @@ use Hgabka\NodeBundle\Event\Events;
 use Hgabka\NodeBundle\Event\NodeEvent;
 use Hgabka\UtilsBundle\Helper\CloneHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
+use Hgabka\UtilsBundle\Model\AbstractUser;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
@@ -93,23 +94,7 @@ readonly class NodeAdminPublisher
      */
     public function publishLater(NodeTranslation $nodeTranslation, DateTimeImmutable $date): void
     {
-        $node = $nodeTranslation->getNode();
-        if (false === $this->authorizationChecker->isGranted(PermissionMap::PERMISSION_PUBLISH, $node)) {
-            throw new AccessDeniedException();
-        }
-
-        // remove existing first
-        $this->unSchedulePublish($nodeTranslation);
-
-        $user = $this->tokenStorage->getToken()->getUser();
-        $queuedNodeTranslationAction = new QueuedNodeTranslationAction();
-        $queuedNodeTranslationAction
-            ->setNodeTranslation($nodeTranslation)
-            ->setAction(QueuedNodeTranslationAction::ACTION_PUBLISH)
-            ->setUser($user)
-            ->setDate($date);
-        $this->em->persist($queuedNodeTranslationAction);
-        $this->em->flush();
+        $this->queueAction($nodeTranslation, $date, PermissionMap::PERMISSION_PUBLISH, QueuedNodeTranslationAction::ACTION_PUBLISH);
     }
 
     /**
@@ -149,22 +134,7 @@ readonly class NodeAdminPublisher
      */
     public function unPublishLater(NodeTranslation $nodeTranslation, DateTimeImmutable $date): void
     {
-        $node = $nodeTranslation->getNode();
-        if (false === $this->authorizationChecker->isGranted(PermissionMap::PERMISSION_UNPUBLISH, $node)) {
-            throw new AccessDeniedException();
-        }
-
-        // remove existing first
-        $this->unSchedulePublish($nodeTranslation);
-        $user = $this->tokenStorage->getToken()->getUser();
-        $queuedNodeTranslationAction = new QueuedNodeTranslationAction();
-        $queuedNodeTranslationAction
-            ->setNodeTranslation($nodeTranslation)
-            ->setAction(QueuedNodeTranslationAction::ACTION_UNPUBLISH)
-            ->setUser($user)
-            ->setDate($date);
-        $this->em->persist($queuedNodeTranslationAction);
-        $this->em->flush();
+        $this->queueAction($nodeTranslation, $date, PermissionMap::PERMISSION_UNPUBLISH, QueuedNodeTranslationAction::ACTION_UNPUBLISH);
     }
 
     public function unSchedulePublish(NodeTranslation $nodeTranslation): void
@@ -190,6 +160,7 @@ readonly class NodeAdminPublisher
         NodeVersion $nodeVersion,
         $user,
     ): NodeVersion {
+        /** @var HasNodeInterface $newPublicPage */
         $newPublicPage = $this->cloneHelper->deepCloneAndSave($page);
         $newNodeVersion = $this->em->getRepository(NodeVersion::class)->createNodeVersionFor(
             $newPublicPage,
@@ -218,5 +189,30 @@ readonly class NodeAdminPublisher
         );
 
         return $newNodeVersion;
+    }
+
+    /**
+     * Schedules a publish or unpublish action of a node translation, replacing the earlier scheduled one.
+     *
+     * @throws AccessDeniedException
+     */
+    private function queueAction(NodeTranslation $nodeTranslation, DateTimeImmutable $date, string $permission, string $action): void
+    {
+        if (false === $this->authorizationChecker->isGranted($permission, $nodeTranslation->getNode())) {
+            throw new AccessDeniedException();
+        }
+
+        // remove existing first
+        $this->unSchedulePublish($nodeTranslation);
+
+        $user = $this->tokenStorage->getToken()?->getUser();
+        $queuedNodeTranslationAction = new QueuedNodeTranslationAction();
+        $queuedNodeTranslationAction
+            ->setNodeTranslation($nodeTranslation)
+            ->setAction($action)
+            ->setUser($user instanceof AbstractUser ? $user : null)
+            ->setDate($date);
+        $this->em->persist($queuedNodeTranslationAction);
+        $this->em->flush();
     }
 }

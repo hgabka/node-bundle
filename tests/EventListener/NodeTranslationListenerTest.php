@@ -4,7 +4,6 @@ namespace Hgabka\NodeBundle\Tests\EventListener;
 
 use Hgabka\NodeBundle\EventListener\NodeTranslationListener;
 use Hgabka\NodeBundle\Helper\PagesConfiguration;
-use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Hgabka\UtilsBundle\Helper\SlugifierInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -21,7 +20,6 @@ class NodeTranslationListenerTest extends TestCase
             $requests,
             $this->createStub(LoggerInterface::class),
             $this->createStub(SlugifierInterface::class),
-            $this->createStub(HgabkaUtils::class),
             $this->createStub(PagesConfiguration::class),
         );
     }

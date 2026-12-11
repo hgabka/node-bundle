@@ -4,7 +4,6 @@ namespace Hgabka\NodeBundle\Helper\Menu;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\NodeBundle\Entity\Node;
-use Hgabka\NodeBundle\Helper\NodeMenuItem;
 use Hgabka\NodeBundle\Helper\PagesConfiguration;
 use Hgabka\UtilsBundle\Helper\Menu\MenuAdaptorInterface;
 use Hgabka\UtilsBundle\Helper\Menu\MenuBuilder;
@@ -22,8 +21,10 @@ use function in_array;
  */
 class PageMenuAdaptor implements MenuAdaptorInterface
 {
+    /** @var null|array<int|string, list<array<string, mixed>>> */
     private ?array $treeNodes = null;
 
+    /** @var null|list<string> */
     private ?array $activeNodeIds = null;
 
     /**
@@ -96,6 +97,8 @@ class PageMenuAdaptor implements MenuAdaptorInterface
 
     /**
      * Get the list of nodes that is used in the admin menu.
+     *
+     * @return array<int|string, list<array<string, mixed>>>
      */
     private function getTreeNodes(
         string $lang,
@@ -118,7 +121,7 @@ class PageMenuAdaptor implements MenuAdaptorInterface
                 $rootNode,
             );
 
-            /** @var Node $nodeInfo */
+            /** @var array<string, mixed> $nodeInfo */
             foreach ($allNodes as $nodeInfo) {
                 $refEntityName = $nodeInfo['ref_entity_name'];
                 if ($this->pagesConfiguration->isHiddenFromTree($refEntityName)) {
@@ -137,6 +140,8 @@ class PageMenuAdaptor implements MenuAdaptorInterface
     /**
      * Get an array with the id's off all nodes in the tree that should be
      * expanded.
+     *
+     * @return list<string>
      */
     private function getActiveNodeIds(?Request $request): array
     {
@@ -144,7 +149,7 @@ class PageMenuAdaptor implements MenuAdaptorInterface
             if (0 === stripos($request->attributes->get('_route'), 'HgabkaNodeBundle_nodes_edit') || 'admin_hgabka_node_node_list' === $request->attributes->get('_route')) {
                 $repo = $this->em->getRepository(Node::class);
 
-                $currentNode = $repo->findOneById($request->attributes->get('id'));
+                $currentNode = $repo->find($request->attributes->get('id'));
                 $parentNodes = $repo->getAllParents($currentNode);
                 $this->activeNodeIds = [];
                 foreach ($parentNodes as $parentNode) {
@@ -157,13 +162,13 @@ class PageMenuAdaptor implements MenuAdaptorInterface
     }
 
     /**
-     * @param MenuBuilder    $menu          The menu builder
-     * @param MenuItem[]     &$children     The children array that may be
-     *                                      adapted
-     * @param NodeMenuItem[] $nodes         The nodes
-     * @param MenuItem       $parent        The parent menu item
-     * @param array          $activeNodeIds List with id's of all nodes that
-     *                                      should be expanded in the tree
+     * @param MenuBuilder                $menu          The menu builder
+     * @param MenuItem[]                 &$children     The children array that may be
+     *                                                  adapted
+     * @param list<array<string, mixed>> $nodes         The nodes
+     * @param MenuItem                   $parent        The parent menu item
+     * @param list<string>               $activeNodeIds List with id's of all nodes that
+     *                                                  should be expanded in the tree
      */
     private function processNodes(
         MenuBuilder $menu,

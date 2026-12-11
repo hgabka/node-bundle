@@ -6,6 +6,8 @@ use ArrayObject;
 
 /**
  * A context for rendering pages through service methods.
+ *
+ * @extends ArrayObject<string, mixed>
  */
 class RenderContext extends ArrayObject
 {

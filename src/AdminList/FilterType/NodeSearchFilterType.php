@@ -20,6 +20,9 @@ class NodeSearchFilterType extends AbstractORMFilterType
         $this->alias = $alias;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public function bindRequest(Request $request, array &$data, string $uniqueId): void
     {
         $data['comparator'] = $request->query->get('filter_comparator_' . $uniqueId);
@@ -27,7 +30,8 @@ class NodeSearchFilterType extends AbstractORMFilterType
     }
 
     /**
-     * @param string $uniqueId The unique identifier
+     * @param array<string, mixed> $data
+     * @param string               $uniqueId The unique identifier
      */
     public function apply(array $data, string $uniqueId): void
     {
@@ -40,7 +44,6 @@ class NodeSearchFilterType extends AbstractORMFilterType
         if (!empty($res)) {
             $ids = [];
             foreach ($res as $row) {
-                /** @var NodeTranslation $nt */
                 $nt = $row['nodeTranslation'] ?? null;
                 if ($nt instanceof NodeTranslation) {
                     $ids[] = $nt->getNode()->getId();

@@ -14,12 +14,12 @@ use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
-use function is_array;
-
 class NodeManager
 {
+    /** @var array<string, array<string, array<string, mixed>>> */
     protected array $nodeDataByInternalName = [];
 
+    /** @var array<int|string, null|string> */
     protected array $urlsByNodeTranslation = [];
 
     /**
@@ -35,7 +35,10 @@ class NodeManager
     ) {
     }
 
-    public function getNodeDataByInternalName(string $internalName, ?string $locale = null)
+    /**
+     * @return array<string, mixed>
+     */
+    public function getNodeDataByInternalName(string $internalName, ?string $locale = null): array
     {
         if (null === $locale) {
             $locale = $this->requestStack->getCurrentRequest()->getLocale();
@@ -58,6 +61,9 @@ class NodeManager
         return $this->nodeDataByInternalName[$internalName][$locale];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getNodeDataByNode(?Node $node, ?string $locale = null): array
     {
         if (null === $locale) {
@@ -80,13 +86,16 @@ class NodeManager
         ];
     }
 
-    public function getUrlByInternalName(string $internalName, ?string $locale = null, array $parameters = [], bool $schemeRelative = false)
+    /**
+     * @param array<string, mixed> $parameters
+     */
+    public function getUrlByInternalName(string $internalName, ?string $locale = null, array $parameters = [], bool $schemeRelative = false): string
     {
         $locale = $this->hgabkaUtils->getCurrentLocale($locale);
 
         $routeParameters = $this->getRouteParametersByInternalName($internalName, $locale, $parameters);
 
-        if (!empty($routeParameters) && !is_array($routeParameters)) {
+        if (is_string($routeParameters)) {
             return $routeParameters;
         }
 
@@ -98,9 +107,9 @@ class NodeManager
     }
 
     /**
-     * @param string $internalName Internal name of the node
-     * @param array  $parameters   (optional) extra parameters
-     * @param bool   $relative     (optional) return relative path?
+     * @param string               $internalName Internal name of the node
+     * @param array<string, mixed> $parameters   (optional) extra parameters
+     * @param bool                 $relative     (optional) return relative path?
      */
     public function getPathByInternalName(string $internalName, ?string $locale = null, array $parameters = [], bool $relative = false): string
     {
@@ -108,7 +117,7 @@ class NodeManager
 
         $routeParameters = $this->getRouteParametersByInternalName($internalName, $locale, $parameters);
 
-        if (!empty($routeParameters) && !is_array($routeParameters)) {
+        if (is_string($routeParameters)) {
             return $routeParameters;
         }
 
@@ -120,13 +129,13 @@ class NodeManager
     }
 
     /**
-     * @param array $parameters (optional) extra parameters
-     * @param bool  $relative   (optional) return relative path?
+     * @param array<string, mixed> $parameters (optional) extra parameters
+     * @param bool                 $relative   (optional) return relative path?
      */
     public function getPathByNodeTranslation(NodeTranslation $nodeTranslation, array $parameters = [], bool $relative = false): string
     {
         $routeParameters = $this->getRouteParametersByNodeTranslation($nodeTranslation, $parameters);
-        if (!empty($routeParameters) && !is_array($routeParameters)) {
+        if (is_string($routeParameters)) {
             return $routeParameters;
         }
 
@@ -138,13 +147,13 @@ class NodeManager
     }
 
     /**
-     * @param array $parameters (optional) extra parameters
-     * @param bool  $relative   (optional) return relative path?
+     * @param array<string, mixed> $parameters (optional) extra parameters
+     * @param bool                 $relative   (optional) return relative path?
      */
     public function getUrlByNodeTranslation(NodeTranslation $nodeTranslation, array $parameters = [], bool $relative = false): string
     {
         $routeParameters = $this->getRouteParametersByNodeTranslation($nodeTranslation, $parameters);
-        if (!empty($routeParameters) && !is_array($routeParameters)) {
+        if (is_string($routeParameters)) {
             return $routeParameters;
         }
 
@@ -200,6 +209,8 @@ class NodeManager
     }
 
     /**
+     * @param null|list<string>|string $refEntityName
+     *
      * @return Node[]
      */
     public function getChildrenByNodeId(int $nodeId, string $lang, string|array|null $refEntityName = null, bool $includeOffline = true): array
@@ -211,7 +222,12 @@ class NodeManager
         ;
     }
 
-    public function getChildrenByRootNode(Node $rootNode, string $lang, string|array|null $refEntityName = null)
+    /**
+     * @param null|list<string>|string $refEntityName
+     *
+     * @return Node[]
+     */
+    public function getChildrenByRootNode(Node $rootNode, string $lang, string|array|null $refEntityName = null): array
     {
         return $this
             ->manager
@@ -220,6 +236,9 @@ class NodeManager
         ;
     }
 
+    /**
+     * @param null|list<string>|string $refEntityName
+     */
     public function getChildrenByRootNodeQueryBuilder(Node $rootNode, string $lang, string|array|null $refEntityName = null): QueryBuilder
     {
         return $this
@@ -230,8 +249,8 @@ class NodeManager
     }
 
     /**
-     * @param array $parameters (optional) extra parameters
-     * @param bool  $relative   (optional) return relative path?
+     * @param array<string, mixed> $parameters (optional) extra parameters
+     * @param bool                 $relative   (optional) return relative path?
      */
     public function getPathByNode(Node $node, ?string $locale = null, array $parameters = [], bool $relative = false): ?string
     {
@@ -245,8 +264,8 @@ class NodeManager
     }
 
     /**
-     * @param array $parameters (optional) extra parameters
-     * @param bool  $relative   (optional) return relative path?
+     * @param array<string, mixed> $parameters (optional) extra parameters
+     * @param bool                 $relative   (optional) return relative path?
      */
     public function getUrlByNode(Node $node, ?string $locale = null, array $parameters = [], bool $relative = false): ?string
     {
@@ -260,8 +279,8 @@ class NodeManager
     }
 
     /**
-     * @param array $parameters (optional) extra parameters
-     * @param bool  $relative   (optional) return relative path?
+     * @param array<string, mixed> $parameters (optional) extra parameters
+     * @param bool                 $relative   (optional) return relative path?
      */
     public function getPathByPage(PageInterface $page, array $parameters = [], bool $relative = false): ?string
     {
@@ -275,8 +294,8 @@ class NodeManager
     }
 
     /**
-     * @param array $parameters (optional) extra parameters
-     * @param bool  $relative   (optional) return relative path?
+     * @param array<string, mixed> $parameters (optional) extra parameters
+     * @param bool                 $relative   (optional) return relative path?
      */
     public function getUrlByPage(PageInterface $page, array $parameters = [], bool $relative = false): ?string
     {
@@ -289,6 +308,9 @@ class NodeManager
         return $this->getUrlByNodeTranslation($nodeTranslation, $parameters, $relative);
     }
 
+    /**
+     * @return list<Node>
+     */
     public function getTreePathForPage(PageInterface $page, ?int $topLevel = null, bool $includeSelf = false): array
     {
         $node = $this->getNodeFor($page);
@@ -300,6 +322,9 @@ class NodeManager
         return $this->getTreePathForNode($node, $topLevel, $includeSelf);
     }
 
+    /**
+     * @return list<Node>
+     */
     public function getTreePathForNode(Node $node, ?int $topLevel = null, bool $includeSelf = false): array
     {
         $parent = $node->getParent();
@@ -317,11 +342,16 @@ class NodeManager
         return $nodes;
     }
 
-    protected function getRouteParametersByInternalName(string $internalName, string $locale, array $parameters = [])
+    /**
+     * @param array<string, mixed> $parameters
+     *
+     * @return array<string, mixed>|string
+     */
+    protected function getRouteParametersByInternalName(string $internalName, string $locale, array $parameters = []): array|string
     {
         $url = '';
         $data = $this->getNodeDataByInternalName($internalName, $locale);
-        /** @var NodeTranslation $translation */
+        /** @var null|NodeTranslation $translation */
         $translation = $data['nodeTranslation'] ?? null;
 
         if (null !== $translation) {
@@ -342,7 +372,7 @@ class NodeManager
         );
     }
 
-    protected function getRemoteUrl(NodeTranslation $translation)
+    protected function getRemoteUrl(NodeTranslation $translation): ?string
     {
         if (!array_key_exists($translation->getId(), $this->urlsByNodeTranslation)) {
             $version = $translation->getNodeVersion('public');
@@ -362,7 +392,12 @@ class NodeManager
         return $this->urlsByNodeTranslation[$translation->getId()];
     }
 
-    protected function getRouteParametersByNodeTranslation(NodeTranslation $nodeTranslation, array $parameters = [])
+    /**
+     * @param array<string, mixed> $parameters
+     *
+     * @return array<string, mixed>|string
+     */
+    protected function getRouteParametersByNodeTranslation(NodeTranslation $nodeTranslation, array $parameters = []): array|string
     {
         $remoteUrl = $this->getRemoteUrl($nodeTranslation);
 

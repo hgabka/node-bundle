@@ -107,7 +107,8 @@ abstract class AbstractPage implements PageInterface
     }
 
     /**
-     * @param RenderContext $context The Render context
+     * @param ServiceLocator<object> $container
+     * @param RenderContext          $context   The Render context
      *
      * @return RedirectResponse|void
      */
