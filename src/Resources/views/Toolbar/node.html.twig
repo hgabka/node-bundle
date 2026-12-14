@@ -1,0 +1,49 @@
+{% extends '@WebProfiler/Profiler/layout.html.twig' %}
+
+{% block toolbar %}
+    {% set node = collector.node %}
+    {% if node %}
+        {% set icon %}
+            <span class="sf-toolbar-label">Node</span>
+            <span class="sf-toolbar-value">{{ node.nodeId }}</span>
+        {% endset %}
+
+        {% set text %}
+            <div class="sf-toolbar-info-piece"><b>Title</b> <span>{{ node.title }}</span></div>
+            <div class="sf-toolbar-info-piece"><b>Language</b> <span>{{ node.lang }}</span></div>
+            <div class="sf-toolbar-info-piece"><b>Online</b> <span>{{ node.online ? 'yes' : 'no' }}</span></div>
+            <div class="sf-toolbar-info-piece"><b>Page</b> <span>{{ node.class }}</span></div>
+            {% if node.internalName %}
+                <div class="sf-toolbar-info-piece"><b>Internal name</b> <span>{{ node.internalName }}</span></div>
+            {% endif %}
+            <div class="sf-toolbar-info-piece"><a href="{{ node.editUrl }}">Edit page</a></div>
+        {% endset %}
+
+        {% include '@WebProfiler/Profiler/toolbar_item.html.twig' with { 'link': profiler_url } %}
+    {% endif %}
+{% endblock %}
+
+{% block panel %}
+    {% set node = collector.node %}
+    <h2>Node</h2>
+    {% if node %}
+        <table>
+            <tbody>
+                <tr><th>Title</th><td>{{ node.title }}</td></tr>
+                <tr><th>Node id</th><td>{{ node.nodeId }}</td></tr>
+                <tr><th>Translation id</th><td>{{ node.translationId }}</td></tr>
+                <tr><th>Language</th><td>{{ node.lang }}</td></tr>
+                <tr><th>Online</th><td>{{ node.online ? 'yes' : 'no' }}</td></tr>
+                <tr><th>Page</th><td>{{ node.class }}</td></tr>
+                <tr><th>Internal name</th><td>{{ node.internalName }}</td></tr>
+                <tr><th>Edit</th><td><a href="{{ node.editUrl }}">{{ node.editUrl }}</a></td></tr>
+            </tbody>
+        </table>
+    {% else %}
+        <div class="empty"><p>This request did not show a page of the node tree.</p></div>
+    {% endif %}
+{% endblock %}
+
+{% block menu %}
+    <span class="label {{ collector.node ? '' : 'disabled' }}"><strong>Node</strong></span>
+{% endblock %}

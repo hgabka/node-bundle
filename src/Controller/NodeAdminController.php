@@ -9,6 +9,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use Hgabka\NodeBundle\Admin\NodeAdmin;
 use Hgabka\NodeBundle\AdminList\NodeAdminListConfigurator;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
+use Hgabka\NodeBundle\Entity\HideSidebarInNodeEditInterface;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Entity\NodeVersion;
@@ -991,6 +992,7 @@ class NodeAdminController extends CRUDController
             'queuedNodeTranslationAction' => $queuedNodeTranslationAction,
             'nodeVersionLockCheck' => $this->getParameter('hgabka_node.lock_enabled'),
             'nodeVersionLockInterval' => $this->getParameter('hgabka_node.lock_check_interval'),
+            'hideSidebar' => $page instanceof HideSidebarInNodeEditInterface,
         ];
 
         return $this->render('@HgabkaNode/NodeAdmin/edit' . ($request->isXmlHttpRequest() ? 'Ajax' : '') . '.html.twig', $params);

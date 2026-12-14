@@ -6,6 +6,7 @@ use // @noinspection PhpDeprecationInspection
 Hgabka\NodeBundle\Entity\HideFromNodeTreeInterface; // @noinspection PhpDeprecationInspection
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\HomePageInterface;
+use Hgabka\NodeBundle\Entity\TreeIconInterface;
 use Hgabka\SearchBundle\Helper\IndexableInterface;
 use Hgabka\UtilsBundle\Helper\ClassLookup;
 
@@ -32,7 +33,12 @@ class PagesConfiguration
 
     public function getIcon(object|string $refName): mixed
     {
-        return $this->getValue($refName, 'icon');
+        // an empty string is cached, unlike null, so the page is only created once
+        $icon = $this->getValue($refName, 'icon', static function ($page) {
+            return $page instanceof TreeIconInterface ? $page->getIcon() : '';
+        });
+
+        return '' === $icon ? null : $icon;
     }
 
     public function isHiddenFromTree(object|string $refName): mixed
