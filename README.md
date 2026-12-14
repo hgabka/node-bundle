@@ -121,6 +121,64 @@ További alap- és jelölő interfészek / ősök:
 - `AbstractControllerAction` + `Controller\SlugActionInterface::getControllerAction()` – az oldalt egy tetszőleges controller action rendereli
 - `HideFromNodeTreeInterface` – nem jelenik meg a node-fában; `HiddenFromNavInterface` – nem kerül a navigációba
 
+## Saját fülek az oldalszerkesztőben
+
+Egy oldaltípus a `PageTabInterface` megvalósításával saját füleket kaphat a node szerkesztőben, például ha az oldalnak sok saját mezője van, és nem akarod mindet a „Tartalom” fülre tenni. Konfiguráció és szolgáltatás-regisztráció nem kell.
+
+**1. Az oldal** felsorolja a füleit:
+
+```php
+use Hgabka\NodeBundle\Entity\PageTabInterface;
+use Hgabka\NodeBundle\ValueObject\PageTab;
+
+class ContentPage extends AbstractPage implements PageTabInterface
+{
+    #[ORM\Column(type: 'string', nullable: true)]
+    private ?string $heroTitle = null;
+
+    // getter, setter
+
+    public function getTabs(): iterable
+    {
+        yield new PageTab('hero', 'app.tab.hero', HeroTabAdminType::class, 1);
+    }
+}
+```
+
+**2. A fül form típusa** az oldal mezőit szerkeszti. A `data_class` kötelező, enélkül a szerkesztő 500-as hibát ad (`Cannot read index ... ArrayAccess`):
+
+```php
+class HeroTabAdminType extends AbstractType
+{
+    public function buildForm(FormBuilderInterface $builder, array $options): void
+    {
+        $builder->add('heroTitle', TextType::class, ['required' => false, 'label' => 'app.form.hero_title']);
+    }
+
+    public function configureOptions(OptionsResolver $resolver): void
+    {
+        $resolver->setDefaults(['data_class' => ContentPage::class]);
+    }
+}
+```
+
+**3. Új mező esetén** migráció kell, mint bármelyik entitásmezőnél.
+
+A `PageTab` paraméterei:
+
+| Paraméter | Jelentés |
+| --- | --- |
+| `internalName` | az al-űrlap neve, a szerkesztőben egyedinek kell lennie |
+| `title` | a fül címe (fordítási kulcs vagy szöveg) |
+| `formTypeClass` | a fül form típusa |
+| `position` | a fül sorszáma (0 az első); elhagyva a sor végére kerül |
+
+Tudnivalók:
+
+- A belső név nem egyezhet a szerkesztő más űrlapjaiéval (`main`, `node`, `menunodetranslation`, `menunode`, `seo`, ...) vagy egy másik saját fülével, különben `LogicException`.
+- Egy mező csak egy fülön szerepeljen: ha a „Tartalom” fül (`getDefaultAdminType()`) is szerkeszti, a két érték felülírja egymást.
+- A mezők az oldal entitáson vannak, így nyelvenként és verziónként (vázlat, publikus) külön értékük van, mint az oldal többi mezőjének.
+
 ## Kiszolgálás (slug routing)
 
 A `Router\SlugRouter` a `/{url}` mintára (és nyelv-prefixre) illeszt, majd a `Controller\SlugController::slug()` megkeresi a `NodeTranslation`-t, ellenőrzi a jogosultságot (`SlugSecurityEvent`), betölti a verziót (előnézeti módban a `version` paraméter egy `NodeVersion` id-t jelöl), és az oldal `service()` metódusát hívja (`PageInterface::service`), vagy a `SlugActionInterface` szerinti controller actiont. Eseményei: `PRE_SLUG_ACTION`, `POST_SLUG_ACTION`, `SLUG_SECURITY`.
@@ -263,3 +321,7 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 ## 8.10.1
 
 - Javítás: az admin menü (`PageMenuAdaptor`) a node lista oldalon (nincs `id` paraméter) 500-as hibát dobott.
+
+## 8.11.0
+
+- Új: `PageTabInterface` – az oldal saját füleket kaphat a node szerkesztőben (a KunstmaanNodeBundle alapján), lásd a „Saját fülek az oldalszerkesztőben” részt.

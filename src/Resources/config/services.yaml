@@ -105,6 +105,12 @@ services:
         tags:
             - { name: kernel.event_listener, event: hgabka_node.adaptForm, method: adaptForm }
 
+    hgabka_node.node_tabs.listener:
+        class: Hgabka\NodeBundle\EventListener\NodeTabListener
+        tags:
+            # runs after the listeners adding the other tabs, so the positions are those of the whole tab list
+            - { name: kernel.event_listener, event: hgabka_node.adaptForm, method: adaptForm, priority: -100 }
+
     hgabka_node.log_page_events.subscriber:
         class: Hgabka\NodeBundle\EventListener\LogPageEventsSubscriber
         arguments: ['@hgabka_utils.logger', '@security.helper']
