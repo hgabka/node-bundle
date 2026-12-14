@@ -179,6 +179,46 @@ Tudnivalók:
 - Egy mező csak egy fülön szerepeljen: ha a „Tartalom” fül (`getDefaultAdminType()`) is szerkeszti, a két érték felülírja egymást.
 - A mezők az oldal entitáson vannak, így nyelvenként és verziónként (vázlat, publikus) külön értékük van, mint az oldal többi mezőjének.
 
+## Egyéb kiegészítések
+
+### Saját ikon az oldalfában
+
+A `TreeIconInterface` megvalósításával az oldaltípus maga adja meg az ikonját az admin fájában:
+
+```php
+use Hgabka\NodeBundle\Entity\TreeIconInterface;
+
+class ContactPage extends AbstractPage implements TreeIconInterface
+{
+    public function getIcon(): string
+    {
+        return 'fa fa-envelope';
+    }
+}
+```
+
+Két oldaltípusnak alapból van ikonja: az `AbstractFolderPage` leszármazottai mappát (`fa fa-folder-o`), a `LinkPage` linket (`fa fa-link`) kap; a `getIcon()` felülírásával ez lecserélhető. Az offline link oldalt a fában a szürke felirat jelöli.
+
+Ikont a konfigurációban is lehet adni (`pages.<osztály>.icon`), az erősebb, mint az interfész. Az ikon típushoz tartozik, nem egyes oldalakhoz: a `getIcon()` egy üres példányon fut, ezért ne függjön az oldal adataitól. A konfigurálatlan mappák és offline oldalak a megszokott ikont kapják. Az ikonhoz `hgabka/utils-bundle` ^8.11 kell (korábban a mappák és offline oldalak ikonja nem jelent meg).
+
+### Oldalsáv elrejtése a szerkesztőben
+
+Ha egy oldal szerkesztéséhez a teljes szélesség kell (széles űrlapok, sok pagepart), az oldal valósítsa meg a `HideSidebarInNodeEditInterface`-t. A szerkesztő ilyenkor nem jeleníti meg az oldalfát, az űrlap kitölti a helyét. Az interfésznek nincs metódusa:
+
+```php
+use Hgabka\NodeBundle\Entity\HideSidebarInNodeEditInterface;
+
+class LandingPage extends AbstractPage implements HideSidebarInNodeEditInterface
+{
+}
+```
+
+A többi oldalra a morzsamenü „vissza a listához” linkjével lehet lépni.
+
+### Node panel a Symfony toolbarban
+
+Ahol a web profiler be van kapcsolva (jellemzően `dev`), a toolbaron „Node” panel jelenik meg a node fából kiszolgált oldalakon: node azonosító, cím, nyelv, online állapot, oldaltípus, belső név és „Edit page” link a szerkesztőre. Beállítani nem kell.
+
 ## Kiszolgálás (slug routing)
 
 A `Router\SlugRouter` a `/{url}` mintára (és nyelv-prefixre) illeszt, majd a `Controller\SlugController::slug()` megkeresi a `NodeTranslation`-t, ellenőrzi a jogosultságot (`SlugSecurityEvent`), betölti a verziót (előnézeti módban a `version` paraméter egy `NodeVersion` id-t jelöl), és az oldal `service()` metódusát hívja (`PageInterface::service`), vagy a `SlugActionInterface` szerinti controller actiont. Eseményei: `PRE_SLUG_ACTION`, `POST_SLUG_ACTION`, `SLUG_SECURITY`.
@@ -325,3 +365,4 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 ## 8.11.0
 
 - Új: `PageTabInterface` – az oldal saját füleket kaphat a node szerkesztőben (a KunstmaanNodeBundle alapján), lásd a „Saját fülek az oldalszerkesztőben” részt.
+- Új: `TreeIconInterface` (egyedi ikon az oldalfában), `HideSidebarInNodeEditInterface` (szerkesztő oldalfa nélkül) és Node panel a Symfony toolbarban, lásd az „Egyéb kiegészítések” részt.

@@ -3,9 +3,12 @@
 namespace Hgabka\NodeBundle\Tests\Helper;
 
 use stdClass;
+use Hgabka\NodeBundle\Entity\AbstractFolderPage;
+use Hgabka\NodeBundle\Entity\Pages\LinkPage;
 use Hgabka\NodeBundle\Helper\PagesConfiguration;
 use Hgabka\NodeBundle\Tests\Fixtures\ContentPage;
 use Hgabka\NodeBundle\Tests\Fixtures\HomePage;
+use Hgabka\NodeBundle\Tests\Fixtures\IconPage;
 use PHPUnit\Framework\TestCase;
 
 class PagesConfigurationTest extends TestCase
@@ -32,6 +35,32 @@ class PagesConfigurationTest extends TestCase
 
         $this->assertSame('stdClass', $config->getName(stdClass::class));
         $this->assertSame('ContentPage', $config->getName(new ContentPage()));
+    }
+
+    public function testAPageCanChooseItsTreeIcon(): void
+    {
+        $this->assertSame('fa fa-envelope', new PagesConfiguration([])->getIcon(IconPage::class));
+        $this->assertSame('fa-file', new PagesConfiguration([IconPage::class => ['icon' => 'fa-file']])->getIcon(IconPage::class));
+        // the bundle configuration has a null icon for the pages listed without one
+        $this->assertSame('fa fa-envelope', new PagesConfiguration([IconPage::class => ['icon' => null]])->getIcon(IconPage::class));
+    }
+
+    public function testFolderAndLinkPagesHaveADefaultIcon(): void
+    {
+        $folder = new class extends AbstractFolderPage {
+            public function getPossibleChildTypes(): array
+            {
+                return [];
+            }
+
+            public function getDefaultAdminType(): string
+            {
+                return '';
+            }
+        };
+
+        $this->assertSame('fa fa-folder-o', new PagesConfiguration([])->getIcon($folder));
+        $this->assertSame('fa fa-link', new PagesConfiguration([])->getIcon(LinkPage::class));
     }
 
     public function testConfiguredValuesOverrideTheDefaults(): void

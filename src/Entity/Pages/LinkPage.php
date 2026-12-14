@@ -6,11 +6,12 @@ use Doctrine\ORM\Mapping as ORM;
 use Hgabka\NodeBundle\Controller\LinkPageController;
 use Hgabka\NodeBundle\Controller\SlugActionInterface;
 use Hgabka\NodeBundle\Entity\AbstractPage;
+use Hgabka\NodeBundle\Entity\TreeIconInterface;
 use Hgabka\NodeBundle\Form\Pages\LinkPageAdminType;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'hg_node_link_pages')]
-class LinkPage extends AbstractPage implements SlugActionInterface
+class LinkPage extends AbstractPage implements SlugActionInterface, TreeIconInterface
 {
     #[ORM\Column(name: 'opens_in_new_window', type: 'boolean')]
     protected bool $opensInNewWindow = false;
@@ -56,6 +57,11 @@ class LinkPage extends AbstractPage implements SlugActionInterface
     public function getPossibleChildTypes(): array
     {
         return [];
+    }
+
+    public function getIcon(): string
+    {
+        return 'fa fa-link';
     }
 
     public function getControllerAction(): string
