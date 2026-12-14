@@ -73,7 +73,7 @@ class ChainRouterTest extends TestCase
     public function testMatchRebuildsARequestFromTheContextForRequestMatchers(): void
     {
         $seen = null;
-        $router = $this->createMockForIntersectionOfInterfaces([RouterInterface::class, RequestMatcherInterface::class]);
+        $router = $this->createStubForIntersectionOfInterfaces([RouterInterface::class, RequestMatcherInterface::class]);
         $router->method('matchRequest')->willReturnCallback(static function (Request $r) use (&$seen) {
             $seen = $r;
 
@@ -119,7 +119,7 @@ class ChainRouterTest extends TestCase
 
     public function testGenerateFallsThroughOnRouteNotFound(): void
     {
-        $failing = $this->createMock(RouterInterface::class);
+        $failing = $this->createStub(RouterInterface::class);
         $failing->method('generate')->willThrowException(new RouteNotFoundException('no'));
         $working = $this->createMock(RouterInterface::class);
         $working->expects($this->once())->method('generate')->with('_slug', ['url' => 'a'], UrlGeneratorInterface::ABSOLUTE_URL)->willReturn('https://x/a');
@@ -133,7 +133,7 @@ class ChainRouterTest extends TestCase
 
     public function testGenerateThrowsWhenNoRouterCan(): void
     {
-        $failing = $this->createMock(RouterInterface::class);
+        $failing = $this->createStub(RouterInterface::class);
         $failing->method('generate')->willThrowException(new RouteNotFoundException('no'));
         $chain = new ChainRouter();
         $chain->add($failing);
