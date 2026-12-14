@@ -4,7 +4,7 @@
     {% set node = collector.node %}
     {% if node %}
         {% set icon %}
-            <span class="sf-toolbar-label">Node</span>
+            {{ include('@HgabkaNode/Toolbar/_icon.svg.twig') }}
             <span class="sf-toolbar-value">{{ node.nodeId }}</span>
         {% endset %}
 
@@ -45,5 +45,8 @@
 {% endblock %}
 
 {% block menu %}
-    <span class="label {{ collector.node ? '' : 'disabled' }}"><strong>Node</strong></span>
+    <span class="label {{ collector.node ? '' : 'disabled' }}">
+        <span class="icon">{{ include('@HgabkaNode/Toolbar/_icon.svg.twig') }}</span>
+        <strong>Node</strong>
+    </span>
 {% endblock %}
