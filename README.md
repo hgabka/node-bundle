@@ -366,3 +366,4 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 
 - Új: `PageTabInterface` – az oldal saját füleket kaphat a node szerkesztőben (a KunstmaanNodeBundle alapján), lásd a „Saját fülek az oldalszerkesztőben” részt.
 - Új: `TreeIconInterface` (egyedi ikon az oldalfában), `HideSidebarInNodeEditInterface` (szerkesztő oldalfa nélkül) és Node panel a Symfony toolbarban, lásd az „Egyéb kiegészítések” részt.
+- Minimum `hgabka/utils-bundle` ^8.11.0.
