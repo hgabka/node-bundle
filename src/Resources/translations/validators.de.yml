@@ -1,0 +1,3 @@
+hg_node:
+    validation:
+        phone: Ungültige Telefonnummer.

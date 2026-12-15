@@ -106,6 +106,7 @@
                         }) }}
                         {{ form_widget(form.choice_external, {'attr': {'data-toggle-selector': buttonId, 'data-toggle-on': 'external', 'class': link_typeVars.data != 'external' ? 'hidden' : ''}}) }}
                         {{ form_widget(form.choice_email, {'attr': {'data-toggle-selector': buttonId, 'data-toggle-on': 'email', 'class': link_typeVars.data != 'email' ? 'hidden' : ''}}) }}
+                        {{ form_widget(form.choice_phone, {'attr': {'data-toggle-selector': buttonId, 'data-toggle-on': 'phone', 'class': link_typeVars.data != 'phone' ? 'hidden' : '', 'placeholder': '+36 70 123 4567'}}) }}
                     </div>
                 </div>
             </div>

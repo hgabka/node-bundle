@@ -16,6 +16,7 @@ class URLChooserToLinkTransformerTest extends TestCase
             'internal media' => ['[M5]', 'internal'],
             'e-mail' => ['someone@example.com', 'email'],
             'external' => ['https://example.com', 'external'],
+            'phone link stays external in the classic mode' => ['tel:+36702781506', 'external'],
         ];
     }
 
@@ -48,6 +49,7 @@ class URLChooserToLinkTransformerTest extends TestCase
             'internal' => ['[NT12]', ['choice_internal' => ['input' => '[NT12]'], 'link_type' => 'internal', 'link_url' => '[NT12]']],
             'external' => ['https://example.com', ['choice_external' => 'https://example.com', 'link_type' => 'external', 'link_url' => 'https://example.com']],
             'e-mail' => ['a@b.hu', ['choice_email' => 'a@b.hu', 'link_type' => 'email', 'link_url' => 'a@b.hu']],
+            'phone' => ['tel:+36702781506', ['choice_phone' => '+36702781506', 'link_type' => 'phone', 'link_url' => 'tel:+36702781506']],
         ];
     }
 
