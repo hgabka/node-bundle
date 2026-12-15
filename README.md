@@ -375,3 +375,7 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 ## 8.11.2
 
 - Új: a javított URL választó külső mezője elfogadja a telefonszám-hivatkozást is (`tel:+36702781506`; számjegyek, szóköz, `.`, `-`, zárójel), így telefonszám is rakható pl. a menübe.
+
+## 8.11.3
+
+- Új: telefonszám típus a javított URL választóban (`URLChooserType::PHONE`, `choice_phone`): a típus-legördülőben az e-mail mellett jelenik meg, a számot ellenőrzi, és `tel:+36702781506` formában tárolja (a szóköz, pont, kötőjel és zárójel kimarad). A klasszikus választó változatlan. A `link_types` opcióval szűkíthető. Új fordítási kulcsok: `hg_node.form.urlchooser_phone`, `hg_node.validation.phone` (`validators` domain).

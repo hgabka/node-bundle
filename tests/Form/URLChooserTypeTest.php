@@ -33,6 +33,7 @@ class URLChooserTypeTest extends TypeTestCase
             'link_url' => '',
             'choice_external' => '',
             'choice_email' => '',
+            'choice_phone' => '',
             'choice_internal' => ['input' => ''],
         ];
     }
@@ -42,7 +43,7 @@ class URLChooserTypeTest extends TypeTestCase
         $form = $this->factory->create(URLChooserType::class);
 
         $this->assertSame(
-            ['link_url', 'link_type', 'choice_external', 'choice_email', 'choice_internal'],
+            ['link_url', 'link_type', 'choice_external', 'choice_email', 'choice_phone', 'choice_internal'],
             array_keys($form->all()),
         );
         $this->assertSame(URLTypeType::class, $form->get('link_type')->getConfig()->getType()->getInnerType()::class);
@@ -58,6 +59,7 @@ class URLChooserTypeTest extends TypeTestCase
             'internal' => 'kuma_admin.pagepart.link.internal',
             'external' => 'kuma_admin.pagepart.link.external',
             'email' => 'kuma_admin.pagepart.link.email',
+            'phone' => 'hg_node.form.urlchooser_phone',
         ], $choices);
     }
 
@@ -110,5 +112,39 @@ class URLChooserTypeTest extends TypeTestCase
 
         $this->assertTrue($form->isValid());
         $this->assertSame('[NT3]', $form->getData());
+    }
+
+    public function testAnExistingPhoneLinkFillsThePhoneInput(): void
+    {
+        $form = $this->factory->create(URLChooserType::class, 'tel:+36702781506');
+
+        $this->assertSame('phone', $form->get('link_type')->getData());
+        $this->assertSame('+36702781506', $form->get('choice_phone')->getData());
+    }
+
+    public function testThePhoneNumberIsStoredAsACleanTelLink(): void
+    {
+        $form = $this->factory->create(URLChooserType::class);
+        $form->submit($this->submission('phone', ['choice_phone' => '+36 (70) 278-1506', 'choice_external' => 'ignored']));
+
+        $this->assertTrue($form->isValid());
+        $this->assertSame('tel:+36702781506', $form->getData());
+    }
+
+    public function testAnInvalidPhoneNumberIsReported(): void
+    {
+        $form = $this->factory->create(URLChooserType::class);
+        $form->submit($this->submission('phone', ['choice_phone' => 'call me']));
+
+        $this->assertFalse($form->isValid());
+    }
+
+    public function testAnEmptyPhoneInputGivesNoLink(): void
+    {
+        $form = $this->factory->create(URLChooserType::class);
+        $form->submit($this->submission('phone'));
+
+        $this->assertTrue($form->isValid());
+        $this->assertNull($form->getData());
     }
 }

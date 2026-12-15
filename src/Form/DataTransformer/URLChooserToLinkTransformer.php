@@ -55,6 +55,10 @@ class URLChooserToLinkTransformer implements DataTransformerInterface
                     return $value['choice_external'] ?? null;
                 case URLChooserType::EMAIL:
                     return $value['choice_email'] ?? null;
+                case URLChooserType::PHONE:
+                    $number = preg_replace('/[\s().\-]/', '', (string) ($value['choice_phone'] ?? ''));
+
+                    return '' === $number ? null : 'tel:' . $number;
             }
         }
 
@@ -65,6 +69,10 @@ class URLChooserToLinkTransformer implements DataTransformerInterface
     {
         if ($this->isEmailAddress($value)) {
             return URLChooserType::EMAIL;
+        }
+
+        if ($this->improvedUrlChooser && is_string($value) && str_starts_with($value, 'tel:')) {
+            return URLChooserType::PHONE;
         }
 
         if ($this->isInternalLink($value) || $this->isInternalMediaLink($value)) {
@@ -83,6 +91,7 @@ class URLChooserToLinkTransformer implements DataTransformerInterface
             URLChooserType::INTERNAL => ['choice_internal' => ['input' => $value]],
             URLChooserType::EXTERNAL => ['choice_external' => $value],
             URLChooserType::EMAIL => ['choice_email' => $value],
+            URLChooserType::PHONE => ['choice_phone' => substr($value, 4)],
             default => [],
         };
     }

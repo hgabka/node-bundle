@@ -48,6 +48,7 @@ hg_node:
     title_edit: '"%title%" oldal szerkesztése'
     group: CMS
     form:
+        urlchooser_phone: Telefonszám
         reset: Alaphelyzet    
         folder_type:
             only_structure: Struktúrális oldal (nincs URL)
