@@ -24,6 +24,9 @@ class ValidExternalUrlValidatorTest extends ConstraintValidatorTestCase
             'with path and query' => ['https://example.com/a/b?c=d#e'],
             'http' => ['http://www.example.org'],
             'in-page anchor' => ['#contact'],
+            'phone number' => ['tel:+36702781506'],
+            'phone number with separators' => ['tel:+36 (70) 278-1506'],
+            'local phone number' => ['tel:0612345678'],
             'empty' => [''],
             'null' => [null],
             'not a string' => [42],
@@ -44,6 +47,8 @@ class ValidExternalUrlValidatorTest extends ConstraintValidatorTestCase
             'no scheme' => ['example.com'],
             'plain text' => ['not a url'],
             'e-mail address' => ['someone@example.com'],
+            'phone link without a number' => ['tel:abc'],
+            'phone link with a letter' => ['tel:+3670abc'],
         ];
     }
 

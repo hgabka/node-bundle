@@ -27,6 +27,11 @@ final class ValidExternalUrlValidator extends ConstraintValidator
             return;
         }
 
+        // a phone number link: tel:+36702781506 (digits with an optional leading +, spaces, dots, hyphens, brackets)
+        if (1 === preg_match('/^tel:\+?[0-9][0-9\s().\-]{2,}$/', $value)) {
+            return;
+        }
+
         $urlValidator = new UrlValidator();
         $urlValidator->initialize($this->context);
         $urlValidator->validate($value, new Url(requireTld: true));

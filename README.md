@@ -371,3 +371,7 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 ## 8.11.1
 
 - Új: az `URLChooserType` `node_locale` opciója: az oldalválasztó modál ennek a nyelvnek az oldalfáját mutatja (pl. egy angol menü szerkesztésekor az angol oldalakat), a CMS saját nyelve nem változik. A modál `locale` query paramétert fogad; ha a modálban nyelvet váltanak, az felülírja.
+
+## 8.11.2
+
+- Új: a javított URL választó külső mezője elfogadja a telefonszám-hivatkozást is (`tel:+36702781506`; számjegyek, szóköz, `.`, `-`, zárójel), így telefonszám is rakható pl. a menübe.
