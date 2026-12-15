@@ -124,13 +124,16 @@ class URLChooserType extends AbstractType
         $resolver->setDefaults([
             'data_class' => null,
             'link_types' => [],
+            'node_locale' => null,
             'error_bubbling' => false,
         ]);
+        $resolver->setAllowedTypes('node_locale', ['null', 'string']);
     }
 
     public function buildView(FormView $view, FormInterface $form, array $options): void
     {
         $view->vars['improved_url_chooser'] = $this->improvedUrlChooser;
+        $view->vars['node_locale'] = $options['node_locale'];
     }
 
     public function getBlockPrefix(): string

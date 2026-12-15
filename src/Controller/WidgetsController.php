@@ -88,6 +88,13 @@ class WidgetsController extends AbstractController
     {
         // @var EntityManager $em
         $em = $this->doctrine->getManager();
+        // the locale of the page tree: the "locale" query parameter of the link chooser (e.g. the locale of a menu),
+        // unless the editor switched the language in the chooser itself (nodeLocale), otherwise the locale of the CMS
+        $requested = $request->query->get('locale');
+        if (!$request->query->has('nodeLocale') && is_string($requested) && in_array($requested, $this->hgabkaUtils->getAvailableLocales(), true)) {
+            // only for this request: the language switcher of the chooser shows it, the locale of the CMS stays
+            $request->attributes->set('nodeLocale', $requested);
+        }
         $locale = $request->attributes->get('nodeLocale');
 
         $result = $em->getRepository(Node::class)

@@ -59,7 +59,7 @@
                                 <input type="hidden" name="{{ linkUrl.full_name }}" value="{{ linkUrl.value ? linkUrl.value : '' }}" id="{{ linkUrl.id }}" class="form-control {% if linkUrl.attr is defined and linkUrl.attr.class is defined %}{{ linkUrl.attr.class }}{% endif %}">
                                 <input type="text" disabled="disabled" class="form-control js-urlchooser-value" value="{{ linkUrl.value ? linkUrl.value|replace_url : '' }}">
                                 <span class="input-group-btn">
-                            <button type="button" class="btn btn-default btn--raise-on-hover" data-toggle="modal" data-target="#{{ linkUrl.id }}-urlChooserModal" data-link="{{ path('HgabkaNodeBundle_selecturl') }}">
+                            <button type="button" class="btn btn-default btn--raise-on-hover" data-toggle="modal" data-target="#{{ linkUrl.id }}-urlChooserModal" data-link="{{ path('HgabkaNodeBundle_selecturl', node_locale|default(null) ? {locale: node_locale} : {}) }}">
                                 {{ 'form.urlchooser.label' | trans }}
                             </button>
                         </span>
@@ -124,7 +124,7 @@
                    value="{{ form.parent.link_type.vars.value == 'internal' ? (linkUrl.value ? linkUrl.value|replace_url : '') : '' }}">
             <span class="input-group-btn">
                 <button type="button" class="btn btn-default btn--raise-on-hover" data-toggle="modal"
-                        data-target="#{{ linkUrl.id }}-urlChooserModal" data-link="{{ path('HgabkaNodeBundle_selecturl') }}">
+                        data-target="#{{ linkUrl.id }}-urlChooserModal" data-link="{{ path('HgabkaNodeBundle_selecturl', form.parent.vars.node_locale|default(null) ? {locale: form.parent.vars.node_locale} : {}) }}">
                     {{ 'form.urlchooser.label'|trans }}
                 </button>
             </span>
