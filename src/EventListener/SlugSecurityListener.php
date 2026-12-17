@@ -3,9 +3,14 @@
 namespace Hgabka\NodeBundle\EventListener;
 
 use Doctrine\ORM\EntityManager;
+use Hgabka\NodeBundle\Entity\NodeTranslation;
+use Hgabka\NodeBundle\Entity\NodeVersion;
 use Hgabka\NodeBundle\Event\SlugSecurityEvent;
 use Hgabka\NodeBundle\Helper\NodeMenu;
+use Hgabka\NodeBundle\Helper\PreviewLink;
+use Hgabka\UtilsBundle\Helper\RequestHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
@@ -18,6 +23,7 @@ class SlugSecurityListener
         EntityManager $entityManager,
         protected AuthorizationCheckerInterface $authorizationChecker,
         protected NodeMenu $nodeMenu,
+        private readonly PreviewLink $previewLink,
     ) {
         $this->em = $entityManager;
     }
@@ -40,6 +46,10 @@ class SlugSecurityListener
 
         $isPreview = $request->attributes->get('preview');
 
+        if ($isPreview) {
+            $this->checkPreview($request, $nodeTranslation);
+        }
+
         if (!$isPreview && !$nodeTranslation->isOnline()) {
             throw new NotFoundHttpException('The requested page is not online');
         }
@@ -50,5 +60,27 @@ class SlugSecurityListener
         $nodeMenu->setIncludeOffline($isPreview);
 
         $request->attributes->set('_nodeMenu', $nodeMenu);
+    }
+
+    /**
+     * A preview shows drafts and offline pages: only with a signed link, and only versions of this page.
+     *
+     * @throws NotFoundHttpException
+     */
+    private function checkPreview(Request $request, NodeTranslation $nodeTranslation): void
+    {
+        if (!$this->previewLink->isValid($request)) {
+            throw new NotFoundHttpException('The preview link is missing, wrong or expired');
+        }
+
+        $version = RequestHelper::get($request, 'version');
+        if (empty($version) || !is_numeric($version)) {
+            return;
+        }
+
+        $nodeVersion = $this->em?->getRepository(NodeVersion::class)->find($version);
+        if (null === $nodeVersion || $nodeVersion->getNodeTranslation()?->getId() !== $nodeTranslation->getId()) {
+            throw new NotFoundHttpException('The page has no such version');
+        }
     }
 }

@@ -388,3 +388,9 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 
 - Új: ha egy publikus oldal URL-je változik (új slug vagy áthelyezés, az aloldalaké is), a régi cím 301-es átirányítást kap a `settings-bundle` `Redirect` listájában. A láncok összevonódnak, és ha a címen újra élő oldal van, az automatikus átirányítás törlődik. A kézzel felvett vagy szerkesztett átirányításokhoz nem nyúl. Kikapcsolás: `hgabka_node.auto_redirect: false`.
 - Ehhez `hgabka/settings-bundle` ^8.13.0 kell (új `automatic` oszlop: migráció szükséges); a csomag nélkül nem történik semmi, régebbi verziója pedig composer ütközés.
+
+## 8.12.1
+
+- **Biztonsági javítás:** az előnézet (`/preview/...`) eddig bejelentkezés nélkül bárkinek megnyílt (offline oldalak és piszkozatok is), a `version` paraméterrel pedig bármelyik oldal bármelyik verziója. Mostantól csak aláírt, lejáró címmel nyílik, és a verziónak az adott oldalhoz kell tartoznia. Az admin „Előnézet” gombjai maguk készítik az aláírt címet; a saját kódban a `_slug_preview` helyett a `HgabkaNodeBundle_preview` útvonalat (node translation id) kell használni.
+- Új: „Megosztható link” a szerkesztőben: 1, 7 vagy 30 napig érvényes előnézet belépés nélkül (szerkesztési jog kell hozzá). Visszavonni az `APP_SECRET` cseréjével lehet.
+- Javítás: áthelyezéskor csak a szerkesztett nyelv URL-je számolódott újra, a többi a következő mentésig a régi címen maradt. Mostantól minden nyelvé (az aloldalaké is) azonnal, és ezekhez is létrejön az átirányítás.

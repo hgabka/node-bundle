@@ -27,6 +27,14 @@ services:
             - { name: 'doctrine.event_listener', event: 'prePersist', method: 'prePersist' }
             - { name: 'doctrine.event_listener', event: 'preUpdate', method: 'preUpdate' }
 
+    Hgabka\NodeBundle\Helper\PreviewLink:
+        arguments: ['@uri_signer', '@router', '@hgabka_utils.hgabka_utils']
+
+    Hgabka\NodeBundle\Controller\PreviewController:
+        autoconfigure: true
+        autowire: true
+        tags: ['controller.service_arguments']
+
     hgabka_node.redirect_listener:
         class: Hgabka\NodeBundle\EventListener\RedirectListener
         arguments: ['@hgabka_node.slugrouter', '@hgabka_node.pages_configuration', '%hgabka_node.auto_redirect%']
@@ -191,7 +199,7 @@ services:
 
     hgabka_node.slug.security.listener:
         class: Hgabka\NodeBundle\EventListener\SlugSecurityListener
-        arguments: ['@doctrine.orm.entity_manager', '@security.authorization_checker', '@hgabka_node.node_menu']
+        arguments: ['@doctrine.orm.entity_manager', '@security.authorization_checker', '@hgabka_node.node_menu', '@Hgabka\NodeBundle\Helper\PreviewLink']
         tags:
             - { name: kernel.event_listener, event: hgabka_node.slug.security, method: onSlugSecurityEvent }
 

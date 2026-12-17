@@ -113,13 +113,12 @@ class NodeAdminController extends CRUDController
             $this->admin,
         );
 
-        $locale = $this->locale;
         $acl = $this->security;
-        $itemRoute = static function (NodeTranslation $item) use ($locale, $acl) {
+        $itemRoute = static function (NodeTranslation $item) use ($acl) {
             if ($acl->isGranted(PermissionMap::PERMISSION_VIEW, $item->getNode())) {
                 return [
-                    'path' => '_slug_preview',
-                    'params' => ['_locale' => $locale, 'url' => $item->getUrl()],
+                    'path' => 'HgabkaNodeBundle_preview',
+                    'params' => ['id' => $item->getId()],
                 ];
             }
         };
