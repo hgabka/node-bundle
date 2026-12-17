@@ -4,9 +4,13 @@ namespace Hgabka\NodeBundle\EventListener;
 
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Throwable;
+
+use function in_array;
 
 readonly class NodeLocaleListener implements EventSubscriberInterface
 {
@@ -24,25 +28,19 @@ readonly class NodeLocaleListener implements EventSubscriberInterface
         $availableLocales = $this->utils->getAvailableLocales();
         $nodeLocale = $request->getLocale();
         if (count($availableLocales) > 1) {
-            try {
-                $session = $request->getSession();
-            } catch (Throwable) {
-                $session = null;
-            }
+            $session = $this->getSession($request);
 
             if ($request->query->has('nodeLocale')) {
                 $nodeLocale = $request->query->get('nodeLocale');
-            } elseif ($session && $session->has('nodeLocale')) {
-                $nodeLocale = $request->getSession()->get('nodeLocale');
+            } elseif ($session?->has('nodeLocale')) {
+                $nodeLocale = $session->get('nodeLocale');
             }
 
             if (empty($nodeLocale) || !in_array($nodeLocale, $availableLocales, true)) {
                 $nodeLocale = $request->getLocale();
             }
 
-            if ($session) {
-                $session->set('nodeLocale', $nodeLocale);
-            }
+            $session?->set('nodeLocale', $nodeLocale);
         }
 
         $request->attributes->set('nodeLocale', $nodeLocale);
@@ -50,8 +48,26 @@ readonly class NodeLocaleListener implements EventSubscriberInterface
 
     public static function getSubscribedEvents(): array
     {
+        // after the router (32) and the locale listener (16): the matched page and its locale are known
         return [
-            KernelEvents::REQUEST => [['onKernelRequest', 50]],
+            KernelEvents::REQUEST => [['onKernelRequest', 15]],
         ];
+    }
+
+    /**
+     * The chosen content locale is an editor setting. A public page must not touch the session,
+     * otherwise its response becomes private and cannot be cached.
+     */
+    private function getSession(Request $request): ?SessionInterface
+    {
+        if ($request->attributes->has('_nodeTranslation') && !$request->attributes->getBoolean('preview')) {
+            return null;
+        }
+
+        try {
+            return $request->getSession();
+        } catch (Throwable) {
+            return null;
+        }
     }
 }
