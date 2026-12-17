@@ -53,6 +53,7 @@ class HgabkaNodeExtension extends Extension implements PrependExtensionInterface
         $container->setParameter('hgabka_node.lock_check_interval', $config['lock']['check_interval']);
         $container->setParameter('hgabka_node.lock_threshold', $config['lock']['threshold']);
         $container->setParameter('hgabka_node.lock_enabled', $config['lock']['enabled']);
+        $container->setParameter('hgabka_node.auto_redirect', $config['auto_redirect']);
         $container->setParameter('hgabka_node.user_entity_class', $config['user_entity_class']);
         $container->setParameter('hgabka_node.route_config', $config['route']);
         $container->setParameter('hgabka_node.route_strategy', $config['route']['strategy']);

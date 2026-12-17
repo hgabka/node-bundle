@@ -76,6 +76,9 @@
         "hgabka/pagepart-bundle": "^8.10.0",
         "hgabka/seo-bundle": "^8.10.0"
     },
+    "conflict": {
+        "hgabka/settings-bundle": "<8.13.0"
+    },
     "require-dev": {
         "doctrine/doctrine-bundle": "^2.11|^3.0",
         "gedmo/doctrine-extensions": "^3.0",
