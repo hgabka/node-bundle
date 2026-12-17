@@ -189,7 +189,7 @@
                             <td>{{ nodeVersion.updated | date('Y-m-d H:i:s') }}</td>
                             <td>{{ nodeVersion.owner }}</td>
                             <td class="table__actions">
-                                <a href="{{ path('_slug_preview', { 'url': nodeTranslation.url, 'version': nodeVersion.id }) }}" target="_blank" class="link--text table__actions__item table__actions__item--block">
+                                <a href="{{ path('HgabkaNodeBundle_preview', { 'id': nodeTranslation.id, 'version': nodeVersion.id }) }}" target="_blank" class="link--text table__actions__item table__actions__item--block">
                                     <i class="fa fa-eye"></i>
                                     {{ 'hg_node.modal.versions.actions.preview'|trans() }}
                                 </a>

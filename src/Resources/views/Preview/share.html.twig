@@ -1,0 +1,31 @@
+{% extends '@SonataAdmin/standard_layout.html.twig' %}
+
+{% block sonata_admin_content %}
+    <div class="box box-primary">
+        <div class="box-header with-border">
+            <h3 class="box-title">{{ 'hg_node.preview_share.title'|trans }}: {{ translation.title }}</h3>
+        </div>
+        <div class="box-body">
+            <p>{{ 'hg_node.preview_share.help'|trans }}</p>
+
+            <p>
+                {{ 'hg_node.preview_share.validity'|trans }}:
+                {% for choice in choices %}
+                    <a class="btn btn-sm {{ choice == days ? 'btn-primary' : 'btn-default' }}"
+                       href="{{ path('HgabkaNodeBundle_preview_share', { id: translation.id, days: choice }) }}">{{ 'hg_node.preview_share.days'|trans({'%count%': choice}) }}</a>
+                {% endfor %}
+            </p>
+
+            <div class="input-group">
+                <input type="text" id="hg-preview-link" class="form-control" value="{{ link }}" readonly onfocus="this.select()">
+                <span class="input-group-btn">
+                    <button type="button" class="btn btn-default" onclick="var i = document.getElementById('hg-preview-link'); i.select(); navigator.clipboard.writeText(i.value)">
+                        <i class="fa fa-copy"></i> {{ 'hg_node.preview_share.copy'|trans }}
+                    </button>
+                </span>
+            </div>
+
+            <p class="help-block">{{ 'hg_node.preview_share.expires'|trans }}: {{ expires|date('Y-m-d H:i') }}</p>
+        </div>
+    </div>
+{% endblock %}

@@ -2,6 +2,7 @@ subaction:
     versions: "Versionen"
 
 action:
+    preview_share: 'Teilbarer Link'
     saveasdraft: "Entwurf Speichern"
     recopyfromlanguage: "Inhalte kopieren von anderen Sprach"
     publish: "Publizieren"
@@ -18,6 +19,13 @@ pages:
     copynotavailable: "Bitte zuerst die übergeordnete Seite übersetzen."
 
 hg_node:
+    preview_share:
+        title: 'Teilbarer Vorschaulink'
+        help: 'Der Link kann bis zum Ablauf ohne Anmeldung geöffnet werden. Er zeigt den aktuellen Entwurf.'
+        validity: 'Gültigkeit'
+        days: '%count% Tage'
+        expires: 'Läuft ab'
+        copy: 'Kopieren'
     lang_version: Language version
     version:
         public: public

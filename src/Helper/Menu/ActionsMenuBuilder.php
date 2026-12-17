@@ -4,6 +4,7 @@ namespace Hgabka\NodeBundle\Helper\Menu;
 
 use Doctrine\ORM\EntityManager;
 use Hgabka\NodeBundle\Entity\Node;
+use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Entity\NodeVersion;
 use Hgabka\NodeBundle\Entity\QueuedNodeTranslationAction;
 use Hgabka\NodeBundle\Event\ConfigureActionMenuEvent;
@@ -169,28 +170,7 @@ class ActionsMenuBuilder
                 $isFirst = false;
             }
 
-            $previewParams = [
-                'url' => $activeNodeTranslation->getUrl(),
-                'version' => $activeNodeVersion->getId(),
-            ];
-
-            if (count($this->utils->getAvailableLocales()) > 1) {
-                $previewParams['_locale'] = $activeNodeTranslation->getLang();
-            }
-
-            $menu->addChild(
-                'action.preview',
-                [
-                    'uri' => $this->router->generate(
-                        '_slug_preview',
-                        $previewParams,
-                    ),
-                    'linkAttributes' => [
-                        'target' => '_blank',
-                        'class' => 'btn btn-default btn--raise-on-hover',
-                    ],
-                ],
-            );
+            $this->addPreviewItems($menu, $activeNodeTranslation, $activeNodeVersion->getId(), $canEdit);
 
             if (empty($queuedNodeTranslationAction) && $canPublish) {
                 $menu->addChild(
@@ -222,27 +202,7 @@ class ActionsMenuBuilder
             }
 
             if ($this->isEditableNode) {
-                $previewParams = [
-                    'url' => $activeNodeTranslation->getUrl(),
-                ];
-
-                if (count($this->utils->getAvailableLocales()) > 1) {
-                    $previewParams['_locale'] = $activeNodeTranslation->getLang();
-                }
-
-                $menu->addChild(
-                    'action.preview',
-                    [
-                        'uri' => $this->router->generate(
-                            '_slug_preview',
-                            $previewParams,
-                        ),
-                        'linkAttributes' => [
-                            'target' => '_blank',
-                            'class' => 'btn btn-default btn--raise-on-hover',
-                        ],
-                    ],
-                );
+                $this->addPreviewItems($menu, $activeNodeTranslation, null, $canEdit);
 
                 if (empty($queuedNodeTranslationAction)
                     && $activeNodeTranslation->isOnline()
@@ -467,5 +427,29 @@ class ActionsMenuBuilder
     public function setEditableNode(?bool $value): void
     {
         $this->isEditableNode = $value;
+    }
+
+    /**
+     * The preview opens through the admin, which signs the public address. Sharing needs the right to edit.
+     */
+    private function addPreviewItems(ItemInterface $menu, NodeTranslation $translation, ?int $version, bool $canEdit): void
+    {
+        $parameters = ['id' => $translation->getId()];
+        if (null !== $version) {
+            $parameters['version'] = $version;
+        }
+        $attributes = ['target' => '_blank', 'class' => 'btn btn-default btn--raise-on-hover'];
+
+        $menu->addChild('action.preview', [
+            'uri' => $this->router->generate('HgabkaNodeBundle_preview', $parameters),
+            'linkAttributes' => $attributes,
+        ]);
+
+        if ($canEdit) {
+            $menu->addChild('action.preview_share', [
+                'uri' => $this->router->generate('HgabkaNodeBundle_preview_share', ['id' => $translation->getId()]),
+                'linkAttributes' => $attributes,
+            ]);
+        }
     }
 }

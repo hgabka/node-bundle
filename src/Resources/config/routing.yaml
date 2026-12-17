@@ -12,3 +12,8 @@ hgabka_node.url_replace.controller:
     resource: '@HgabkaNodeBundle/Controller/UrlReplaceController.php'
     type:     attribute
     prefix:   /cms/url-replace
+
+HgabkaNodeBundle_preview:
+    resource: '@HgabkaNodeBundle/Controller/PreviewController.php'
+    type:     attribute
+    prefix:   /cms/preview

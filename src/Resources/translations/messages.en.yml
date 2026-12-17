@@ -12,6 +12,7 @@ subaction:
     versions: "Versions"
 
 action:
+    preview_share: 'Shareable link'
     saveasdraft: "Save as draft"
     recopyfromlanguage: "Copy content from other language"
     publish: "Publish"
@@ -37,6 +38,13 @@ pages:
     movingconfirmation: You are moving "%title%" to "%target%", are you sure?
 
 hg_node:
+    preview_share:
+        title: 'Shareable preview link'
+        help: 'Anyone can open this link without logging in until it expires. It shows the current draft.'
+        validity: 'Valid for'
+        days: '%count% days'
+        expires: 'Expires'
+        copy: 'Copy'
     lang_version: Language version
     version:
         public: public

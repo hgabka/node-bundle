@@ -12,6 +12,7 @@ subaction:
     versions: Verziók
 
 action:
+    preview_share: 'Megosztható link'
     saveasdraft: Mentés piszkozatként
     recopyfromlanguage: Másik nyelvről másolás
     publish: Publikálás
@@ -39,6 +40,13 @@ pages:
 "This list contains all the pages, chronologically ordered by updated date.": "A lista az összes oldalt tartalmazza az utolsó frissítés idejének sorrendjében."
 
 hg_node:
+    preview_share:
+        title: 'Megosztható előnézeti link'
+        help: 'A linket bejelentkezés nélkül bárki megnyithatja, amíg le nem jár. A mostani piszkozatot mutatja.'
+        validity: 'Érvényesség'
+        days: '%count% nap'
+        expires: 'Lejár'
+        copy: 'Másolás'
     lang_version: Nyelvi verzió
     version:
         public: publikus

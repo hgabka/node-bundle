@@ -2,7 +2,15 @@
 
 namespace Hgabka\NodeBundle\Tests\EventListener;
 
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Event\OnFlushEventArgs;
+use Doctrine\ORM\UnitOfWork;
+use Hgabka\NodeBundle\Entity\Node;
+use Hgabka\NodeBundle\Entity\NodeTranslation;
+use Hgabka\NodeBundle\Entity\NodeVersion;
 use ReflectionMethod;
+use ReflectionProperty;
 use Hgabka\NodeBundle\EventListener\NodeTranslationListener;
 use Hgabka\NodeBundle\Helper\PagesConfiguration;
 use Hgabka\UtilsBundle\Helper\SlugifierInterface;
@@ -44,6 +52,27 @@ class NodeTranslationListenerTest extends TestCase
         $requests->push($request);
 
         $this->assertSame($session, $this->session($this->listener($requests)));
+    }
+
+    public function testAMovedNodeUpdatesEveryLanguage(): void
+    {
+        $hu = $this->createStub(NodeTranslation::class);
+        $hu->method('getPublicNodeVersion')->willReturn($this->createStub(NodeVersion::class));
+        $en = $this->createStub(NodeTranslation::class);
+        $en->method('getPublicNodeVersion')->willReturn($this->createStub(NodeVersion::class));
+        $node = $this->createStub(Node::class);
+        $node->method('getNodeTranslations')->willReturn(new ArrayCollection([$hu, $en]));
+
+        $uow = $this->createStub(UnitOfWork::class);
+        $uow->method('getScheduledEntityUpdates')->willReturn([$node]);
+        $uow->method('getEntityChangeSet')->willReturn(['parent' => [null, $this->createStub(Node::class)]]);
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('getUnitOfWork')->willReturn($uow);
+
+        $listener = $this->listener(new RequestStack());
+        $listener->onFlush(new OnFlushEventArgs($em));
+
+        $this->assertSame([$hu, $en], new ReflectionProperty($listener, 'nodeTranslations')->getValue($listener));
     }
 
     public function testAUrlThatEndsWithANumberIsIncremented(): void

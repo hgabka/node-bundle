@@ -77,10 +77,19 @@ class NodeTranslationListener
     {
         $em = $args->getObjectManager();
 
+        $uow = $em->getUnitOfWork();
+
         // Collect all nodetranslations that are updated
-        foreach ($em->getUnitOfWork()->getScheduledEntityUpdates() as $entity) {
+        foreach ($uow->getScheduledEntityUpdates() as $entity) {
             if ($entity instanceof NodeTranslation) {
                 $this->nodeTranslations[] = $entity;
+            } elseif ($entity instanceof Node && isset($uow->getEntityChangeSet($entity)['parent'])) {
+                // a moved page has a new address in every language, not only in the edited one
+                foreach ($entity->getNodeTranslations(true) as $translation) {
+                    if (null !== $translation->getPublicNodeVersion()) {
+                        $this->nodeTranslations[] = $translation;
+                    }
+                }
             }
         }
     }
