@@ -383,3 +383,8 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 ## 8.11.4
 
 - A publikus oldalak nem nyúlnak a sessionhöz a tartalmi nyelv miatt (`NodeLocaleListener`), így a válaszuk cache-elhető; a választott nyelv az adminban és az előnézetben a régi módon működik.
+
+## 8.12.0
+
+- Új: ha egy publikus oldal URL-je változik (új slug vagy áthelyezés, az aloldalaké is), a régi cím 301-es átirányítást kap a `settings-bundle` `Redirect` listájában. A láncok összevonódnak, és ha a címen újra élő oldal van, az automatikus átirányítás törlődik. A kézzel felvett vagy szerkesztett átirányításokhoz nem nyúl. Kikapcsolás: `hgabka_node.auto_redirect: false`.
+- Ehhez `hgabka/settings-bundle` ^8.13.0 kell (új `automatic` oszlop: migráció szükséges); a csomag nélkül nem történik semmi, régebbi verziója pedig composer ütközés.

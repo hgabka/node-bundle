@@ -27,6 +27,14 @@ services:
             - { name: 'doctrine.event_listener', event: 'prePersist', method: 'prePersist' }
             - { name: 'doctrine.event_listener', event: 'preUpdate', method: 'preUpdate' }
 
+    hgabka_node.redirect_listener:
+        class: Hgabka\NodeBundle\EventListener\RedirectListener
+        arguments: ['@hgabka_node.slugrouter', '@hgabka_node.pages_configuration', '%hgabka_node.auto_redirect%']
+        tags:
+            - { name: 'doctrine.event_listener', event: 'onFlush', method: 'onFlush' }
+            - { name: 'doctrine.event_listener', event: 'postFlush', method: 'postFlush' }
+            - { name: 'kernel.reset', method: 'reset' }
+
     hgabka_node.menu.adaptor.pages:
         class: Hgabka\NodeBundle\Helper\Menu\PageMenuAdaptor
         arguments: ['@doctrine.orm.entity_manager', '@hgabka_utils.acl.native.helper', '@hgabka_node.pages_configuration']
