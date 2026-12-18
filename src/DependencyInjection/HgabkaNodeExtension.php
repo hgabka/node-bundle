@@ -4,8 +4,8 @@ namespace Hgabka\NodeBundle\DependencyInjection;
 
 use Exception;
 use Hgabka\NodeBundle\Api\PageNormalizerInterface;
-use Hgabka\NodeBundle\Helper\CopyTranslation\CopyTranslationProviderInterface;
 use Hgabka\NodeBundle\DependencyInjection\Compiler\RegisterRoutersPass;
+use Hgabka\NodeBundle\Helper\CopyTranslation\CopyTranslationProviderInterface;
 use Hgabka\NodeBundle\Helper\PagesConfiguration;
 use Hgabka\NodeBundle\Router\ChainRouter;
 use Symfony\Component\Config\FileLocator;

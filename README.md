@@ -434,3 +434,7 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 ## 8.14.1
 
 - Javítás: a `CopyTranslationProviderInterface` implementációi nem kapták meg a `hgabka_node.copy_translation_provider` címkét (az interfész attribútumát a Symfony csak a `load()`-dal betöltött könyvtárak interfészeire veszi figyelembe), ezért a „Másolás és fordítás” lehetőségek nem jelentek meg az adminban. Mostantól a bundle explicit autokonfigurációval címkézi őket, mint a `PageNormalizerInterface` implementációit. Az interfészről a hatástalan `#[AutoconfigureTag]` attribútum kikerült.
+
+## 8.14.2
+
+- A `NodeAdmin::configureQuery()` a `ProxyQuery<Node>` típust adja meg (PHPStan 7-es szint), a `HgabkaNodeExtension` importsorrendje a csfixnek megfelelő.
