@@ -47,7 +47,7 @@ readonly class ApiController
     {
         return $this->respond($request, [
             'default' => $this->hgabkaUtils->getDefaultLocale(),
-            'enabled' => array_values($this->hgabkaUtils->getAvailableLocales()),
+            'enabled' => $this->hgabkaUtils->getAvailableLocales(),
             'strategy' => $this->routeStrategy,
         ]);
     }

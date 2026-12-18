@@ -134,8 +134,8 @@ class SlugRouter implements RouterInterface
             $this->routeCollection = new RouteCollection();
             $allLocales = $this->hgabkaUtils->getAvailableLocales();
             if (count($allLocales) < 2 || !$prefixed) {
-                $this->addPreviewRoute(current($allLocales), false);
-                $this->addSlugRoute(current($allLocales), false);
+                $this->addPreviewRoute($allLocales[0] ?? null, false);
+                $this->addSlugRoute($allLocales[0] ?? null, false);
             } else {
                 foreach ($allLocales as $locale) {
                     if ($locale !== $this->hgabkaUtils->getDefaultLocale()) {
