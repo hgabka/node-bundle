@@ -195,36 +195,6 @@ class NodeRepository extends NestedTreeRepository
     }
 
     /**
-     * @param Node $parentNode The parent node (may be null)
-     *
-     * @return null|Node
-     */
-    public function getNodeForSlug(?Node $parentNode, string $slug): ?object
-    {
-        $slugParts = explode('/', $slug);
-        $result = null;
-        foreach ($slugParts as $slugPart) {
-            if ($parentNode) {
-                if ($r = $this->findOneBy(
-                    [
-                        'slug' => $slugPart,
-                        'parent.parent' => $parentNode->getId(),
-                    ]
-                )
-                ) {
-                    $result = $r;
-                }
-            } else {
-                if ($r = $this->findOneBy(['slug' => $slugPart])) {
-                    $result = $r;
-                }
-            }
-        }
-
-        return $result;
-    }
-
-    /**
      * @param HasNodeInterface                     $hasNode      The object to link to
      * @param string                               $lang         The locale
      * @param null|string|Stringable|UserInterface $owner        The user
