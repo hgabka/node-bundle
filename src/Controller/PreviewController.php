@@ -29,6 +29,7 @@ class PreviewController extends AbstractController
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly PreviewLink $previewLink,
+        private readonly ?string $frontendPreviewUrl = null,
     ) {
     }
 
@@ -41,7 +42,7 @@ class PreviewController extends AbstractController
         $translation = $this->find($id, PermissionMap::PERMISSION_VIEW);
         $version = $request->query->getInt('version') ?: null;
 
-        return new RedirectResponse($this->previewLink->generate($translation, self::EDITOR_LIFETIME, $version));
+        return new RedirectResponse($this->link($translation, self::EDITOR_LIFETIME, $version));
     }
 
     /**
@@ -62,9 +63,21 @@ class PreviewController extends AbstractController
             'translation' => $translation,
             'days' => $days,
             'choices' => self::SHARE_DAYS,
-            'link' => $this->previewLink->generate($translation, $days * 86400, $draft?->getId()),
+            'link' => $this->link($translation, $days * 86400, $draft?->getId()),
             'expires' => time() + $days * 86400,
         ]);
+    }
+
+    /**
+     * The headless frontend shows the preview if it is configured, the Symfony site otherwise.
+     */
+    private function link(NodeTranslation $translation, int $lifetime, ?int $version): string
+    {
+        if (null !== $this->frontendPreviewUrl && '' !== $this->frontendPreviewUrl) {
+            return $this->previewLink->generateFrontendUrl($this->frontendPreviewUrl, $translation, $lifetime, $version);
+        }
+
+        return $this->previewLink->generate($translation, $lifetime, $version);
     }
 
     private function find(int $id, string $permission): NodeTranslation

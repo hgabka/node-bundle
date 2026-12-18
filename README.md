@@ -291,6 +291,24 @@ alapértelmezetten 300 mp). A kérés nyelve az URL nyelvére áll be. A `parts`
 mezőket a `page` kulcsba egy `PageNormalizerInterface` (autoconfigure, `hgabka_node.page_normalizer` tag) teszi, a teljes választ pedig a
 `PageNormalizeEvent` módosíthatja.
 
+### Előnézet a headless frontendhez
+
+A `GET /pages/{locale}/{slug}?preview=<token>` a vázlatot vagy az offline oldalt adja vissza, `private, no-store` fejlécekkel (a válaszban `preview: true`). A token egyetlen oldal egyetlen verziójára szól, lejár, és `kernel.secret`-tel van aláírva, tehát a frontend bárhonnan továbbadhatja az API-nak (a host nem számít bele). Hibás, lejárt, másik oldalra szóló token vagy nem létező verzió ugyanaz a 404.
+
+```php
+$token = $previewLink->generateToken($nodeTranslation, 3600, $draftVersionId); // null verzió: a publikus
+```
+
+Hogy a szerkesztő az admin „Előnézet” gombjáról és a megosztható linkből a frontendre jusson, add meg a frontend címét. A `{token}`, `{locale}` és `{slug}` helyére kerül a megfelelő érték:
+
+```yaml
+hgabka_node:
+    api:
+        preview_url: 'https://pelda.hu/preview?token={token}&locale={locale}&slug={slug}'
+```
+
+Üresen a Symfony oldal aláírt előnézete nyílik meg, mint eddig.
+
 ## 8.2.0: `\DateTimeImmutable` (nem visszafelé kompatibilis)
 
 A Doctrine DBAL 4.6 elavultnak jelölte a módosítható `datetime` típust, ezért a mezők `datetime_immutable` típusúak lettek (az SQL oszloptípus ugyanaz, migráció nem kell). A getter `\DateTimeImmutable`-t ad, a setter ilyet vár:

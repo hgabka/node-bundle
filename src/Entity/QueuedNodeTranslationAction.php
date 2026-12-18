@@ -27,7 +27,11 @@ class QueuedNodeTranslationAction implements EntityInterface
     #[ORM\Column(name: 'action', type: 'string')]
     protected ?string $action = null;
 
-    protected ?AbstractUser $user = null;
+    /**
+     * Mapped to the configured user class by the MappingListener, a class the bundle does not know: the type
+     * is only given by the accessors.
+     */
+    protected mixed $user = null;
 
     #[ORM\Column(name: '`date`', type: 'datetime_immutable')]
     protected ?DateTimeImmutable $date = null;

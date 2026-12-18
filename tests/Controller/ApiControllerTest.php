@@ -9,17 +9,20 @@ use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Entity\NodeVersion;
 use Hgabka\NodeBundle\Helper\NodeMenu;
+use Hgabka\NodeBundle\Helper\PreviewLink;
 use Hgabka\NodeBundle\Repository\NodeTranslationRepository;
 use Hgabka\NodeBundle\Tests\Fixtures\HomePage;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class ApiControllerTest extends TestCase
 {
-    private function controller(bool $granted = true, ?NodeTranslation $found = null, ?PageSerializer $serializer = null, ?NodeTranslationRepository $repository = null): ApiController
+    private function controller(bool $granted = true, ?NodeTranslation $found = null, ?PageSerializer $serializer = null, ?NodeTranslationRepository $repository = null, ?PreviewLink $previewLink = null): ApiController
     {
         if (null === $repository) {
             $repository = $this->createStub(NodeTranslationRepository::class);
@@ -43,7 +46,8 @@ class ApiControllerTest extends TestCase
             $this->createStub(NodeMenu::class),
             $checker,
             'prefix_except_default',
-            120
+            120,
+            $previewLink
         );
     }
 
@@ -143,5 +147,100 @@ class ApiControllerTest extends TestCase
         $this->expectException(NotFoundHttpException::class);
 
         $this->controller()->menu(new Request(), 'de');
+    }
+
+    private function previewLink(): PreviewLink
+    {
+        return new PreviewLink(new UriSigner('s'), $this->createStub(UrlGeneratorInterface::class), $this->createStub(HgabkaUtils::class), 'secret');
+    }
+
+    private function translationWithId(bool $online, int $id = 7): NodeTranslation
+    {
+        $translation = $this->onlineTranslation($online);
+        $translation->setId($id);
+
+        return $translation;
+    }
+
+    public function testPreviewShowsAnOfflinePageWithAValidToken(): void
+    {
+        $translation = $this->translationWithId(false);
+        $version = $this->createStub(NodeVersion::class);
+        $version->method('getRef')->willReturn(new HomePage());
+        $translation->setPublicNodeVersion($version);
+        $link = $this->previewLink();
+
+        $serializer = $this->createStub(PageSerializer::class);
+        $serializer->method('serialize')->willReturn(['title' => 'Home']);
+
+        $response = $this->controller(found: $translation, serializer: $serializer, previewLink: $link)
+            ->page(new Request(['preview' => $link->generateToken($translation, 60)]), 'hu', '');
+
+        $this->assertSame(['title' => 'Home', 'preview' => true], json_decode($response->getContent(), true));
+        $this->assertTrue($response->headers->hasCacheControlDirective('no-store'));
+        $this->assertTrue($response->headers->hasCacheControlDirective('private'));
+        $this->assertFalse($response->headers->hasCacheControlDirective('public'));
+    }
+
+    public function testPreviewShowsTheVersionOfTheToken(): void
+    {
+        $translation = $this->translationWithId(true);
+        $draft = $this->createStub(NodeVersion::class);
+        $draft->method('getRef')->willReturn(new HomePage());
+        $draft->method('getNodeTranslation')->willReturn($translation);
+        $link = $this->previewLink();
+
+        $repository = $this->createStub(NodeTranslationRepository::class);
+        $repository->method('getNodeTranslationForUrl')->willReturn($translation);
+        $repository->method('find')->willReturn($draft);
+
+        $serializer = $this->createStub(PageSerializer::class);
+        $serializer->method('serialize')->willReturn(['title' => 'Draft']);
+
+        $response = $this->controller(serializer: $serializer, repository: $repository, previewLink: $link)
+            ->page(new Request(['preview' => $link->generateToken($translation, 60, 42)]), 'hu', '');
+
+        $this->assertSame('Draft', json_decode($response->getContent(), true)['title']);
+    }
+
+    public function testPreviewOfAVersionOfAnotherPageIsA404(): void
+    {
+        $translation = $this->translationWithId(true);
+        $other = $this->translationWithId(true, 8);
+        $foreign = $this->createStub(NodeVersion::class);
+        $foreign->method('getRef')->willReturn(new HomePage());
+        $foreign->method('getNodeTranslation')->willReturn($other);
+        $link = $this->previewLink();
+
+        $repository = $this->createStub(NodeTranslationRepository::class);
+        $repository->method('getNodeTranslationForUrl')->willReturn($translation);
+        $repository->method('find')->willReturn($foreign);
+
+        $this->expectException(NotFoundHttpException::class);
+        $this->controller(repository: $repository, previewLink: $link)
+            ->page(new Request(['preview' => $link->generateToken($translation, 60, 42)]), 'hu', '');
+    }
+
+    public function testPreviewTokenOfAnotherPageOrAForgedOneIsA404(): void
+    {
+        $translation = $this->translationWithId(false);
+        $link = $this->previewLink();
+
+        foreach ([$link->generateToken($this->translationWithId(false, 8), 60), $link->generateToken($translation, -10), 'junk', ''] as $token) {
+            try {
+                $this->controller(found: $translation, previewLink: $link)->page(new Request(['preview' => $token]), 'hu', '');
+                $this->fail('A 404 was expected for the token "' . $token . '"');
+            } catch (NotFoundHttpException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
+    public function testPreviewTokenDoesNotOpenAnythingWithoutTheService(): void
+    {
+        $translation = $this->translationWithId(false);
+
+        $this->expectException(NotFoundHttpException::class);
+        $this->controller(found: $translation)->page(new Request(['preview' => $this->previewLink()->generateToken($translation, 60)]), 'hu', '');
     }
 }

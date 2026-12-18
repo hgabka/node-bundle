@@ -5,8 +5,10 @@ namespace Hgabka\NodeBundle\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\NodeBundle\Api\PageSerializer;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
+use Hgabka\NodeBundle\Entity\NodeVersion;
 use Hgabka\NodeBundle\Helper\NodeMenu;
 use Hgabka\NodeBundle\Helper\NodeMenuItem;
+use Hgabka\NodeBundle\Helper\PreviewLink;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -36,6 +38,7 @@ readonly class ApiController
         private AuthorizationCheckerInterface $authorizationChecker,
         private string $routeStrategy,
         private int $cacheMaxAge,
+        private ?PreviewLink $previewLink = null,
     ) {
     }
 
@@ -56,6 +59,11 @@ readonly class ApiController
 
         $nodeTranslation = $this->em->getRepository(NodeTranslation::class)
             ->getNodeTranslationForUrl(trim($slug, '/'), $locale);
+
+        $token = $request->query->get('preview');
+        if (null !== $token) {
+            return $this->preview($nodeTranslation, (string) $token, $locale, $slug);
+        }
 
         if (null === $nodeTranslation || !$this->isVisible($nodeTranslation)) {
             throw new NotFoundHttpException('No page found for slug ' . $slug);
@@ -112,6 +120,39 @@ readonly class ApiController
         usort($entries, static fn (array $a, array $b): int => [$a['locale'], $a['url']] <=> [$b['locale'], $b['url']]);
 
         return $this->respond($request, ['nodes' => $entries]);
+    }
+
+    /**
+     * "?preview=<token>" (see PreviewLink::generateToken()): the draft or the offline page, for the editor of the
+     * page. The token is the permission, and it only opens the page it was made for. Never cached.
+     */
+    private function preview(?NodeTranslation $nodeTranslation, string $token, string $locale, string $slug): JsonResponse
+    {
+        $parsed = $this->previewLink?->parseToken($token);
+        // the same answer for everything that is wrong: it does not tell which pages exist
+        if (null === $parsed || null === $nodeTranslation || $parsed['translation'] !== $nodeTranslation->getId() || $nodeTranslation->getNode()->isDeleted()) {
+            throw new NotFoundHttpException('No page found for slug ' . $slug);
+        }
+
+        $nodeVersion = $nodeTranslation->getPublicNodeVersion();
+        if (null !== $parsed['version']) {
+            $nodeVersion = $this->em->getRepository(NodeVersion::class)->find($parsed['version']);
+            // only versions of this page
+            if (null !== $nodeVersion && $nodeVersion->getNodeTranslation()?->getId() !== $nodeTranslation->getId()) {
+                $nodeVersion = null;
+            }
+        }
+
+        $page = $nodeVersion?->getRef($this->em);
+        if (null === $page) {
+            throw new NotFoundHttpException('No page found for slug ' . $slug);
+        }
+
+        $response = new JsonResponse($this->pageSerializer->serialize($nodeTranslation, $page, $locale) + ['preview' => true]);
+        $response->headers->set(AbstractSessionListener::NO_AUTO_CACHE_CONTROL_HEADER, 'true');
+        $response->headers->set('Cache-Control', 'private, no-store');
+
+        return $response;
     }
 
     /**
