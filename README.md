@@ -438,3 +438,7 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 ## 8.14.2
 
 - A `NodeAdmin::configureQuery()` a `ProxyQuery<Node>` típust adja meg (PHPStan 7-es szint), a `HgabkaNodeExtension` importsorrendje a csfixnek megfelelő.
+
+## 8.14.3
+
+- A nyelvek `list<string>` típusa miatt a felesleges `array_values()` kikerült, az üres nyelvlista első eleme `null` (nem `false`) a `SlugRouter`-ben.
