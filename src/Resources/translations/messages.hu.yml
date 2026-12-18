@@ -220,6 +220,11 @@ hg_node:
             button:
                 duplicate: Duplikálás
                 cancel: Mégse
+        retranslate:
+            title: Fordítás újra
+            info: Az oldal a kiválasztott nyelvi változatból lefordítva új piszkozatként készül el. Semmi nem publikálódik, és az eddigi publikus változat sem változik.
+            provider: Fordítási szolgáltató
+            button: Fordít
         recopyfromlanguage:
             button:
                 copy: Másol
