@@ -442,4 +442,17 @@
             </div>
         </div>
     </div>
+
+    {% if copyTranslationOptions is defined and copyTranslationOptions %}
+        {# A button of the action menu can open this window with a provider chosen: data-recopy-translate="<key>" #}
+        <script>
+            document.addEventListener('click', function (event) {
+                var trigger = event.target.closest('[data-target="#recopy"]');
+                var select = document.getElementById('recopy_translate');
+                if (trigger && select) {
+                    select.value = trigger.getAttribute('data-recopy-translate') || '';
+                }
+            });
+        </script>
+    {% endif %}
 {% endif %}
