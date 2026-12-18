@@ -446,3 +446,10 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 ## 8.14.4
 
 - Javítás: a `PermissionsFormWidget::$identifier` property `mixed` típusú, mint az `utils-bundle` 8.12.2 `FormWidget`-jében (típus nélkül az osztály nem fordult le: `Type of ... must be mixed`). Követelmény: `hgabka/utils-bundle` ^8.12.2.
+
+## 8.15.0
+
+- Új: „Fordítás újra” ablak (`_modals.html.twig`): forrás nyelv, fordítási szolgáltató (az első elem az alapértelmezett) és „Fordít” gomb. A `copyTranslationOptions` változót a `CopyTranslationProviderInterface` szolgáltatók adják (lásd `hgabka/auto-translation-bundle` 8.3.0).
+- Új: a `recopyfromotherlanguage` művelet a `latest` paraméterrel a forrás nyelv legfrissebb verzióját másolja (a nem publikált piszkozatot is), nélküle továbbra is a publikusat.
+- Új: „Piszkozat elvetése” művelet (`HgabkaNodeBundle_nodes_discarddraft`, CSRF-védett POST) és gomb a piszkozat nézeten: törli a nyelvi változat összes piszkozatát (a publikus változat nem változik), és a `hgabka_node.discardDraft` eseményt (`Events::DISCARD_DRAFT`) küldi, hogy a többi bundle az oldalhoz tartozó adatait (pagepartok, SEO) törölhesse.
+- Fordítások: `hg_node.modal.retranslate.*`, `hg_node.admin.discard_draft.*` (hu, en).

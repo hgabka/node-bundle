@@ -21,6 +21,9 @@ class Events
      */
     public const string REVERT = 'hgabka_node.onRevert';
 
+    /** a draft version is about to be discarded (NodeEvent: the node version and the page of the draft); the listeners clean up what belongs to the page */
+    public const string DISCARD_DRAFT = 'hgabka_node.discardDraft';
+
     /**
      * The preUnPublish event occurs for a given node, before it's unpublished.
      *

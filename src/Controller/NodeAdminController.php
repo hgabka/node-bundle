@@ -194,7 +194,13 @@ class NodeAdminController extends CRUDController
         $this->denyAccessUnlessGranted(PermissionMap::PERMISSION_EDIT, $node);
 
         $otherLanguageNodeTranslation = $this->em->getRepository(NodeTranslation::class)->find(RequestHelper::get($request, 'source'));
+        // the "translate again" window sends "latest": the newest version, an unpublished draft too, not only the public one
         $otherLanguageNodeNodeVersion = $otherLanguageNodeTranslation->getPublicNodeVersion();
+        if (RequestHelper::get($request, 'latest')) {
+            // the versions are ordered by creation: the last one is the newest, whatever its type
+            $newest = $otherLanguageNodeTranslation->getNodeVersions()->last();
+            $otherLanguageNodeNodeVersion = $newest instanceof NodeVersion ? $newest : $otherLanguageNodeNodeVersion;
+        }
         $otherLanguagePage = $otherLanguageNodeNodeVersion->getRef($this->em);
         $myLanguagePage = $this->cloneAndSave($otherLanguagePage);
 
@@ -519,6 +525,65 @@ class NodeAdminController extends CRUDController
         return $this->redirect(
             $this->generateUrl('HgabkaNodeBundle_nodes_edit', ['id' => $nodeNewPage->getId()]),
         );
+    }
+
+    #[Route(
+        '/{id}/discarddraft',
+        name: 'HgabkaNodeBundle_nodes_discarddraft',
+        requirements: ['id' => '\d+'],
+        methods: ['POST'],
+    )]
+    public function discardDraftAction(Request $request, int $id): Response
+    {
+        $this->init($request);
+        $this->admin->checkAccess('edit');
+        $node = $this->em->getRepository(Node::class)->find($id);
+        $this->denyAccessUnlessGranted(PermissionMap::PERMISSION_EDIT, $node);
+
+        if (!$this->isCsrfTokenValid('discard_draft_' . $id, (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $nodeTranslation = $node->getNodeTranslation($this->locale, true);
+        if (null === $nodeTranslation->getPublicNodeVersion()) {
+            // without a public version the draft is the only content of the page
+            $this->addFlash(FlashTypes::ERROR, $this->translator->trans('hg_node.admin.discard_draft.flash.no_public'));
+
+            return $this->redirectToRoute('HgabkaNodeBundle_nodes_edit', ['id' => $id, 'subaction' => NodeVersion::DRAFT_VERSION]);
+        }
+
+        // every draft of the translation: the editor shows the newest one, so a single one would only bring the older one back
+        $drafts = [];
+        foreach ($nodeTranslation->getNodeVersions() as $version) {
+            if (NodeVersion::DRAFT_VERSION === $version->getType()) {
+                $drafts[] = $version;
+            }
+        }
+
+        foreach ($drafts as $draft) {
+            $page = $draft->getRef($this->em);
+            $this->eventDispatcher->dispatch(new NodeEvent($node, $nodeTranslation, $draft, $page), Events::DISCARD_DRAFT);
+
+            // other versions may point at the draft as their origin (the public one made from it does)
+            foreach ($nodeTranslation->getNodeVersions() as $other) {
+                if ($other->getOrigin() === $draft) {
+                    $other->setOrigin(null);
+                    $this->em->persist($other);
+                }
+            }
+            $this->em->flush();
+
+            $nodeTranslation->getNodeVersions()->removeElement($draft);
+            $this->em->remove($draft);
+            if (null !== $page) {
+                $this->em->remove($page);
+            }
+            $this->em->flush();
+        }
+
+        $this->addFlash(FlashTypes::SUCCESS, $this->translator->trans('hg_node.admin.discard_draft.flash.success'));
+
+        return $this->redirectToRoute('HgabkaNodeBundle_nodes_edit', ['id' => $id]);
     }
 
     #[Route(
