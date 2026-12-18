@@ -28,11 +28,13 @@ services:
             - { name: 'doctrine.event_listener', event: 'preUpdate', method: 'preUpdate' }
 
     Hgabka\NodeBundle\Helper\PreviewLink:
-        arguments: ['@uri_signer', '@router', '@hgabka_utils.hgabka_utils']
+        arguments: ['@uri_signer', '@router', '@hgabka_utils.hgabka_utils', '%kernel.secret%']
 
     Hgabka\NodeBundle\Controller\PreviewController:
         autoconfigure: true
         autowire: true
+        arguments:
+            $frontendPreviewUrl: '%hgabka_node.api.preview_url%'
         tags: ['controller.service_arguments']
 
     hgabka_node.redirect_listener:
@@ -323,6 +325,7 @@ services:
             $em: '@doctrine.orm.entity_manager'
             $routeStrategy: '%hgabka_node.route_strategy%'
             $cacheMaxAge: '%hgabka_node.api.cache_max_age%'
+            $previewLink: '@Hgabka\NodeBundle\Helper\PreviewLink'
 
     Hgabka\NodeBundle\EventListener\ApiExceptionListener:
         autoconfigure: true
