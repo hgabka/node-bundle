@@ -223,7 +223,7 @@ hg_node:
                 cancel: Cancel
         retranslate:
             title: Translate again
-            info: The page is translated from the chosen language version into a new draft. Nothing is published and the current public version does not change.
+            info: The page is translated from the newest version of the chosen language (an unpublished draft too) into a new draft. Nothing is published and the current public version does not change.
             provider: Translation provider
             button: Translate
         recopyfromlanguage:

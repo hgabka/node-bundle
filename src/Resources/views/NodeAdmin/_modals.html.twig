@@ -457,6 +457,7 @@
 
                     <form action="{{ path('HgabkaNodeBundle_nodes_recopyfromotherlanguage', { 'id': node.id }) }}" method="post" novalidate="novalidate">
                         <div class="modal-body">
+                            <input type="hidden" name="latest" value="1">
                             <p>{{ 'hg_node.modal.retranslate.info'|trans }}</p>
                             <div class="form-group">
                                 <label for="retranslate_source">{{ 'modal.sourcelanguage' | trans }}</label>

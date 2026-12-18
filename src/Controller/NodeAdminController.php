@@ -194,7 +194,13 @@ class NodeAdminController extends CRUDController
         $this->denyAccessUnlessGranted(PermissionMap::PERMISSION_EDIT, $node);
 
         $otherLanguageNodeTranslation = $this->em->getRepository(NodeTranslation::class)->find(RequestHelper::get($request, 'source'));
+        // the "translate again" window sends "latest": the newest version, an unpublished draft too, not only the public one
         $otherLanguageNodeNodeVersion = $otherLanguageNodeTranslation->getPublicNodeVersion();
+        if (RequestHelper::get($request, 'latest')) {
+            // the versions are ordered by creation: the last one is the newest, whatever its type
+            $newest = $otherLanguageNodeTranslation->getNodeVersions()->last();
+            $otherLanguageNodeNodeVersion = $newest instanceof NodeVersion ? $newest : $otherLanguageNodeNodeVersion;
+        }
         $otherLanguagePage = $otherLanguageNodeNodeVersion->getRef($this->em);
         $myLanguagePage = $this->cloneAndSave($otherLanguagePage);
 
