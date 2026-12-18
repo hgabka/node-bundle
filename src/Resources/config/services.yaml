@@ -27,6 +27,10 @@ services:
             - { name: 'doctrine.event_listener', event: 'prePersist', method: 'prePersist' }
             - { name: 'doctrine.event_listener', event: 'preUpdate', method: 'preUpdate' }
 
+    Hgabka\NodeBundle\Twig\CopyTranslationExtension:
+        autowire: true
+        autoconfigure: true
+
     Hgabka\NodeBundle\Helper\PreviewLink:
         arguments: ['@uri_signer', '@router', '@hgabka_utils.hgabka_utils', '%kernel.secret%']
 

@@ -25,9 +25,12 @@ action:
     duplicate_with_children: Másolás az aloldalakkal
 
 modal:
+    translatewith: Fordítás szolgáltatóval
+    notranslation: "Nincs fordítás, csak másolás"
     sourcelanguage: Forrás nyelvi verzió
 
 pages:
+    copyandtranslate: "Másolás és fordítás (%service%)"
     copynotavailable: Másolás nem lehetséges
     title: Oldalak
     parts: Oldalelem

@@ -25,9 +25,12 @@ action:
     duplicate_with_children: Duplicate with children
 
 modal:
+    translatewith: Translate with
+    notranslation: "No translation, only copy"
     sourcelanguage: "Source language"
 
 pages:
+    copyandtranslate: "Copy and translate (%service%)"
     copynotavailable: "Please translate the parent page first"
     title: Pages
     parts: PageParts
