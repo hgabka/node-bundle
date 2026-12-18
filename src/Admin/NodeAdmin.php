@@ -96,8 +96,12 @@ class NodeAdmin extends AbstractAdmin
 
         $permissionDef = new PermissionDefinition([PermissionMap::PERMISSION_VIEW], Node::class, 'n');
 
+        // The class of the admin is the one of the list: the constructor of the proxy query cannot tell it
+        /** @var ProxyQuery<Node> $proxyQuery */
+        $proxyQuery = new ProxyQuery($queryBuilder);
+
         // Apply ACL restrictions
-        return $this->aclHelper->applyToProxyQuery(new ProxyQuery($queryBuilder), $permissionDef);
+        return $this->aclHelper->applyToProxyQuery($proxyQuery, $permissionDef);
     }
 
     protected function getAccessMapping(): array
