@@ -14,6 +14,12 @@
                         {{ locale_display_name(nodeTranslation.lang) -}}
                     </a>:
                     {{ nodeTranslation.title }}
+                    {% for key, label in node_copy_translation_options() %}
+                        &middot;
+                        <a href="{{ path('HgabkaNodeBundle_nodes_copyfromotherlanguage', { 'id': node.id, 'originallanguage': nodeTranslation.lang, 'translate': key}) }}" class="js-prevent-double-click">
+                            {{ 'pages.copyandtranslate' | trans({'%service%': label}) }}
+                        </a>
+                    {% endfor %}
                 </li>
             {% endfor %}
             <li>

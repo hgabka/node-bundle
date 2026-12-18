@@ -309,6 +309,10 @@ hgabka_node:
 
 Üresen a Symfony oldal aláírt előnézete nyílik meg, mint eddig.
 
+## Fordítás oldal másolásakor
+
+A `Helper\CopyTranslation\CopyTranslationProviderInterface` implementációi (autokonfigurációval regisztrálódnak) lehetőségeket kínálnak az oldal másik nyelvből másolásához (pl. gépi fordítás: `hgabka/auto-translation-bundle`). Az admin minden lehetőséget megmutat a sima másolás mellett (a le nem fordított oldal képernyőjén linkként, a „Másik nyelvről másolás” ablakban választóként), a választott kulcs a másoló műveletekhez a `translate` kéréspárameterként kerül, a fordítást pedig az, aki a lehetőséget kínálta, a `COPY_PAGE_TRANSLATION` és `RECOPY_PAGE_TRANSLATION` eseményen végzi. Ha nincs implementáció, semmi nem változik. A sablonokban a `node_copy_translation_options()` Twig függvény adja a lehetőségeket.
+
 ## 8.2.0: `\DateTimeImmutable` (nem visszafelé kompatibilis)
 
 A Doctrine DBAL 4.6 elavultnak jelölte a módosítható `datetime` típust, ezért a mezők `datetime_immutable` típusúak lettek (az SQL oszloptípus ugyanaz, migráció nem kell). A getter `\DateTimeImmutable`-t ad, a setter ilyet vár:
@@ -421,3 +425,8 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 - Eltávolítva: a `NodeRepository::getNodeForSlug()` (nem létező mezőkre keresett, ezért mindig hibára futott, nem használta senki) és a `Resources/DoctrineMigrations/Version20130611131506.php` (régi, sehol nem hivatkozott migráció, nem létező osztályokra épült).
 - A `QueuedNodeTranslationAction::$user` property típusa `mixed` lett (a felhasználó osztályt a `MappingListener` állítja be, a bundle nem ismeri); a getter és a setter továbbra is `?AbstractUser`. Aki az entitást örökli és ezt a property-t újradeklarálja, annak is `mixed` típust kell adnia.
 - A bundle forrása PHPStan 5-ös szinten, Doctrine-bővítménnyel hibamentes.
+
+## 8.14.0
+
+- Új: a `Helper\CopyTranslation\CopyTranslationProviderInterface` (autokonfigurációval regisztrálódik) lehetőségeket kínál az oldal másik nyelvből másolásához, pl. gépi fordítást (`hgabka/auto-translation-bundle`). Az admin a le nem fordított oldal képernyőjén linkként („Másolás és fordítás”), a „Másik nyelvről másolás” ablakban választóként mutatja a lehetőségeket; a választott kulcs a másoló műveletekhez a `translate` kéréspárameterként kerül, a fordítást a lehetőség kínálója végzi a `COPY_PAGE_TRANSLATION` és `RECOPY_PAGE_TRANSLATION` eseményen. Implementáció nélkül semmi nem változik.
+- Új: a `node_copy_translation_options()` Twig függvény a lehetőségeket adja a sablonoknak (`#[AsTwigFunction]`).

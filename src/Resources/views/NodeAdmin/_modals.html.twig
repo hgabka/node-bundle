@@ -413,6 +413,20 @@
                                 {% endfor %}
                             </select>
                         </div>
+                        {% set copyTranslationOptions = node_copy_translation_options() %}
+                        {% if copyTranslationOptions %}
+                            <div class="form-group">
+                                <label for="recopy_translate">
+                                    {{ 'modal.translatewith' | trans }}
+                                </label>
+                                <select name="translate" id="recopy_translate" class="form-control">
+                                    <option value="">{{ 'modal.notranslation' | trans }}</option>
+                                    {% for key, label in copyTranslationOptions %}
+                                        <option value="{{ key }}">{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        {% endif %}
                     </div>
 
                     <!-- Footer -->
