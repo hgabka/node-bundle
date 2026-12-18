@@ -94,6 +94,12 @@ hg_node:
         offline.raw:                        Offline
         "go_to_draft_version.%url%.raw":    (Go to <a href="%url%">draft version</a>)
     admin:
+        discard_draft:
+            button: Discard draft
+            confirm: Discard the draft? The public version does not change, the content of the draft is lost for good.
+            flash:
+                success: The draft was discarded, the public version is shown. Save as draft makes a new draft from it.
+                no_public: There is no public version, so the draft cannot be discarded.
         back_to_list: List of pages
         node:
             label: CMS pages

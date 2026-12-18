@@ -96,6 +96,12 @@ hg_node:
         offline.raw: Nem elérhető
         "go_to_draft_version.%url%.raw": Ugrás a <a href="%url%">piszkozat verzióhoz</a>
     admin:
+        discard_draft:
+            button: Piszkozat elvetése
+            confirm: Biztosan elveted a piszkozatot? A publikus változat nem változik, a piszkozat tartalma végleg elvész.
+            flash:
+                success: A piszkozat el lett vetve, a publikus változat látszik. A Mentés piszkozatként új piszkozatot készít belőle.
+                no_public: Nincs publikus változat, ezért a piszkozat nem vethető el.
         back_to_list: Oldalak listája
         node:
             label: CMS oldalak
