@@ -4,6 +4,7 @@ namespace Hgabka\NodeBundle\DependencyInjection;
 
 use Exception;
 use Hgabka\NodeBundle\Api\PageNormalizerInterface;
+use Hgabka\NodeBundle\Helper\CopyTranslation\CopyTranslationProviderInterface;
 use Hgabka\NodeBundle\DependencyInjection\Compiler\RegisterRoutersPass;
 use Hgabka\NodeBundle\Helper\PagesConfiguration;
 use Hgabka\NodeBundle\Router\ChainRouter;
@@ -60,6 +61,7 @@ class HgabkaNodeExtension extends Extension implements PrependExtensionInterface
         $container->setParameter('hgabka_node.api.cache_max_age', $config['api']['cache_max_age']);
         $container->setParameter('hgabka_node.api.preview_url', $config['api']['preview_url']);
         $container->registerForAutoconfiguration(PageNormalizerInterface::class)->addTag('hgabka_node.page_normalizer');
+        $container->registerForAutoconfiguration(CopyTranslationProviderInterface::class)->addTag('hgabka_node.copy_translation_provider');
 
         $loader->load('services.yaml');
     }

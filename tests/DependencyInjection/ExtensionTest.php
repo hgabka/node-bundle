@@ -5,6 +5,8 @@ namespace Hgabka\NodeBundle\Tests\DependencyInjection;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Hgabka\NodeBundle\DependencyInjection\Configuration;
 use Hgabka\NodeBundle\DependencyInjection\HgabkaNodeExtension;
+use Hgabka\NodeBundle\Api\PageNormalizerInterface;
+use Hgabka\NodeBundle\Helper\CopyTranslation\CopyTranslationProviderInterface;
 use Hgabka\NodeBundle\Helper\PagesConfiguration;
 use Hgabka\NodeBundle\Router\ChainRouter;
 use PHPUnit\Framework\TestCase;
@@ -95,6 +97,21 @@ class ExtensionTest extends TestCase
         $this->assertSame(PagesConfiguration::class, $container->getDefinition('hgabka_node.pages_configuration')->getClass());
         $this->assertSame('Home', $container->getDefinition('hgabka_node.pages_configuration')->getArgument(0)['App\Home']['name']);
         $this->assertContains('@HgabkaNode/Form/formWidgets.html.twig', $container->getParameter('twig.form.resources'));
+    }
+
+    /**
+     * The interfaces of the bundle are in a directory that no service resource loads, so an attribute on them is not
+     * seen: the tags of the implementations come from the autoconfiguration registered here.
+     */
+    public function testImplementationsOfTheInterfacesOfTheBundleAreTaggedByAutoconfiguration(): void
+    {
+        $container = $this->container();
+
+        new HgabkaNodeExtension()->load([['pages' => ['App\Home' => ['name' => 'Home']]]], $container);
+
+        $instanceof = $container->getAutoconfiguredInstanceof();
+        $this->assertArrayHasKey('hgabka_node.page_normalizer', $instanceof[PageNormalizerInterface::class]->getTags());
+        $this->assertArrayHasKey('hgabka_node.copy_translation_provider', $instanceof[CopyTranslationProviderInterface::class]->getTags());
     }
 
     public function testPrependConfiguresTheTwigGlobalsOnly(): void

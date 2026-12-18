@@ -430,3 +430,7 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 
 - Új: a `Helper\CopyTranslation\CopyTranslationProviderInterface` (autokonfigurációval regisztrálódik) lehetőségeket kínál az oldal másik nyelvből másolásához, pl. gépi fordítást (`hgabka/auto-translation-bundle`). Az admin a le nem fordított oldal képernyőjén linkként („Másolás és fordítás”), a „Másik nyelvről másolás” ablakban választóként mutatja a lehetőségeket; a választott kulcs a másoló műveletekhez a `translate` kéréspárameterként kerül, a fordítást a lehetőség kínálója végzi a `COPY_PAGE_TRANSLATION` és `RECOPY_PAGE_TRANSLATION` eseményen. Implementáció nélkül semmi nem változik.
 - Új: a `node_copy_translation_options()` Twig függvény a lehetőségeket adja a sablonoknak (`#[AsTwigFunction]`).
+
+## 8.14.1
+
+- Javítás: a `CopyTranslationProviderInterface` implementációi nem kapták meg a `hgabka_node.copy_translation_provider` címkét (az interfész attribútumát a Symfony csak a `load()`-dal betöltött könyvtárak interfészeire veszi figyelembe), ezért a „Másolás és fordítás” lehetőségek nem jelentek meg az adminban. Mostantól a bundle explicit autokonfigurációval címkézi őket, mint a `PageNormalizerInterface` implementációit. Az interfészről a hatástalan `#[AutoconfigureTag]` attribútum kikerült.
