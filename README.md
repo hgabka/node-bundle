@@ -442,3 +442,7 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 ## 8.14.3
 
 - A nyelvek `list<string>` típusa miatt a felesleges `array_values()` kikerült, az üres nyelvlista első eleme `null` (nem `false`) a `SlugRouter`-ben.
+
+## 8.14.4
+
+- Javítás: a `PermissionsFormWidget::$identifier` property `mixed` típusú, mint az `utils-bundle` 8.12.2 `FormWidget`-jében (típus nélkül az osztály nem fordult le: `Type of ... must be mixed`). Követelmény: `hgabka/utils-bundle` ^8.12.2.

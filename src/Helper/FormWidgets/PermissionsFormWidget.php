@@ -20,7 +20,7 @@ class PermissionsFormWidget extends FormWidget
     /**
      * @var string
      */
-    protected $identifier;
+    protected mixed $identifier = null;
 
     protected ?PermissionAdmin $permissionAdmin = null;
 
