@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Request;
 class PermissionsFormWidget extends FormWidget
 {
     /**
-     * @var string
+     * @var null|string
      */
     protected mixed $identifier = null;
 

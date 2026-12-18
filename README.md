@@ -453,3 +453,8 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 - Új: a `recopyfromotherlanguage` művelet a `latest` paraméterrel a forrás nyelv legfrissebb verzióját másolja (a nem publikált piszkozatot is), nélküle továbbra is a publikusat.
 - Új: „Piszkozat elvetése” művelet (`HgabkaNodeBundle_nodes_discarddraft`, CSRF-védett POST) és gomb a piszkozat nézeten: törli a nyelvi változat összes piszkozatát (a publikus változat nem változik), és a `hgabka_node.discardDraft` eseményt (`Events::DISCARD_DRAFT`) küldi, hogy a többi bundle az oldalhoz tartozó adatait (pagepartok, SEO) törölhesse.
 - Fordítások: `hg_node.modal.retranslate.*`, `hg_node.admin.discard_draft.*` (hu, en).
+
+## 8.15.1
+
+- Javítás: a `PermissionsFormWidget::$identifier` PHPDoc-ja `null|string` (a `utils-bundle` 8.13.1 szülő property-jével egyezik); a `utils-bundle` ^8.13.1 fejlesztői függőség.
+- Új: GitHub Actions CI (tesztek és PHPStan 7-es szint), a fejlesztői függőségek között a vizsgált csomagokkal.
