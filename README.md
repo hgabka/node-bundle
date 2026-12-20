@@ -472,3 +472,6 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 
 **Tartalom-ellenőrzés.** Az admin „Tartalom-ellenőrzés” oldala a publikus oldalak hiányosságait sorolja fel: meta leírás (a `noindex` oldalaknál nem), alt szöveg nélküli képek (képblokk és a szövegbe illesztett `<img>`), hiányzó vagy nem publikált fordítás a `requiredlocales` nyelvein. A sablonokba írt képeket nem látja.
 
+## 8.16.1
+
+- A „Törött linkek”, a „Tartalom-ellenőrzés” és a „Megosztható előnézeti link” oldal a projekt admin sablonját használja (nyelvválasztó, fejléc, böngészőfül), nem a Sonata alapértelmezettjét.

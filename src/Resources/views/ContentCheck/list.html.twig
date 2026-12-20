@@ -1,4 +1,5 @@
-{% extends '@SonataAdmin/standard_layout.html.twig' %}
+{# the layout of the project, not the one of Sonata #}
+{% extends get_global_template('layout') %}
 
 {% block title %}{{ 'hg_node.content_check.title'|trans({}, 'messages') }}{% endblock %}
 {% block navbar_title %}{{ block('title') }}{% endblock %}
