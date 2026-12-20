@@ -458,3 +458,17 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 
 - Javítás: a `PermissionsFormWidget::$identifier` PHPDoc-ja `null|string` (a `utils-bundle` 8.13.1 szülő property-jével egyezik); a `utils-bundle` ^8.13.1 fejlesztői függőség.
 - Új: GitHub Actions CI (tesztek és PHPStan 7-es szint), a fejlesztői függőségek között a vizsgált csomagokkal.
+
+## 8.16.0
+
+**Törött linkek.** Az admin „Törött linkek” oldala és a `hgabka:links:check` parancs felsorolja a tartalomban lévő, sehová nem vezető linkeket.
+
+- Átnézi az adatbázis szöveges és JSON mezőit: a `[NT12]` és `[M12]` hivatkozásokat, a HTML `href` és `src` attribútumait, a teljes címeket, és a linknek szánt mezőkben (`url`, `link`, `href`, `target`) a `/` kezdetű útvonalakat.
+- A belső linkeket minden alkalommal ellenőrzi (törölt, nem publikált vagy nem létező oldal és fájl; az átirányítások számítanak).
+- A külső linkeket csak a `hgabka:links:check --external` kéri le (ehhez `symfony/http-client` kell). Az eredmény a cache-be kerül, onnan látja az admin; a cache ürítése után újra kell futtatni. Cron példa: `0 3 * * 1 bin/console hgabka:links:check --external`.
+- A régi oldalverziók linkjei nem számítanak. A sablonokba és a konfigurációba írt linkeket nem látja.
+- Kihagyandó entitások: `hgabka_node.link_check_ignored_entities`.
+- Követelmény: `hgabka/media-bundle` ^8.14.0. Az új route a bundle `routing.yaml` fájljával jön.
+
+**Tartalom-ellenőrzés.** Az admin „Tartalom-ellenőrzés” oldala a publikus oldalak hiányosságait sorolja fel: meta leírás (a `noindex` oldalaknál nem), alt szöveg nélküli képek (képblokk és a szövegbe illesztett `<img>`), hiányzó vagy nem publikált fordítás a `requiredlocales` nyelvein. A sablonokba írt képeket nem látja.
+

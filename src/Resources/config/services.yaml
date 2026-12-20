@@ -336,3 +336,46 @@ services:
 
     Hgabka\NodeBundle\EventListener\ApiResponseListener:
         autoconfigure: true
+
+    Hgabka\NodeBundle\LinkCheck\LinkExtractor: ~
+
+    Hgabka\NodeBundle\LinkCheck\InternalLinkChecker:
+        arguments: ['@doctrine.orm.entity_manager', '@router', '%kernel.project_dir%/public']
+
+    Hgabka\NodeBundle\LinkCheck\ExternalLinkChecker:
+        arguments: ['@?http_client']
+
+    Hgabka\NodeBundle\LinkCheck\BrokenLinkFinder:
+        arguments:
+            - '@doctrine.orm.entity_manager'
+            - '@Hgabka\NodeBundle\LinkCheck\LinkExtractor'
+            - '@Hgabka\NodeBundle\LinkCheck\InternalLinkChecker'
+            - '@Hgabka\NodeBundle\LinkCheck\ExternalLinkChecker'
+            - '@Hgabka\MediaBundle\Usage\MediaUsageFinder'
+            - '@cache.app'
+            - '%hgabka_node.link_check_ignored_entities%'
+
+    Hgabka\NodeBundle\Command\CheckLinksCommand:
+        autowire: true
+        autoconfigure: true
+
+    Hgabka\NodeBundle\Controller\BrokenLinkController:
+        autowire: true
+        autoconfigure: true
+        tags: ['controller.service_arguments']
+
+    Hgabka\NodeBundle\EventListener\AdminMenuListener:
+        arguments: ['@hgabka_node.admin.node']
+        tags:
+            - { name: kernel.event_listener, event: sonata.admin.event.configure.menu.sidebar, method: addMenuItems }
+
+    Hgabka\NodeBundle\ContentCheck\ImageAltChecker: ~
+
+    Hgabka\NodeBundle\ContentCheck\ContentChecker:
+        arguments: ['@doctrine.orm.entity_manager', '@router', '@hgabka_utils.hgabka_utils', '@Hgabka\NodeBundle\ContentCheck\ImageAltChecker']
+
+    Hgabka\NodeBundle\Controller\ContentCheckController:
+        autowire: true
+        autoconfigure: true
+        tags: ['controller.service_arguments']
+

@@ -13,6 +13,16 @@ hgabka_node.url_replace.controller:
     type:     attribute
     prefix:   /cms/url-replace
 
+HgabkaNodeBundle_broken_links:
+    resource: '@HgabkaNodeBundle/Controller/BrokenLinkController.php'
+    type:     attribute
+    prefix:   /cms
+
+HgabkaNodeBundle_content_check:
+    resource: '@HgabkaNodeBundle/Controller/ContentCheckController.php'
+    type:     attribute
+    prefix:   /cms
+
 HgabkaNodeBundle_preview:
     resource: '@HgabkaNodeBundle/Controller/PreviewController.php'
     type:     attribute
