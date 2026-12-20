@@ -63,6 +63,8 @@ class HgabkaNodeExtension extends Extension implements PrependExtensionInterface
         $container->registerForAutoconfiguration(PageNormalizerInterface::class)->addTag('hgabka_node.page_normalizer');
         $container->registerForAutoconfiguration(CopyTranslationProviderInterface::class)->addTag('hgabka_node.copy_translation_provider');
 
+        $container->setParameter('hgabka_node.link_check_ignored_entities', $config['link_check_ignored_entities']);
+
         $loader->load('services.yaml');
     }
 

@@ -73,6 +73,7 @@
         "symfony/form": "^7.0|^8.0",
         "symfony/framework-bundle": "^7.1|^8.0",
         "hgabka/utils-bundle": "^8.12.2",
+        "hgabka/media-bundle": "^8.14.0",
         "hgabka/pagepart-bundle": "^8.10.0",
         "hgabka/seo-bundle": "^8.10.0"
     },
@@ -92,6 +93,7 @@
         "sonata-project/admin-bundle": "^4.46",
         "sonata-project/doctrine-orm-admin-bundle": "^4.22",
         "symfony/form": "^8.0",
+        "symfony/http-client": "^7.1|^8.0",
         "symfony/intl": "^8.0",
         "symfony/maker-bundle": "^1.60",
         "symfony/security-acl": "^7.1|^8.0",

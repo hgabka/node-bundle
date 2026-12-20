@@ -16,4 +16,26 @@ modal:
 
 pages:
     copynotavailable: "Por favor, traduzca la página padre primero"
-
+hg_node.broken_links.title: 'Enlaces rotos'
+hg_node.broken_links.none: 'No se han encontrado enlaces rotos.'
+hg_node.broken_links.where: 'Dónde'
+hg_node.broken_links.type: 'Tipo'
+hg_node.broken_links.link: 'Enlace'
+hg_node.broken_links.problem: 'Problema'
+hg_node.broken_links.page: 'Página'
+hg_node.broken_links.external_checked: 'Última comprobación de los enlaces externos: %date%'
+hg_node.broken_links.external_not_checked: 'Los enlaces externos aún no se han comprobado (hgabka:links:check --external).'
+hg_node.broken_links.status.offline: 'Fuera de línea'
+hg_node.broken_links.status.draft: 'Borrador'
+hg_node.broken_links.problems.missing: 'No existe'
+hg_node.broken_links.problems.deleted: 'Eliminado'
+hg_node.broken_links.problems.offline: 'No publicado'
+hg_node.broken_links.problems.http_error: 'Respuesta de error'
+hg_node.broken_links.problems.unreachable: 'Inaccesible'
+hg_node.content_check.title: 'Revisión del contenido'
+hg_node.content_check.none: 'No falta nada.'
+hg_node.content_check.page: 'Página'
+hg_node.content_check.missing: 'Falta'
+hg_node.content_check.issues.meta_description: 'Meta descripción'
+hg_node.content_check.issues.image_alt: 'Texto alternativo de una imagen'
+hg_node.content_check.issues.translation: 'Traducción'

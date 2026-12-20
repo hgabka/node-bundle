@@ -1,0 +1,34 @@
+<?php
+
+namespace Hgabka\NodeBundle\EventListener;
+
+use Hgabka\NodeBundle\Admin\NodeAdmin;
+use Sonata\AdminBundle\Event\ConfigureMenuEvent;
+
+/**
+ * The checks of the content in the group of the pages.
+ */
+class AdminMenuListener
+{
+    public function __construct(private readonly NodeAdmin $nodeAdmin)
+    {
+    }
+
+    public function addMenuItems(ConfigureMenuEvent $event): void
+    {
+        $group = $event->getMenu()->getChild('hg_node.group');
+        if (null === $group || !$this->nodeAdmin->hasAccess('list')) {
+            return;
+        }
+
+        $items = [
+            'hg_node.broken_links.title' => ['HgabkaNodeBundle_broken_links', 'fa fa-chain-broken'],
+            'hg_node.content_check.title' => ['HgabkaNodeBundle_content_check', 'fa fa-check-square-o'],
+        ];
+        foreach ($items as $label => [$route, $icon]) {
+            $group->addChild($label, ['route' => $route, 'label' => $label])
+                ->setExtra('icon', sprintf('<i class="%s"></i>', $icon))
+                ->setExtra('translation_domain', 'messages');
+        }
+    }
+}
