@@ -121,6 +121,30 @@ További alap- és jelölő interfészek / ősök:
 - `AbstractControllerAction` + `Controller\SlugActionInterface::getControllerAction()` – az oldalt egy tetszőleges controller action rendereli
 - `HideFromNodeTreeInterface` – nem jelenik meg a node-fában; `HiddenFromNavInterface` – nem kerül a navigációba
 
+### Oldaltípus váza: `make:hgabka:page`
+
+Ha a projektben van `symfony/maker-bundle` (fejlesztői függőség) és a `hgabka/pagepart-bundle` ^8.12, a makerrel nem kell kézzel másolni az oldaltípus fájljait:
+
+```bash
+bin/console make:hgabka:page Product
+bin/console make:hgabka:page ProjectList --kind=content --field=summary:text:translate --field=thumbnail:media --parent='App\Entity\Pages\HomePage'
+```
+
+A név a „Page” nélkül értendő (`Product`; a `product` és a `ProductPage` is jó). Három fajtája van (`--kind`, kérdezi, ha nem adod meg):
+
+- `content` (alapértelmezett): pagepart-os oldal (`HasPageTemplateInterface`), saját mezőkkel is,
+- `simple`: saját mezők és egy sablon, ami megjeleníti őket, pagepart nélkül,
+- `folder`: csak a fában tartja a többit (`AbstractFolderPage`), sablon nélkül.
+
+A mezők megadása és kikérdezése ugyanaz, mint a `make:hgabka:pagepart` parancsnál: `név:típus[:required][:translate]` (típusok: `string`, `text`, `wysiwyg`, `integer`, `boolean`, `decimal`, `datetime`, `url`, `media`). Létrehozza:
+
+- `src/Entity/Pages/<Név>Page.php` (a tábla `app_<név>_pages`, a `--table-prefix` állítja; `#[HttpCache]`-sel, ha a HTTP cache bundle megvan, a `--no-http-cache` kikapcsolja),
+- `src/Form/Pages/<Név>PageAdminType.php`: a `PageAdminType` kiterjesztése a mezőkkel (a címkék kulcsa `page.<név>.<mező>`),
+- `templates/Pages/<Név>Page/view.html.twig` (és `content` fajtánál `pagetemplate.html.twig`, a `render_pageparts()`-szal),
+- `content` fajtánál `config/pagetemplates/<név>page.yml`: egy `main` régióval (a `--pagepart-config` állítja, ez a pagepart-konfiguráció és a régió neve; ha nincs `config/pageparts/<név>.yml`, a maker szól).
+
+Meglévő fájlt nem ír felül, és meglévő osztályhoz sem nyúl. Egyetlen kézi lépés marad: az új típust fel kell venni annak az oldalnak a `getPossibleChildTypes()`-ébe, amely alatt létrehozható (a maker kiírja a beteendő sort, `--parent`-tel azt is, melyik fájlba), és a migráció (`make:migration`). A pagepart-hoz lásd a pagepart-bundle `make:hgabka:pagepart` parancsát.
+
 ## Saját fülek az oldalszerkesztőben
 
 Egy oldaltípus a `PageTabInterface` megvalósításával saját füleket kaphat a node szerkesztőben, például ha az oldalnak sok saját mezője van, és nem akarod mindet a „Tartalom” fülre tenni. Konfiguráció és szolgáltatás-regisztráció nem kell.
@@ -505,3 +529,7 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 - Új: `PageSerializer::serializeSummary()` és `getTypeForClass()` (az oldal típusa betöltés nélkül, a node `refEntityName`-jéből).
 - Új: szerződés-teszt a headless API válaszaira (`tests/Api/snapshots`).
 - Javítás (nem visszafelé kompatibilis a JSON-ban): az üres `page` kulcs `{}` (korábban `[]`), mint a `parts`; a frontend így mindig objektumot kap.
+
+## 8.18.0 (kiadatlan)
+
+- Új: `make:hgabka:page` (MakerBundle): új oldaltípus váza (entitás, admin űrlap, sablonok, `content` fajtánál oldalsablon-konfiguráció). Lásd fent. Követelmény: `hgabka/pagepart-bundle` ^8.12.0 (a mezők kezelése és a kódgenerálás közös része ott van).

@@ -8,8 +8,10 @@ use Hgabka\NodeBundle\DependencyInjection\HgabkaNodeExtension;
 use Hgabka\NodeBundle\Api\PageNormalizerInterface;
 use Hgabka\NodeBundle\Helper\CopyTranslation\CopyTranslationProviderInterface;
 use Hgabka\NodeBundle\Helper\PagesConfiguration;
+use Hgabka\NodeBundle\Maker\MakePage;
 use Hgabka\NodeBundle\Router\ChainRouter;
 use PHPUnit\Framework\TestCase;
+use Symfony\Bundle\MakerBundle\Maker\AbstractMaker;
 use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
@@ -138,5 +140,18 @@ class ExtensionTest extends TestCase
         $this->assertSame('hgabka_node.chain_router', (string) $container->getAlias('router'));
         $this->assertTrue($container->getAlias('router')->isPublic());
         $this->assertSame('setContext', $container->getDefinition('hgabka_node.chain_router')->getMethodCalls()[0][0]);
+    }
+
+    public function testTheMakerIsATaggedServiceWhenTheMakerBundleIsThere(): void
+    {
+        if (!class_exists(AbstractMaker::class)) {
+            $this->markTestSkipped('symfony/maker-bundle is not installed.');
+        }
+
+        $container = $this->container();
+        new HgabkaNodeExtension()->load([['pages' => ['App\Home' => ['name' => 'Home']]]], $container);
+
+        $this->assertTrue($container->hasDefinition(MakePage::class));
+        $this->assertArrayHasKey('maker.command', $container->getDefinition(MakePage::class)->getTags());
     }
 }

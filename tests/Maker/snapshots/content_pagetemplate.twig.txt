@@ -1,0 +1,23 @@
+{% set nt = get_node_translation_for(page) %}
+<div id="page-{{ nt.slug }}" class="project-list-page">
+    <h1 class="project-list-page__title">{{ page.pageTitle ?: nt.title }}</h1>
+    {% if page.summary %}
+        <p class="project-list-page__summary">{{ page.summary|nl2br }}</p>
+    {% endif %}
+    {% if page.liveUrl %}
+        <a class="project-list-page__live-url" href="{{ page.liveUrl }}">{{ page.liveUrl }}</a>
+    {% endif %}
+    {% if page.thumbnail %}
+        <img class="project-list-page__thumbnail" src="{{ page.thumbnail.url }}" alt="">
+    {% endif %}
+    {% if page.featured %}
+        {# featured is on #}
+    {% endif %}
+    {% if page.publishedAt %}
+        <time class="project-list-page__published-at">{{ page.publishedAt|date('Y-m-d H:i') }}</time>
+    {% endif %}
+    <p class="project-list-page__position">{{ page.position }}</p>
+    <div class="project-list-page__body">
+        {{ render_pageparts(page, 'main') }}
+    </div>
+</div>

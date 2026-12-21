@@ -101,6 +101,9 @@
         "symfony/validator": "^7.0|^8.0",
         "symfony/yaml": "^7.0|^8.0"
     },
+    "suggest": {
+        "symfony/maker-bundle": "make:hgabka:page makes a new page type (dev dependency of the project; needs hgabka/pagepart-bundle ^8.12)"
+    },
     "autoload": {
         "psr-4": {
             "Hgabka\\NodeBundle\\": "src"

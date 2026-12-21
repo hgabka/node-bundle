@@ -1,0 +1,124 @@
+<?php
+
+namespace App\Entity\Pages;
+
+use App\Form\Pages\ArticlePageAdminType;
+use Doctrine\ORM\Mapping as ORM;
+use Hgabka\AutoTranslationBundle\Attribute\Translate;
+use Hgabka\MediaBundle\Entity\Media;
+use Hgabka\NodeBundle\Entity\AbstractPage;
+
+#[ORM\Entity]
+#[ORM\Table(name: 'app_article_pages')]
+class ArticlePage extends AbstractPage
+{
+    #[Translate]
+    #[ORM\Column(name: 'summary', type: 'text', nullable: true)]
+    private ?string $summary = null;
+
+    #[ORM\Column(name: 'live_url', type: 'string', length: 255, nullable: true)]
+    private ?string $liveUrl = null;
+
+    #[ORM\ManyToOne(targetEntity: Media::class)]
+    #[ORM\JoinColumn(name: 'thumbnail_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    private ?Media $thumbnail = null;
+
+    #[ORM\Column(name: 'featured', type: 'boolean', nullable: true)]
+    private ?bool $featured = null;
+
+    #[ORM\Column(name: 'published_at', type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $publishedAt = null;
+
+    #[ORM\Column(name: 'position', type: 'integer', nullable: false)]
+    private ?int $position = null;
+
+    public function getSummary(): ?string
+    {
+        return $this->summary;
+    }
+
+    public function setSummary(?string $summary): self
+    {
+        $this->summary = $summary;
+
+        return $this;
+    }
+
+    public function getLiveUrl(): ?string
+    {
+        return $this->liveUrl;
+    }
+
+    public function setLiveUrl(?string $liveUrl): self
+    {
+        $this->liveUrl = $liveUrl;
+
+        return $this;
+    }
+
+    public function getThumbnail(): ?Media
+    {
+        return $this->thumbnail;
+    }
+
+    public function setThumbnail(?Media $thumbnail): self
+    {
+        $this->thumbnail = $thumbnail;
+
+        return $this;
+    }
+
+    public function isFeatured(): ?bool
+    {
+        return $this->featured;
+    }
+
+    public function setFeatured(?bool $featured): self
+    {
+        $this->featured = $featured;
+
+        return $this;
+    }
+
+    public function getPublishedAt(): ?\DateTimeImmutable
+    {
+        return $this->publishedAt;
+    }
+
+    public function setPublishedAt(?\DateTimeImmutable $publishedAt): self
+    {
+        $this->publishedAt = $publishedAt;
+
+        return $this;
+    }
+
+    public function getPosition(): ?int
+    {
+        return $this->position;
+    }
+
+    public function setPosition(?int $position): self
+    {
+        $this->position = $position;
+
+        return $this;
+    }
+
+    public function getDefaultAdminType(): string
+    {
+        return ArticlePageAdminType::class;
+    }
+
+    /**
+     * @return array<array<string, mixed>>
+     */
+    public function getPossibleChildTypes(): array
+    {
+        return [];
+    }
+
+    public function getDefaultView(): string
+    {
+        return 'Pages/ArticlePage/view.html.twig';
+    }
+}

@@ -8,6 +8,7 @@ use Hgabka\NodeBundle\DependencyInjection\Compiler\RegisterRoutersPass;
 use Hgabka\NodeBundle\Helper\CopyTranslation\CopyTranslationProviderInterface;
 use Hgabka\NodeBundle\Helper\PagesConfiguration;
 use Hgabka\NodeBundle\Router\ChainRouter;
+use Symfony\Bundle\MakerBundle\Maker\AbstractMaker;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -66,6 +67,11 @@ class HgabkaNodeExtension extends Extension implements PrependExtensionInterface
         $container->setParameter('hgabka_node.link_check_ignored_entities', $config['link_check_ignored_entities']);
 
         $loader->load('services.yaml');
+
+        // the maker needs the MakerBundle, a development dependency of the project
+        if (class_exists(AbstractMaker::class)) {
+            $loader->load('maker.yaml');
+        }
     }
 
     public function prepend(ContainerBuilder $container): void

@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Form\Pages;
+
+use App\Entity\Pages\SectionPage;
+use Hgabka\NodeBundle\Form\PageAdminType;
+use Symfony\Component\OptionsResolver\OptionsResolver;
+
+class SectionPageAdminType extends PageAdminType
+{
+    public function configureOptions(OptionsResolver $resolver): void
+    {
+        $resolver->setDefaults([
+            'data_class' => SectionPage::class,
+        ]);
+    }
+
+    public function getBlockPrefix(): string
+    {
+        return 'sectionpage';
+    }
+}
