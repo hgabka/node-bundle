@@ -6,6 +6,7 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\NodeBundle\Entity\QueuedNodeTranslationAction;
 use Hgabka\NodeBundle\Helper\NodeAdmin\NodeAdminPublisher;
+use Hgabka\UtilsBundle\Attribute\AsCronJob;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -16,6 +17,10 @@ use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use function count;
 
 #[AsCommand(name: 'hgabka:nodes:cron', description: 'Does everything that needs to be run in a cron job', hidden: false)]
+// The pages are published and unpublished at the time the editor chose, in steps of hgabka_node.publish_later_stepping
+// (15 minutes by default): with an hourly run a page can be up to an hour late. For the exact time run it as often
+// as the step is (every 15 minutes), or set the step to 60.
+#[AsCronJob(schedule: '0 * * * *', description: 'hg_node.cron.update_nodes')]
 class CronUpdateNodeCommand extends Command
 {
     public function __construct(

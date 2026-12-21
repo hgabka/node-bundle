@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Form\Pages;
+
+use App\Entity\Pages\ProjectListPage;
+use Hgabka\MediaBundle\Form\Type\MediaType;
+use Hgabka\NodeBundle\Form\PageAdminType;
+use Hgabka\NodeBundle\Form\Type\URLChooserType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
+use Symfony\Component\Form\Extension\Core\Type\IntegerType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
+use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\OptionsResolver\OptionsResolver;
+
+class ProjectListPageAdminType extends PageAdminType
+{
+    public function buildForm(FormBuilderInterface $builder, array $options): void
+    {
+        parent::buildForm($builder, $options);
+
+        $builder->add('summary', TextareaType::class, [
+            'label' => 'page.project_list.summary',
+            'required' => false,
+        ]);
+        $builder->add('liveUrl', URLChooserType::class, [
+            'label' => 'page.project_list.live_url',
+            'required' => false,
+        ]);
+        $builder->add('thumbnail', MediaType::class, [
+            'label' => 'page.project_list.thumbnail',
+            'required' => false,
+            'mediatype' => 'image',
+        ]);
+        $builder->add('featured', CheckboxType::class, [
+            'label' => 'page.project_list.featured',
+            'required' => false,
+        ]);
+        $builder->add('publishedAt', DateTimeType::class, [
+            'label' => 'page.project_list.published_at',
+            'required' => false,
+            'widget' => 'single_text',
+            'input' => 'datetime_immutable',
+        ]);
+        $builder->add('position', IntegerType::class, [
+            'label' => 'page.project_list.position',
+            'required' => true,
+        ]);
+    }
+
+    public function configureOptions(OptionsResolver $resolver): void
+    {
+        $resolver->setDefaults([
+            'data_class' => ProjectListPage::class,
+        ]);
+    }
+
+    public function getBlockPrefix(): string
+    {
+        return 'projectlistpage';
+    }
+}

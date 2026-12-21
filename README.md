@@ -121,6 +121,68 @@ További alap- és jelölő interfészek / ősök:
 - `AbstractControllerAction` + `Controller\SlugActionInterface::getControllerAction()` – az oldalt egy tetszőleges controller action rendereli
 - `HideFromNodeTreeInterface` – nem jelenik meg a node-fában; `HiddenFromNavInterface` – nem kerül a navigációba
 
+### Oldaltípus váza: `make:hgabka:page`
+
+Ha a projektben van `symfony/maker-bundle` (fejlesztői függőség) és a `hgabka/pagepart-bundle` ^8.12, a makerrel nem kell kézzel másolni az oldaltípus fájljait:
+
+```bash
+bin/console make:hgabka:page Product
+bin/console make:hgabka:page ProjectList --kind=content --field=summary:text:translate --field=thumbnail:media --parent='App\Entity\Pages\HomePage'
+```
+
+A név a „Page” nélkül értendő (`Product`; a `product` és a `ProductPage` is jó). Három fajtája van (`--kind`, kérdezi, ha nem adod meg):
+
+- `content` (alapértelmezett): pagepart-os oldal (`HasPageTemplateInterface`), saját mezőkkel is,
+- `simple`: saját mezők és egy sablon, ami megjeleníti őket, pagepart nélkül,
+- `folder`: csak a fában tartja a többit (`AbstractFolderPage`), sablon nélkül.
+
+A mezők megadása és kikérdezése ugyanaz, mint a `make:hgabka:pagepart` parancsnál: `név:típus[:required][:translate]` (típusok: `string`, `text`, `wysiwyg`, `integer`, `boolean`, `decimal`, `datetime`, `url`, `media`). Létrehozza:
+
+- `src/Entity/Pages/<Név>Page.php` (a tábla `app_<név>_pages`, a `--table-prefix` állítja; `#[HttpCache]`-sel, ha a HTTP cache bundle megvan, a `--no-http-cache` kikapcsolja),
+- `src/Form/Pages/<Név>PageAdminType.php`: a `PageAdminType` kiterjesztése a mezőkkel (a címkék kulcsa `page.<név>.<mező>`),
+- `templates/Pages/<Név>Page/view.html.twig` (és `content` fajtánál `pagetemplate.html.twig`, a `render_pageparts()`-szal),
+- `content` fajtánál `config/pagetemplates/<név>page.yml`: egy `main` régióval (a `--pagepart-config` állítja, ez a pagepart-konfiguráció és a régió neve; ha nincs `config/pageparts/<név>.yml`, a maker szól).
+
+Meglévő fájlt nem ír felül, és meglévő osztályhoz sem nyúl. Egyetlen kézi lépés marad: az új típust fel kell venni annak az oldalnak a `getPossibleChildTypes()`-ébe, amely alatt létrehozható (a maker kiírja a beteendő sort, `--parent`-tel azt is, melyik fájlba), és a migráció (`make:migration`). A pagepart-hoz lásd a pagepart-bundle `make:hgabka:pagepart` parancsát.
+
+## Demo tartalom: `hgabka:demo:load` és `hgabka:demo:clean`
+
+A projekt saját oldaltípusaiból mintatartalmat készít teszteléshez és bemutatóhoz: oldalakat minden nyelven, kitöltött mezőkkel, pagepartokkal a régióikban és képekkel. A projekt-specifikus, kézzel írt seed parancsokat nem váltja ki, de egy új projekten azonnal látszik vele, hogyan néz ki egy típus kitöltve.
+
+```bash
+bin/console hgabka:demo:load --list                          # a projekt oldaltípusai és hogy mi lehet alattuk
+bin/console hgabka:demo:load --pages="App\Entity\Pages\ContentPage:10" --dry-run
+bin/console hgabka:demo:load --pages="App\Entity\Pages\ContentPage:10,App\Entity\Pages\NewsPage:5" --parent=news --seed=42
+bin/console hgabka:demo:clean --run=<a futás neve>           # vagy az összes demo tartalom: kapcsoló nélkül
+```
+
+| Kapcsoló | Jelentés |
+| --- | --- |
+| `--pages` | az oldaltípusok és darabszámuk: `Osztály:db,Osztály:db` (db nélkül 1) |
+| `--parent` | az oldal id-ja vagy belső neve, amely alá kerülnek (alapból a `homepage`). A szülő `getPossibleChildTypes()`-ét ellenőrzi |
+| `--locales` | a nyelvek (alapból minden engedélyezett) |
+| `--parts` | hány pagepart kerül egy régióba: `2` vagy `1-3` (alapból `1-3`) |
+| `--seed` | ugyanaz a seed ugyanazt a tartalmat adja (a címek, a mezők, a pagepartok típusa és száma) |
+| `--run` | a futás neve (alapból dátum és véletlen rész); a `clean --run` ezt törli |
+| `--offline` | az oldalak offline maradnak |
+| `--creator` | a létrehozó felhasználó neve (alapból `admin`) |
+| `--ignore-child-types` | nem ellenőrzi, hogy a szülő engedi-e a típust |
+| `--no-media` | nincs kép a média-mezőkben |
+| `--dry-run` | kiírja, mit készítene, nem ír |
+| `--force` | prod környezetben is fusson (alapból elutasítja) |
+
+**Hogyan tölti ki a mezőket.** A Doctrine-mapping típusából és a mező nevéből: a `title`/`name` néhány szó, az `email` cím, az `url`/`link` útvonal, a `phone` telefonszám, a `body`/`content`/`html` mezők HTML, a többi `text` sima szöveg, a számok, dátumok, logikai és enum mezők értelmes értéket kapnak. A `json`, tömb és egyéb egyedi típusokat nem találja ki. A `Media` kapcsolatokhoz kép kerül (lásd lent), más entitásra mutató kapcsolathoz egy már meglévő rekord (ha van), a gyűjtemények üresek maradnak. A bundle alaposztályainak mezőit (`title`, `pageTitle`, ...) a generátor állítja be, nem a véletlen. A nyelvenként más a szöveg (magyar és angol szólista, más nyelvnél angol).
+
+**A pageparts.** Az oldal `getPagePartAdminConfigurations()` régióihoz tartozó konfigurációból veszi, melyik pagepart típus kerülhet oda, és véletlenszerűen választ.
+
+**Képek.** A média-mezőkhöz a `demo-media` nevű média mappába (az `imageroot` alá) 3 egyszerű, GD-vel rajzolt képet készít (nincs letöltés), és ezeket használja újra; ha nincs GD, a média-mezők üresek maradnak.
+
+**Jelölés és törlés.** Az oldalak belső neve `demo-<futás>-<sorszám>`. A `hgabka:demo:clean` pontosan az ilyen belső nevű oldalakat (és az alattuk lévőket, akkor is, ha azokat másik futás tette ide) törli. Nem „töröltnek jelöli”, ahogy az admin, hanem valóban eltávolítja, a CMS táblái között ugyanis nincs kaszkád: a pageparts és hivatkozásaik, az oldalsablon-beállítás, a SEO, a verziók, a fordítások, a zárak, az ACL és a node-ok kerülnek sorra, a levelektől a gyökér felé, egy tranzakcióban. Kapcsoló nélkül a demo képeket (fájl, sor, fordítás) és a `demo-media` mappát is törli, így az adatbázis és a feltöltött fájlok pontosan úgy maradnak, ahogy a demo előtt voltak (a médiafa sorrendje is). `--run`-nál a képek maradnak, a következő futás újra használja őket.
+
+**Mire jó.** Kipróbálni, hogyan néz ki egy új oldaltípus vagy pagepart; valósághű adat a smoke teszteknek és a headless API szerződés-tesztjeihez; teljesítmény-mérés (`--pages=...:500`).
+
+**Amit nem csinál.** A pagepartok gyűjtemény-mezői (pl. egy lista elemei) üresek maradnak; a kötelező, más entitásra mutató kapcsolat nélkül, ha nincs mire mutatnia, az adatbázis hibát adhat: ilyenkor a futás megáll, és a `hgabka:demo:clean` eltávolítja, ami addig elkészült. Prodban nem fut `--force` nélkül.
+
 ## Saját fülek az oldalszerkesztőben
 
 Egy oldaltípus a `PageTabInterface` megvalósításával saját füleket kaphat a node szerkesztőben, például ha az oldalnak sok saját mezője van, és nem akarod mindet a „Tartalom” fülre tenni. Konfiguráció és szolgáltatás-regisztráció nem kell.
@@ -284,12 +346,35 @@ hgabka_node_api:
 | `GET /pages/{locale}/{slug}` | `{type, locale, id, title, url, translations, page, seo, parts}` (üres slug = főoldal) |
 | `GET /menu/{locale}` | a látható oldalfa |
 | `GET /nodes` | minden engedélyezett nyelv minden online oldala (`generateStaticParams()`, sitemap) |
+| `GET /nodes/{id}/children/{locale}` | egy oldal látható, online gyerekoldalai: szűrhető, rendezhető, lapozható lista |
 
 Csak az online, nem törölt oldalak jönnek vissza, amelyeket a névtelen felhasználó megtekinthet (VIEW). A nem engedélyezett nyelv, az ismeretlen
 slug és az offline oldal JSON 404. A válaszok publikusak, sütimentesek és ETag-gel validálhatók (`hgabka_node.api.cache_max_age`,
 alapértelmezetten 300 mp). A kérés nyelve az URL nyelvére áll be. A `parts` a pagepart-bundle `PagePartSerializer`-éből jön; az oldaltípus-specifikus
 mezőket a `page` kulcsba egy `PageNormalizerInterface` (autoconfigure, `hgabka_node.page_normalizer` tag) teszi, a teljes választ pedig a
 `PageNormalizeEvent` módosíthatja.
+
+### Gyerekoldalak listája
+
+A `GET /nodes/{id}/children/{locale}` az `id` oldal online, a névtelen felhasználó által megtekinthető gyerekeit adja, pl. egy hírlista cikkeit: `{locale, parent, total, limit, offset, items}`. Egy elem: `{id, type, locale, title, url, created, updated}`. Hiányzó, törölt, offline vagy nem látható szülő, illetve nem engedélyezett nyelv 404.
+
+| Paraméter | Jelentés |
+| --- | --- |
+| `type` | oldaltípus(ok) vesszővel, pl. `news_page,event_page` (a típus a `page` osztály neve snake_case-ben, mint a `/pages` válaszban) |
+| `sort` | `weight` (az oldalfa sorrendje, alapérték), `title`, `created`, `updated`; `-` előtaggal fordított, pl. `-created` |
+| `limit` | 1–100, alapértelmezetten 20 |
+| `offset` | hanyadik elemtől, alapértelmezetten 0 |
+| `expand=page` | minden elemhez hozzáadja az oldaltípus-specifikus `page` kulcsot (a `PageNormalizerInterface` kimenetét), pl. összefoglalót és képet a listához |
+
+A legfelső szintű oldalak a főoldal gyerekei: a főoldal `id`-ját a `GET /pages/{locale}/` (üres slug) adja, így a frontendnek nem kell előre ismernie. Érvénytelen paraméter JSON 400. A `title` szerinti rendezés az `intl` kiterjesztéssel a nyelv szabályai szerint történik (a magyar „Á” az „A” mellett, nem a „Z” után); nélküle kis- és nagybetűre érzéketlen bájtsorrend. A `total` a szűrés után, a lapozás előtti darabszám. A lista a hozzáférést és az online állapotot PHP-ban szűri, ezért az offset-alapú lapozás a több száz gyerekű oldalakig javasolt.
+
+### Szerződés-teszt
+
+Az API JSON-ja szerződés a frontendekkel: a `tests/Api/ApiContractTest.php` a válaszokat (`locales`, `page`, `children`, hiba) a `tests/Api/snapshots/*.json` fájlokkal veti össze (a kulcsok sorrendje nem számít, az értékek típusa igen). Ha a teszt elbukik, az API alakja változott. Új mező hozzáadása rendben van, mező törlése vagy átnevezése törés (új API verzió kell). Szándékos változás után a fájlokat újra kell generálni és a változással együtt commitolni:
+
+```bash
+UPDATE_SNAPSHOTS=1 vendor/bin/phpunit tests/Api/ApiContractTest.php
+```
 
 ### Előnézet a headless frontendhez
 
@@ -475,3 +560,19 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 ## 8.16.1
 
 - A „Törött linkek”, a „Tartalom-ellenőrzés” és a „Megosztható előnézeti link” oldal a projekt admin sablonját használja (nyelvválasztó, fejléc, böngészőfül), nem a Sonata alapértelmezettjét.
+
+## 8.17.0
+
+- Új: `GET /nodes/{id}/children/{locale}`, a headless API gyerekoldal-listája (`type`, `sort`, `limit`, `offset`, `expand=page`).
+- Új: `PageSerializer::serializeSummary()` és `getTypeForClass()` (az oldal típusa betöltés nélkül, a node `refEntityName`-jéből).
+- Új: szerződés-teszt a headless API válaszaira (`tests/Api/snapshots`).
+- Javítás (nem visszafelé kompatibilis a JSON-ban): az üres `page` kulcs `{}` (korábban `[]`), mint a `parts`; a frontend így mindig objektumot kap.
+
+## 8.18.0
+
+- Új: `make:hgabka:page` (MakerBundle): új oldaltípus váza (entitás, admin űrlap, sablonok, `content` fajtánál oldalsablon-konfiguráció). Lásd fent. Követelmény: `hgabka/pagepart-bundle` ^8.12.0 (a mezők kezelése és a kódgenerálás közös része ott van).
+- Új: `hgabka:demo:load` és `hgabka:demo:clean`: demo (teszt) tartalom a projekt saját oldaltípusaiból és pagepartjaiból, és annak teljes, nyomtalan törlése. Lásd fent. A mezők kitöltése (`Demo\ValueGenerator`), a tervezés és az építés (`Demo\DemoGenerator`, a `PageCreatorService` és a `PagePartCreatorService`-szel), a képek (`Demo\DemoMedia`) és a törlés (`Demo\DemoPurger`) külön osztály.
+
+## 8.19.0
+
+- Új: `hgabka:nodes:cron` (óránként, `0 * * * *`) és `hgabka:links:check` (éjjel 03:30, és külön heti `--external` futás vasárnap 04:00, csak ha van `symfony/http-client`) `#[AsCronJob]` jelölést kapott: a `hgabka/cron-bundle` ezzel az ütemezéssel futtatja őket, a projekt a konfigurációban felülírhatja vagy kikapcsolhatja. A cron-bundle nélkül a jelölés nem csinál semmit. Figyelem: az időzített publikálás időpontját a szerkesztő `hgabka_node.publish_later_stepping` lépésekben (alapból 15 perc) választja, az óránkénti futással egy oldal akár egy órát is késhet. Pontos időzítéshez futtasd negyedóránként (`*/15 * * * *`), vagy állítsd a lépést 60-ra. A jelölések leírása fordítási kulcs (`hg_node.cron.update_nodes`, `hg_node.cron.check_links`, `hg_node.cron.check_links_external`), magyar és angol fordítással, így az admin lefordítva mutatja. Követelmény: `hgabka/utils-bundle` ^8.15.0.

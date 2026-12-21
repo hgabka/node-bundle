@@ -1,0 +1,5 @@
+name: "Project list page"
+rows:
+    - regions:
+        - { name: "main", span: 12 }
+template: "Pages/ProjectListPage/pagetemplate.html.twig"

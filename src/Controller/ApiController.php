@@ -2,8 +2,10 @@
 
 namespace Hgabka\NodeBundle\Controller;
 
+use Collator;
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\NodeBundle\Api\PageSerializer;
+use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Entity\NodeVersion;
 use Hgabka\NodeBundle\Helper\NodeMenu;
@@ -14,11 +16,14 @@ use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\EventListener\AbstractSessionListener;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
+use function count;
 use function in_array;
+use function is_string;
 
 use const DATE_ATOM;
 
@@ -30,6 +35,13 @@ use const DATE_ATOM;
  */
 readonly class ApiController
 {
+    public const int CHILDREN_DEFAULT_LIMIT = 20;
+
+    public const int CHILDREN_MAX_LIMIT = 100;
+
+    /** sort keys of the children list: the name of the field, a leading "-" reverses it */
+    private const array CHILDREN_SORTS = ['weight', 'title', 'created', 'updated'];
+
     public function __construct(
         private EntityManagerInterface $em,
         private HgabkaUtils $hgabkaUtils,
@@ -120,6 +132,102 @@ readonly class ApiController
         usort($entries, static fn (array $a, array $b): int => [$a['locale'], $a['url']] <=> [$b['locale'], $b['url']]);
 
         return $this->respond($request, ['nodes' => $entries]);
+    }
+
+    /**
+     * The online, visible child pages of a page in a locale, e.g. the articles under a news page.
+     *
+     * Query: "type" (page types, comma separated), "sort" (weight, title, created, updated; "-" in front reverses),
+     * "limit" (1-100, default 20), "offset", "expand=page" (adds the type specific data of every item).
+     * The sort "weight" is the order of the page tree. The answer is {locale, parent, total, limit, offset, items}.
+     */
+    #[Route('/nodes/{id}/children/{locale}', name: 'hgabka_node_api_children', requirements: ['id' => '\d+'], options: ['i18n' => false], defaults: ['_format' => 'json'], methods: ['GET'])]
+    public function children(Request $request, int $id, string $locale): JsonResponse
+    {
+        $this->assertLocale($request, $locale);
+
+        $limit = $this->intParameter($request, 'limit', self::CHILDREN_DEFAULT_LIMIT, 1, self::CHILDREN_MAX_LIMIT);
+        $offset = $this->intParameter($request, 'offset', 0, 0, PHP_INT_MAX);
+        $sort = (string) $request->query->get('sort', 'weight');
+        $descending = str_starts_with($sort, '-');
+        $sortField = ltrim($sort, '-');
+        if (!in_array($sortField, self::CHILDREN_SORTS, true)) {
+            throw new BadRequestHttpException('Unknown sort: ' . $sort);
+        }
+
+        $types = array_values(array_filter(explode(',', (string) $request->query->get('type', ''))));
+        foreach ($types as $type) {
+            if (1 !== preg_match('/^[a-z][a-z0-9_]*$/', $type)) {
+                throw new BadRequestHttpException('Unknown type: ' . $type);
+            }
+        }
+
+        $expand = array_filter(explode(',', (string) $request->query->get('expand', '')));
+        if ([] !== array_diff($expand, ['page'])) {
+            throw new BadRequestHttpException('Unknown expand: ' . implode(',', array_diff($expand, ['page'])));
+        }
+
+        // the same 404 for a missing, deleted, offline and hidden parent
+        $parent = $this->em->getRepository(Node::class)->find($id);
+        $parentTranslation = $parent?->isDeleted() ? null : $parent?->getNodeTranslation($locale);
+        if (null === $parent || null === $parentTranslation || !$this->isVisible($parentTranslation)) {
+            throw new NotFoundHttpException('No page found for id ' . $id);
+        }
+
+        $children = [];
+        foreach ($this->em->getRepository(NodeTranslation::class)->getOnlineChildren($parent, $locale) as $translation) {
+            if (!$this->isVisible($translation)) {
+                continue;
+            }
+
+            $item = $this->pageSerializer->serializeSummary($translation, $locale);
+            if ([] === $types || in_array($item['type'], $types, true)) {
+                $children[] = [$translation, $item];
+            }
+        }
+
+        if ('weight' !== $sortField) {
+            // the titles by the rules of the language (á after a, not after z); without intl: case insensitive
+            $collator = 'title' === $sortField && class_exists(Collator::class) ? new Collator($locale) : null;
+            $compare = null === $collator
+                ? static fn (mixed $a, mixed $b): int => is_string($a) && is_string($b) ? strcasecmp($a, $b) : $a <=> $b
+                : static fn (mixed $a, mixed $b): int => (int) $collator->compare((string) $a, (string) $b);
+
+            // stable: equal values stay in the order of the tree
+            usort($children, static fn (array $a, array $b): int => $compare($a[1][$sortField], $b[1][$sortField]));
+        }
+        if ($descending) {
+            $children = array_reverse($children);
+        }
+
+        $items = [];
+        foreach (array_slice($children, $offset, $limit) as [$translation, $item]) {
+            $page = in_array('page', $expand, true) ? $translation->getPublicNodeVersion()?->getRef($this->em) : null;
+            $items[] = null === $page ? $item : $this->pageSerializer->serializeSummary($translation, $locale, $page);
+        }
+
+        return $this->respond($request, [
+            'locale' => $locale,
+            'parent' => $id,
+            'total' => count($children),
+            'limit' => $limit,
+            'offset' => $offset,
+            'items' => $items,
+        ]);
+    }
+
+    private function intParameter(Request $request, string $name, int $default, int $min, int $max): int
+    {
+        if (!$request->query->has($name)) {
+            return $default;
+        }
+
+        $value = filter_var($request->query->get($name), FILTER_VALIDATE_INT);
+        if (false === $value || $value < $min || $value > $max) {
+            throw new BadRequestHttpException(sprintf('Invalid %s: it must be an integer between %d and %d', $name, $min, $max));
+        }
+
+        return $value;
     }
 
     /**

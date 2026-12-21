@@ -1,0 +1,33 @@
+{
+    "items": [
+        {
+            "created": "2026-01-02T00:00:00+00:00",
+            "id": 2,
+            "locale": "hu",
+            "page": {
+                "summary": "Summary of First"
+            },
+            "title": "First",
+            "type": "content_page",
+            "updated": "2026-01-02T00:00:00+00:00",
+            "url": "s/2"
+        },
+        {
+            "created": "2026-01-03T00:00:00+00:00",
+            "id": 3,
+            "locale": "hu",
+            "page": {
+                "summary": "Summary of Second"
+            },
+            "title": "Second",
+            "type": "content_page",
+            "updated": "2026-02-01T00:00:00+00:00",
+            "url": "s/3"
+        }
+    ],
+    "limit": 10,
+    "locale": "hu",
+    "offset": 0,
+    "parent": 1,
+    "total": 2
+}

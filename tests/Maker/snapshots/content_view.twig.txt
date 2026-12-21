@@ -1,0 +1,7 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ page.pageTitle ?: get_node_translation_for(page).title }}{% endblock %}
+
+{% block body %}
+    {{ render_pagetemplate(page) }}
+{% endblock %}

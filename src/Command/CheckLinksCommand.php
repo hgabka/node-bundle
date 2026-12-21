@@ -3,6 +3,7 @@
 namespace Hgabka\NodeBundle\Command;
 
 use Hgabka\NodeBundle\LinkCheck\BrokenLinkFinder;
+use Hgabka\UtilsBundle\Attribute\AsCronJob;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -11,6 +12,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(name: 'hgabka:links:check', description: 'Lists the broken links of the content')]
+#[AsCronJob(schedule: '30 3 * * *', description: 'hg_node.cron.check_links')]
+#[AsCronJob(schedule: '0 4 * * 0', options: '--external', name: 'hgabka:links:check --external', timeout: 7200, requires: 'Symfony\\Component\\HttpClient\\HttpClient', description: 'hg_node.cron.check_links_external')]
 class CheckLinksCommand extends Command
 {
     public function __construct(private readonly BrokenLinkFinder $finder)

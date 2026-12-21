@@ -59,7 +59,7 @@ class PageSerializerTest extends TestCase
         $this->assertSame(['en' => 'about', 'hu' => 'rolunk'], $data['translations']);
         $this->assertNull($data['seo']);
         $this->assertEquals((object) [], $data['parts'], 'a page without pageparts has an empty (object) parts');
-        $this->assertSame([], $data['page']);
+        $this->assertEquals((object) [], $data['page'], 'a page without normalizer has an empty (object) page');
     }
 
     public function testHomepageUrlIsEmptyAndSlashesAreTrimmed(): void

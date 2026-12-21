@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Entity\Pages;
+
+use App\Form\Pages\SectionPageAdminType;
+use Doctrine\ORM\Mapping as ORM;
+use Hgabka\NodeBundle\Entity\AbstractFolderPage;
+
+#[ORM\Entity]
+#[ORM\Table(name: 'app_section_pages')]
+class SectionPage extends AbstractFolderPage
+{
+    public function getDefaultAdminType(): string
+    {
+        return SectionPageAdminType::class;
+    }
+
+    /**
+     * @return array<array<string, mixed>>
+     */
+    public function getPossibleChildTypes(): array
+    {
+        return [];
+    }
+}
