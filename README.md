@@ -572,3 +572,7 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 
 - Új: `make:hgabka:page` (MakerBundle): új oldaltípus váza (entitás, admin űrlap, sablonok, `content` fajtánál oldalsablon-konfiguráció). Lásd fent. Követelmény: `hgabka/pagepart-bundle` ^8.12.0 (a mezők kezelése és a kódgenerálás közös része ott van).
 - Új: `hgabka:demo:load` és `hgabka:demo:clean`: demo (teszt) tartalom a projekt saját oldaltípusaiból és pagepartjaiból, és annak teljes, nyomtalan törlése. Lásd fent. A mezők kitöltése (`Demo\ValueGenerator`), a tervezés és az építés (`Demo\DemoGenerator`, a `PageCreatorService` és a `PagePartCreatorService`-szel), a képek (`Demo\DemoMedia`) és a törlés (`Demo\DemoPurger`) külön osztály.
+
+## 8.19.0 (kiadatlan)
+
+- Új: `hgabka:nodes:cron` (óránként, `0 * * * *`) és `hgabka:links:check` (éjjel 03:30, és külön heti `--external` futás vasárnap 04:00, csak ha van `symfony/http-client`) `#[AsCronJob]` jelölést kapott: a `hgabka/cron-bundle` ezzel az ütemezéssel futtatja őket, a projekt a konfigurációban felülírhatja vagy kikapcsolhatja. A cron-bundle nélkül a jelölés nem csinál semmit. Figyelem: az időzített publikálás időpontját a szerkesztő `hgabka_node.publish_later_stepping` lépésekben (alapból 15 perc) választja, az óránkénti futással egy oldal akár egy órát is késhet. Pontos időzítéshez futtasd negyedóránként (`*/15 * * * *`), vagy állítsd a lépést 60-ra. Követelmény: `hgabka/utils-bundle` ^8.15.0.
