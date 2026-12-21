@@ -145,6 +145,44 @@ A mezők megadása és kikérdezése ugyanaz, mint a `make:hgabka:pagepart` para
 
 Meglévő fájlt nem ír felül, és meglévő osztályhoz sem nyúl. Egyetlen kézi lépés marad: az új típust fel kell venni annak az oldalnak a `getPossibleChildTypes()`-ébe, amely alatt létrehozható (a maker kiírja a beteendő sort, `--parent`-tel azt is, melyik fájlba), és a migráció (`make:migration`). A pagepart-hoz lásd a pagepart-bundle `make:hgabka:pagepart` parancsát.
 
+## Demo tartalom: `hgabka:demo:load` és `hgabka:demo:clean`
+
+A projekt saját oldaltípusaiból mintatartalmat készít teszteléshez és bemutatóhoz: oldalakat minden nyelven, kitöltött mezőkkel, pagepartokkal a régióikban és képekkel. A projekt-specifikus, kézzel írt seed parancsokat nem váltja ki, de egy új projekten azonnal látszik vele, hogyan néz ki egy típus kitöltve.
+
+```bash
+bin/console hgabka:demo:load --list                          # a projekt oldaltípusai és hogy mi lehet alattuk
+bin/console hgabka:demo:load --pages="App\Entity\Pages\ContentPage:10" --dry-run
+bin/console hgabka:demo:load --pages="App\Entity\Pages\ContentPage:10,App\Entity\Pages\NewsPage:5" --parent=news --seed=42
+bin/console hgabka:demo:clean --run=<a futás neve>           # vagy az összes demo tartalom: kapcsoló nélkül
+```
+
+| Kapcsoló | Jelentés |
+| --- | --- |
+| `--pages` | az oldaltípusok és darabszámuk: `Osztály:db,Osztály:db` (db nélkül 1) |
+| `--parent` | az oldal id-ja vagy belső neve, amely alá kerülnek (alapból a `homepage`). A szülő `getPossibleChildTypes()`-ét ellenőrzi |
+| `--locales` | a nyelvek (alapból minden engedélyezett) |
+| `--parts` | hány pagepart kerül egy régióba: `2` vagy `1-3` (alapból `1-3`) |
+| `--seed` | ugyanaz a seed ugyanazt a tartalmat adja (a címek, a mezők, a pagepartok típusa és száma) |
+| `--run` | a futás neve (alapból dátum és véletlen rész); a `clean --run` ezt törli |
+| `--offline` | az oldalak offline maradnak |
+| `--creator` | a létrehozó felhasználó neve (alapból `admin`) |
+| `--ignore-child-types` | nem ellenőrzi, hogy a szülő engedi-e a típust |
+| `--no-media` | nincs kép a média-mezőkben |
+| `--dry-run` | kiírja, mit készítene, nem ír |
+| `--force` | prod környezetben is fusson (alapból elutasítja) |
+
+**Hogyan tölti ki a mezőket.** A Doctrine-mapping típusából és a mező nevéből: a `title`/`name` néhány szó, az `email` cím, az `url`/`link` útvonal, a `phone` telefonszám, a `body`/`content`/`html` mezők HTML, a többi `text` sima szöveg, a számok, dátumok, logikai és enum mezők értelmes értéket kapnak. A `json`, tömb és egyéb egyedi típusokat nem találja ki. A `Media` kapcsolatokhoz kép kerül (lásd lent), más entitásra mutató kapcsolathoz egy már meglévő rekord (ha van), a gyűjtemények üresek maradnak. A bundle alaposztályainak mezőit (`title`, `pageTitle`, ...) a generátor állítja be, nem a véletlen. A nyelvenként más a szöveg (magyar és angol szólista, más nyelvnél angol).
+
+**A pageparts.** Az oldal `getPagePartAdminConfigurations()` régióihoz tartozó konfigurációból veszi, melyik pagepart típus kerülhet oda, és véletlenszerűen választ.
+
+**Képek.** A média-mezőkhöz a `demo-media` nevű média mappába (az `imageroot` alá) 3 egyszerű, GD-vel rajzolt képet készít (nincs letöltés), és ezeket használja újra; ha nincs GD, a média-mezők üresek maradnak.
+
+**Jelölés és törlés.** Az oldalak belső neve `demo-<futás>-<sorszám>`. A `hgabka:demo:clean` pontosan az ilyen belső nevű oldalakat (és az alattuk lévőket, akkor is, ha azokat másik futás tette ide) törli. Nem „töröltnek jelöli”, ahogy az admin, hanem valóban eltávolítja, a CMS táblái között ugyanis nincs kaszkád: a pageparts és hivatkozásaik, az oldalsablon-beállítás, a SEO, a verziók, a fordítások, a zárak, az ACL és a node-ok kerülnek sorra, a levelektől a gyökér felé, egy tranzakcióban. Kapcsoló nélkül a demo képeket (fájl, sor, fordítás) és a `demo-media` mappát is törli, így az adatbázis és a feltöltött fájlok pontosan úgy maradnak, ahogy a demo előtt voltak (a médiafa sorrendje is). `--run`-nál a képek maradnak, a következő futás újra használja őket.
+
+**Mire jó.** Kipróbálni, hogyan néz ki egy új oldaltípus vagy pagepart; valósághű adat a smoke teszteknek és a headless API szerződés-tesztjeihez; teljesítmény-mérés (`--pages=...:500`).
+
+**Amit nem csinál.** A pagepartok gyűjtemény-mezői (pl. egy lista elemei) üresek maradnak; a kötelező, más entitásra mutató kapcsolat nélkül, ha nincs mire mutatnia, az adatbázis hibát adhat: ilyenkor a futás megáll, és a `hgabka:demo:clean` eltávolítja, ami addig elkészült. Prodban nem fut `--force` nélkül.
+
 ## Saját fülek az oldalszerkesztőben
 
 Egy oldaltípus a `PageTabInterface` megvalósításával saját füleket kaphat a node szerkesztőben, például ha az oldalnak sok saját mezője van, és nem akarod mindet a „Tartalom” fülre tenni. Konfiguráció és szolgáltatás-regisztráció nem kell.
@@ -533,3 +571,4 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 ## 8.18.0 (kiadatlan)
 
 - Új: `make:hgabka:page` (MakerBundle): új oldaltípus váza (entitás, admin űrlap, sablonok, `content` fajtánál oldalsablon-konfiguráció). Lásd fent. Követelmény: `hgabka/pagepart-bundle` ^8.12.0 (a mezők kezelése és a kódgenerálás közös része ott van).
+- Új: `hgabka:demo:load` és `hgabka:demo:clean`: demo (teszt) tartalom a projekt saját oldaltípusaiból és pagepartjaiból, és annak teljes, nyomtalan törlése. Lásd fent. A mezők kitöltése (`Demo\ValueGenerator`), a tervezés és az építés (`Demo\DemoGenerator`, a `PageCreatorService` és a `PagePartCreatorService`-szel), a képek (`Demo\DemoMedia`) és a törlés (`Demo\DemoPurger`) külön osztály.

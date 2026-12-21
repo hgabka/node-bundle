@@ -355,6 +355,32 @@ services:
             - '@cache.app'
             - '%hgabka_node.link_check_ignored_entities%'
 
+    # demo content: hgabka:demo:load / hgabka:demo:clean
+    Hgabka\NodeBundle\Demo\DemoMedia:
+        autowire: true
+
+    Hgabka\NodeBundle\Demo\DemoGenerator:
+        autowire: true
+        arguments:
+            $pagePartConfiguration: '@Hgabka\PagePartBundle\PagePartConfigurationReader\PagePartConfigurationReader'
+
+    Hgabka\NodeBundle\Demo\DemoPurger:
+        autowire: true
+        arguments:
+            $aclProvider: '@security.acl.provider'
+
+    Hgabka\NodeBundle\Command\DemoLoadCommand:
+        autowire: true
+        autoconfigure: true
+        arguments:
+            $environment: '%kernel.environment%'
+
+    Hgabka\NodeBundle\Command\DemoCleanCommand:
+        autowire: true
+        autoconfigure: true
+        arguments:
+            $environment: '%kernel.environment%'
+
     Hgabka\NodeBundle\Command\CheckLinksCommand:
         autowire: true
         autoconfigure: true
