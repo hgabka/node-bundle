@@ -1,0 +1,43 @@
+{
+    "id": 7,
+    "locale": "hu",
+    "page": {
+        "summary": "Summary of About"
+    },
+    "parts": {
+        "main": [
+            {
+                "content": "<p>Hi</p>",
+                "id": 1,
+                "type": "text"
+            }
+        ]
+    },
+    "seo": {
+        "author": null,
+        "description": "Description",
+        "og": {
+            "description": null,
+            "image": null,
+            "title": "OG",
+            "type": null,
+            "url": null
+        },
+        "robots": "index,follow",
+        "title": "Title",
+        "twitter": {
+            "creator": null,
+            "description": null,
+            "image": null,
+            "site": null,
+            "title": null
+        }
+    },
+    "title": "About",
+    "translations": {
+        "en": "about",
+        "hu": "s/7"
+    },
+    "type": "page_parts_page",
+    "url": "s/7"
+}

@@ -15,6 +15,8 @@ use ReflectionClass;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
+use const DATE_ATOM;
+
 /**
  * Builds the headless API representation of a page:
  * {type, locale, id, title, url, translations, page, seo, parts}, where parts is keyed by pagepart context.
@@ -60,7 +62,7 @@ readonly class PageSerializer
             $data = $event->getData();
         }
 
-        return $data;
+        return $this->emptyPageAsObject($data);
     }
 
     /**
@@ -76,9 +78,62 @@ readonly class PageSerializer
      */
     public function getType(HasNodeInterface $page): string
     {
-        $name = new ReflectionClass($page)->getShortName();
+        return $this->getTypeForClass($page::class);
+    }
+
+    /**
+     * The type of the pages of a class (the "refEntityName" of a node), without loading a page.
+     *
+     * @param class-string $class
+     */
+    public function getTypeForClass(string $class): string
+    {
+        $name = new ReflectionClass($class)->getShortName();
 
         return strtolower((string) preg_replace('/(?<!^)[A-Z]/', '_$0', $name));
+    }
+
+    /**
+     * The short form of a page for lists: {id, type, locale, title, url, created, updated}, and the type specific
+     * "page" key when the page itself is given.
+     *
+     * @return array<string, mixed>
+     */
+    public function serializeSummary(NodeTranslation $nodeTranslation, string $locale, ?HasNodeInterface $page = null): array
+    {
+        $class = $nodeTranslation->getNode()->getRefEntityName();
+
+        $data = [
+            'id' => $nodeTranslation->getNode()->getId(),
+            'type' => null !== $class && class_exists($class) ? $this->getTypeForClass($class) : null,
+            'locale' => $locale,
+            'title' => $nodeTranslation->getTitle(),
+            'url' => $this->normalizeUrl($nodeTranslation->getUrl()),
+            'created' => $nodeTranslation->getCreated()?->format(DATE_ATOM),
+            'updated' => $nodeTranslation->getUpdated()?->format(DATE_ATOM),
+        ];
+
+        if (null !== $page) {
+            $data['page'] = $this->normalizePage($page, $nodeTranslation, $locale);
+        }
+
+        return $this->emptyPageAsObject($data);
+    }
+
+    /**
+     * An empty "page" is {} in the JSON, like "parts" (and not [], which is an array for a frontend).
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array<string, mixed>
+     */
+    private function emptyPageAsObject(array $data): array
+    {
+        if (isset($data['page']) && [] === $data['page']) {
+            $data['page'] = (object) [];
+        }
+
+        return $data;
     }
 
     /**

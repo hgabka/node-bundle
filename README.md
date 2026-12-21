@@ -284,12 +284,35 @@ hgabka_node_api:
 | `GET /pages/{locale}/{slug}` | `{type, locale, id, title, url, translations, page, seo, parts}` (üres slug = főoldal) |
 | `GET /menu/{locale}` | a látható oldalfa |
 | `GET /nodes` | minden engedélyezett nyelv minden online oldala (`generateStaticParams()`, sitemap) |
+| `GET /nodes/{id}/children/{locale}` | egy oldal látható, online gyerekoldalai: szűrhető, rendezhető, lapozható lista |
 
 Csak az online, nem törölt oldalak jönnek vissza, amelyeket a névtelen felhasználó megtekinthet (VIEW). A nem engedélyezett nyelv, az ismeretlen
 slug és az offline oldal JSON 404. A válaszok publikusak, sütimentesek és ETag-gel validálhatók (`hgabka_node.api.cache_max_age`,
 alapértelmezetten 300 mp). A kérés nyelve az URL nyelvére áll be. A `parts` a pagepart-bundle `PagePartSerializer`-éből jön; az oldaltípus-specifikus
 mezőket a `page` kulcsba egy `PageNormalizerInterface` (autoconfigure, `hgabka_node.page_normalizer` tag) teszi, a teljes választ pedig a
 `PageNormalizeEvent` módosíthatja.
+
+### Gyerekoldalak listája
+
+A `GET /nodes/{id}/children/{locale}` az `id` oldal online, a névtelen felhasználó által megtekinthető gyerekeit adja, pl. egy hírlista cikkeit: `{locale, parent, total, limit, offset, items}`. Egy elem: `{id, type, locale, title, url, created, updated}`. Hiányzó, törölt, offline vagy nem látható szülő, illetve nem engedélyezett nyelv 404.
+
+| Paraméter | Jelentés |
+| --- | --- |
+| `type` | oldaltípus(ok) vesszővel, pl. `news_page,event_page` (a típus a `page` osztály neve snake_case-ben, mint a `/pages` válaszban) |
+| `sort` | `weight` (az oldalfa sorrendje, alapérték), `title`, `created`, `updated`; `-` előtaggal fordított, pl. `-created` |
+| `limit` | 1–100, alapértelmezetten 20 |
+| `offset` | hanyadik elemtől, alapértelmezetten 0 |
+| `expand=page` | minden elemhez hozzáadja az oldaltípus-specifikus `page` kulcsot (a `PageNormalizerInterface` kimenetét), pl. összefoglalót és képet a listához |
+
+Érvénytelen paraméter JSON 400. A `title` szerinti rendezés az `intl` kiterjesztéssel a nyelv szabályai szerint történik (a magyar „Á” az „A” mellett, nem a „Z” után); nélküle kis- és nagybetűre érzéketlen bájtsorrend. A `total` a szűrés után, a lapozás előtti darabszám. A lista a hozzáférést és az online állapotot PHP-ban szűri, ezért az offset-alapú lapozás a több száz gyerekű oldalakig javasolt.
+
+### Szerződés-teszt
+
+Az API JSON-ja szerződés a frontendekkel: a `tests/Api/ApiContractTest.php` a válaszokat (`locales`, `page`, `children`, hiba) a `tests/Api/snapshots/*.json` fájlokkal veti össze (a kulcsok sorrendje nem számít, az értékek típusa igen). Ha a teszt elbukik, az API alakja változott. Új mező hozzáadása rendben van, mező törlése vagy átnevezése törés (új API verzió kell). Szándékos változás után a fájlokat újra kell generálni és a változással együtt commitolni:
+
+```bash
+UPDATE_SNAPSHOTS=1 vendor/bin/phpunit tests/Api/ApiContractTest.php
+```
 
 ### Előnézet a headless frontendhez
 
@@ -475,3 +498,10 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 ## 8.16.1
 
 - A „Törött linkek”, a „Tartalom-ellenőrzés” és a „Megosztható előnézeti link” oldal a projekt admin sablonját használja (nyelvválasztó, fejléc, böngészőfül), nem a Sonata alapértelmezettjét.
+
+## 8.17.0 (kiadatlan)
+
+- Új: `GET /nodes/{id}/children/{locale}`, a headless API gyerekoldal-listája (`type`, `sort`, `limit`, `offset`, `expand=page`).
+- Új: `PageSerializer::serializeSummary()` és `getTypeForClass()` (az oldal típusa betöltés nélkül, a node `refEntityName`-jéből).
+- Új: szerződés-teszt a headless API válaszaira (`tests/Api/snapshots`).
+- Javítás (nem visszafelé kompatibilis a JSON-ban): az üres `page` kulcs `{}` (korábban `[]`), mint a `parts`; a frontend így mindig objektumot kap.
