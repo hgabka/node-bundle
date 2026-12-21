@@ -499,7 +499,7 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 
 - A „Törött linkek”, a „Tartalom-ellenőrzés” és a „Megosztható előnézeti link” oldal a projekt admin sablonját használja (nyelvválasztó, fejléc, böngészőfül), nem a Sonata alapértelmezettjét.
 
-## 8.17.0 (kiadatlan)
+## 8.17.0
 
 - Új: `GET /nodes/{id}/children/{locale}`, a headless API gyerekoldal-listája (`type`, `sort`, `limit`, `offset`, `expand=page`).
 - Új: `PageSerializer::serializeSummary()` és `getTypeForClass()` (az oldal típusa betöltés nélkül, a node `refEntityName`-jéből).
