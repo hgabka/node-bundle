@@ -304,7 +304,7 @@ A `GET /nodes/{id}/children/{locale}` az `id` oldal online, a névtelen felhaszn
 | `offset` | hanyadik elemtől, alapértelmezetten 0 |
 | `expand=page` | minden elemhez hozzáadja az oldaltípus-specifikus `page` kulcsot (a `PageNormalizerInterface` kimenetét), pl. összefoglalót és képet a listához |
 
-Érvénytelen paraméter JSON 400. A `title` szerinti rendezés az `intl` kiterjesztéssel a nyelv szabályai szerint történik (a magyar „Á” az „A” mellett, nem a „Z” után); nélküle kis- és nagybetűre érzéketlen bájtsorrend. A `total` a szűrés után, a lapozás előtti darabszám. A lista a hozzáférést és az online állapotot PHP-ban szűri, ezért az offset-alapú lapozás a több száz gyerekű oldalakig javasolt.
+A legfelső szintű oldalak a főoldal gyerekei: a főoldal `id`-ját a `GET /pages/{locale}/` (üres slug) adja, így a frontendnek nem kell előre ismernie. Érvénytelen paraméter JSON 400. A `title` szerinti rendezés az `intl` kiterjesztéssel a nyelv szabályai szerint történik (a magyar „Á” az „A” mellett, nem a „Z” után); nélküle kis- és nagybetűre érzéketlen bájtsorrend. A `total` a szűrés után, a lapozás előtti darabszám. A lista a hozzáférést és az online állapotot PHP-ban szűri, ezért az offset-alapú lapozás a több száz gyerekű oldalakig javasolt.
 
 ### Szerződés-teszt
 
