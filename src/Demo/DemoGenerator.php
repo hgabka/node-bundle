@@ -3,7 +3,6 @@
 namespace Hgabka\NodeBundle\Demo;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Mapping\ClassMetadata;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\Node;
@@ -16,6 +15,10 @@ use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use InvalidArgumentException;
 use ReflectionClass;
 use Throwable;
+
+use function count;
+use function in_array;
+use function is_string;
 
 /**
  * Makes demo (test) content: pages of the types of the project with sample content in every language, and
@@ -61,7 +64,7 @@ class DemoGenerator
         $number = 0;
         foreach ($options->pages as ['class' => $class, 'count' => $count]) {
             $this->assertPageClass($class);
-            if (null !== $allowed && !\in_array($class, $allowed, true)) {
+            if (null !== $allowed && !in_array($class, $allowed, true)) {
                 throw new DemoException(sprintf('"%s" cannot be under the page "%s" (it allows: %s). Another --parent, or --ignore-child-types.', $class, $parent->getInternalName() ?? '#' . $parent->getId(), [] === $allowed ? 'nothing' : implode(', ', $allowed)));
             }
 
@@ -99,7 +102,7 @@ class DemoGenerator
                 }
                 if (null === $images) {
                     $images = $this->demoMedia->images(3);
-                    $report->add('images', \count($images));
+                    $report->add('images', count($images));
                 }
 
                 return [] === $images ? null : $plan->lorem->pick($images);
@@ -118,7 +121,7 @@ class DemoGenerator
         foreach ($plan->pages as $planned) {
             $node = $this->createPage($plan, $planned, $values);
             $report->add('pages');
-            $report->add('translations', \count($options->locales));
+            $report->add('translations', count($options->locales));
 
             foreach ($options->locales as $locale) {
                 $report->add('pageparts', $this->fillPageParts($node, $locale, $plan, $values));
@@ -145,7 +148,7 @@ class DemoGenerator
         foreach ($options->locales as $locale) {
             $translations[] = [
                 'language' => $locale,
-                'callback' => function (HasNodeInterface $page, $translation, $seo) use ($values, $metadata, $locale, $planned, $plan): void {
+                'callback' => static function (HasNodeInterface $page, $translation, $seo) use ($values, $metadata, $locale, $planned, $plan): void {
                     $values->fill($page, $metadata, $locale);
                     $title = $planned->titles[$locale];
                     $translation->setTitle($title);
@@ -182,7 +185,7 @@ class DemoGenerator
             $context = $configurator->getContext();
             $types = array_values(array_filter(
                 array_column($configurator->getPossiblePagePartTypes() ?? [], 'class'),
-                static fn (mixed $class): bool => \is_string($class) && class_exists($class) && is_a($class, PagePartInterface::class, true) && (new ReflectionClass($class))->isInstantiable()
+                static fn (mixed $class): bool => is_string($class) && class_exists($class) && is_a($class, PagePartInterface::class, true) && (new ReflectionClass($class))->isInstantiable()
             ));
             if (null === $context || [] === $types) {
                 continue;
@@ -229,7 +232,7 @@ class DemoGenerator
 
         $classes = [];
         foreach ($page->getPossibleChildTypes() as $type) {
-            if (isset($type['class']) && \is_string($type['class'])) {
+            if (isset($type['class']) && is_string($type['class'])) {
                 $classes[] = ltrim($type['class'], '\\');
             }
         }

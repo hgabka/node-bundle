@@ -9,6 +9,8 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\FieldMapping;
 use Hgabka\MediaBundle\Entity\Media;
 
+use function in_array;
+
 /**
  * Fills the fields of an entity (a page or a pagepart) with sample values, by the type and the name of the field
  * as the mapping tells them: the title of a page is a few words, an "email" is an address, a "body" is html.
@@ -28,8 +30,8 @@ final class ValueGenerator
     ];
 
     /**
-     * @param null|callable(): ?Media                $media  gives a media for the fields that point to one
-     * @param null|callable(class-string): ?object   $entity gives an existing entity for the other relations
+     * @param null|callable(): ?Media              $media  gives a media for the fields that point to one
+     * @param null|callable(class-string): ?object $entity gives an existing entity for the other relations
      */
     public function __construct(
         private readonly Lorem $lorem,
@@ -49,7 +51,7 @@ final class ValueGenerator
         $filled = [];
 
         foreach ($metadata->fieldMappings as $name => $mapping) {
-            if (\in_array($name, $skip, true) || $this->isLeftAlone($mapping, $metadata)) {
+            if (in_array($name, $skip, true) || $this->isLeftAlone($mapping, $metadata)) {
                 continue;
             }
 
@@ -61,7 +63,7 @@ final class ValueGenerator
         }
 
         foreach ($metadata->associationMappings as $name => $mapping) {
-            if (\in_array($name, $skip, true) || !$metadata->isSingleValuedAssociation($name) || self::isBase($metadata, $name)) {
+            if (in_array($name, $skip, true) || !$metadata->isSingleValuedAssociation($name) || self::isBase($metadata, $name)) {
                 continue;
             }
 
@@ -100,7 +102,7 @@ final class ValueGenerator
     {
         $declaring = $metadata->getReflectionProperty($field)?->getDeclaringClass()->getName();
 
-        return null !== $declaring && \in_array($declaring, self::BASES, true);
+        return null !== $declaring && in_array($declaring, self::BASES, true);
     }
 
     private function valueFor(FieldMapping $mapping, string $locale): mixed
@@ -114,9 +116,9 @@ final class ValueGenerator
         $name = strtolower($mapping->fieldName);
 
         return match (true) {
-            \in_array($mapping->type, ['string', 'ascii_string'], true) => $this->string($name, $locale, $mapping->length ?? 255),
-            \in_array($mapping->type, ['text'], true) => $this->text($name, $locale),
-            \in_array($mapping->type, ['integer', 'smallint', 'bigint'], true) => $this->integer($name, $mapping->type),
+            in_array($mapping->type, ['string', 'ascii_string'], true) => $this->string($name, $locale, $mapping->length ?? 255),
+            in_array($mapping->type, ['text'], true) => $this->text($name, $locale),
+            in_array($mapping->type, ['integer', 'smallint', 'bigint'], true) => $this->integer($name, $mapping->type),
             'boolean' === $mapping->type => $this->lorem->bool(),
             'float' === $mapping->type => $this->lorem->int(100, 99999) / 100,
             'decimal' === $mapping->type => $this->decimal($mapping),

@@ -17,6 +17,8 @@ use Symfony\Component\Security\Acl\Domain\ObjectIdentity;
 use Symfony\Component\Security\Acl\Exception\AclNotFoundException;
 use Symfony\Component\Security\Acl\Model\MutableAclProviderInterface;
 
+use function count;
+
 /**
  * Removes the demo content of DemoGenerator: the pages with the internal name "demo-..." and everything that belongs
  * to them. It really removes (not "deleted" as the admin does), so the database is as it was before the demo.
@@ -44,7 +46,7 @@ class DemoPurger
         $report = new DemoReport();
         $nodes = $this->nodes($runId);
 
-        $report->add('nodes', \count($nodes));
+        $report->add('nodes', count($nodes));
         if ([] !== $nodes) {
             $dryRun ? $this->count($nodes, $report) : $this->em->wrapInTransaction(function () use ($nodes, $report): void {
                 $this->remove($nodes, $report);
@@ -72,7 +74,7 @@ class DemoPurger
             ->getQuery()->getResult();
 
         $all = [];
-        $collect = function (Node $node, int $depth) use (&$all, &$collect): void {
+        $collect = static function (Node $node, int $depth) use (&$all, &$collect): void {
             $all[$node->getId()] = [$node, $depth];
             foreach ($node->getChildren() as $child) {
                 $collect($child, $depth + 1);
@@ -101,7 +103,7 @@ class DemoPurger
                     $page = $version->getRef($this->em);
                     if ($page instanceof HasNodeInterface) {
                         $report->add('pages');
-                        $report->add('pageparts', \count($this->pagePartRefs($page)));
+                        $report->add('pageparts', count($this->pagePartRefs($page)));
                     }
                 }
             }
@@ -156,7 +158,7 @@ class DemoPurger
             $this->em->remove($version);
         }
         $this->em->flush();
-        $report->add('versions', \count($versions));
+        $report->add('versions', count($versions));
 
         foreach ($translations as $translation) {
             $this->em->remove($translation);
@@ -165,8 +167,8 @@ class DemoPurger
             $this->em->remove($page);
         }
         $this->em->flush();
-        $report->add('translations', \count($translations));
-        $report->add('pages', \count($pages));
+        $report->add('translations', count($translations));
+        $report->add('pages', count($pages));
 
         // the nodes from the leaves up, a level at a time (a node is held by the one above it)
         foreach ($nodes as $node) {

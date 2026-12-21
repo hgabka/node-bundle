@@ -11,7 +11,7 @@ final readonly class PlannedPage
 {
     /**
      * @param class-string<HasNodeInterface> $class
-     * @param array<string,string> $titles locale => title
+     * @param array<string,string>           $titles locale => title
      */
     public function __construct(
         public string $class,

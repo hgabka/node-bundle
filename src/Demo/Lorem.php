@@ -5,6 +5,8 @@ namespace Hgabka\NodeBundle\Demo;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
 
+use function count;
+
 /**
  * Sample texts and numbers for the demo content. The same seed gives the same content every time, so a demo (and a
  * test made on it) can be repeated.
@@ -42,7 +44,7 @@ final class Lorem
      */
     public function pick(array $items): mixed
     {
-        return $items[$this->random->getInt(0, \count($items) - 1)];
+        return $items[$this->random->getInt(0, count($items) - 1)];
     }
 
     public function words(int $count, string $locale = 'en'): string

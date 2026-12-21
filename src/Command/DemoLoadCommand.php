@@ -16,6 +16,9 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+use function count;
+use function is_string;
+
 /**
  * hgabka:demo:load --pages="App\Entity\Pages\ContentPage:10,App\Entity\Pages\NewsPage:5" --parent=homepage
  */
@@ -35,14 +38,14 @@ class DemoLoadCommand extends Command
     {
         $this
             ->setHelp(<<<'HELP'
-Makes pages of the types of the project, in every language, with sample values in their fields and pageparts in their
-regions, under a page of the tree. The pages are marked ("demo-<run>-<number>" internal name), so
-<info>hgabka:demo:clean</info> removes exactly these and nothing else. The same <info>--seed</info> gives the same content.
+                Makes pages of the types of the project, in every language, with sample values in their fields and pageparts in their
+                regions, under a page of the tree. The pages are marked ("demo-<run>-<number>" internal name), so
+                <info>hgabka:demo:clean</info> removes exactly these and nothing else. The same <info>--seed</info> gives the same content.
 
-  <info>bin/console hgabka:demo:load --list</info>                                   the page types of the project
-  <info>bin/console hgabka:demo:load --pages="App\Entity\Pages\ContentPage:10" --dry-run</info>
-  <info>bin/console hgabka:demo:load --pages="App\Entity\Pages\ContentPage:10,App\Entity\Pages\NewsPage:5" --seed=42</info>
-HELP)
+                  <info>bin/console hgabka:demo:load --list</info>                                   the page types of the project
+                  <info>bin/console hgabka:demo:load --pages="App\Entity\Pages\ContentPage:10" --dry-run</info>
+                  <info>bin/console hgabka:demo:load --pages="App\Entity\Pages\ContentPage:10,App\Entity\Pages\NewsPage:5" --seed=42</info>
+                HELP)
             ->addOption('list', null, InputOption::VALUE_NONE, 'List the page types of the project and stop')
             ->addOption('pages', 'p', InputOption::VALUE_REQUIRED, 'The page types and how many of each: Class:count,Class:count')
             ->addOption('parent', null, InputOption::VALUE_REQUIRED, 'The id or the internal name of the page they go under', 'homepage')
@@ -90,7 +93,7 @@ HELP)
                 return Command::SUCCESS;
             }
 
-            if ($input->isInteractive() && !$io->confirm(sprintf('Make these %d pages in %s?', \count($plan->pages), implode(', ', $options->locales)), true)) {
+            if ($input->isInteractive() && !$io->confirm(sprintf('Make these %d pages in %s?', count($plan->pages), implode(', ', $options->locales)), true)) {
                 return Command::SUCCESS;
             }
 
@@ -118,7 +121,7 @@ HELP)
     private function options(InputInterface $input): DemoOptions
     {
         $pages = $input->getOption('pages');
-        if (!\is_string($pages) || '' === trim($pages)) {
+        if (!is_string($pages) || '' === trim($pages)) {
             throw new DemoException('Which pages? --pages="App\Entity\Pages\ContentPage:5" (the types of the project: --list).');
         }
 
@@ -133,8 +136,8 @@ HELP)
 
         return new DemoOptions(
             DemoOptions::parsePages($pages),
-            \is_string($locales) && '' !== $locales ? array_values(array_filter(array_map('trim', explode(',', $locales)))) : $this->utils->getAvailableLocales(),
-            \is_string($input->getOption('run')) && '' !== $input->getOption('run') ? (string) $input->getOption('run') : date('ymd') . '-' . bin2hex(random_bytes(2)),
+            is_string($locales) && '' !== $locales ? array_values(array_filter(array_map('trim', explode(',', $locales)))) : $this->utils->getAvailableLocales(),
+            is_string($input->getOption('run')) && '' !== $input->getOption('run') ? (string) $input->getOption('run') : date('ymd') . '-' . bin2hex(random_bytes(2)),
             ctype_digit($parent) ? (int) $parent : $parent,
             (int) $match[1],
             (int) ($match[2] ?? $match[1]),

@@ -11,9 +11,9 @@ use InvalidArgumentException;
 final readonly class PageSpec
 {
     /**
-     * @param string                $name        the name without the "Page" ending, e.g. "Content", "ProjectList"
+     * @param string                $name           the name without the "Page" ending, e.g. "Content", "ProjectList"
      * @param list<FieldDefinition> $fields
-     * @param string                $tablePrefix the table is "<prefix><snake name>_pages"
+     * @param string                $tablePrefix    the table is "<prefix><snake name>_pages"
      * @param string                $pagePartConfig the pagepart configuration the editor of the page uses (config/pageparts/<name>.yml);
      *                                              it is the name of the region of the page template too
      */

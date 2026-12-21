@@ -26,6 +26,8 @@ use function in_array;
 use function is_string;
 
 use const DATE_ATOM;
+use const FILTER_VALIDATE_INT;
+use const PHP_INT_MAX;
 
 /**
  * Read-only JSON API of the published page tree (for headless frontends).

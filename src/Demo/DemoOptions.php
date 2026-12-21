@@ -9,11 +9,11 @@ final readonly class DemoOptions
 {
     /**
      * @param list<array{class: string, count: int}> $pages    the page types and how many of each
-     * @param null|int|string                         $parent   the id or the internal name of the page they go under (null: the "homepage")
-     * @param list<string>                            $locales  the languages every page is made in
-     * @param int                                     $minParts the number of pageparts in a region, from
-     * @param int                                     $maxParts the number of pageparts in a region, to
-     * @param string                                  $runId    marks the content of one run: it is in the internal name of every page ("demo-<runId>-<n>")
+     * @param null|int|string                        $parent   the id or the internal name of the page they go under (null: the "homepage")
+     * @param list<string>                           $locales  the languages every page is made in
+     * @param int                                    $minParts the number of pageparts in a region, from
+     * @param int                                    $maxParts the number of pageparts in a region, to
+     * @param string                                 $runId    marks the content of one run: it is in the internal name of every page ("demo-<runId>-<n>")
      */
     public function __construct(
         public array $pages,

@@ -5,6 +5,8 @@ namespace Hgabka\NodeBundle\Maker;
 use Hgabka\PagePartBundle\Maker\FieldRenderer;
 use Hgabka\PagePartBundle\Maker\GeneratedFile;
 
+use function strlen;
+
 /**
  * The files of a new page type: the entity, its admin form, its templates and, for a page with pageparts, the page
  * template configuration. It only builds the content (nothing is written here), so it can be tested without a
@@ -66,7 +68,7 @@ final class PageScaffolder
     private function classPath(PageSpec $spec, string $class): string
     {
         // App\Entity\Pages\ContentPage -> src/Entity/Pages/ContentPage.php
-        return $spec->srcDir . '/' . str_replace('\\', '/', substr($class, \strlen($spec->rootNamespace) + 1)) . '.php';
+        return $spec->srcDir . '/' . str_replace('\\', '/', substr($class, strlen($spec->rootNamespace) + 1)) . '.php';
     }
 
     private function entity(PageSpec $spec): string

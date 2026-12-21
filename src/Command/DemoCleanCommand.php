@@ -11,6 +11,8 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+use function is_string;
+
 /**
  * hgabka:demo:clean [--run=<name>]
  */
@@ -46,7 +48,7 @@ class DemoCleanCommand extends Command
         }
 
         $run = $input->getOption('run');
-        $run = \is_string($run) && '' !== $run ? $run : null;
+        $run = is_string($run) && '' !== $run ? $run : null;
 
         try {
             $count = $this->purger->purge($run, true);

@@ -18,6 +18,11 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 
+use function is_string;
+use function strlen;
+
+use const PREG_SPLIT_NO_EMPTY;
+
 /**
  * bin/console make:hgabka:page Product
  *
@@ -152,12 +157,12 @@ final class MakePage extends AbstractMaker
     private function nextSteps(ConsoleStyle $io, PageSpec $spec, string $root, InputInterface $input): void
     {
         $title = $input->getOption('title');
-        $title = \is_string($title) && '' !== $title ? $title : ucfirst(strtolower((string) preg_replace('/(?<=[a-z0-9])([A-Z])/', ' $1', $spec->name)));
+        $title = is_string($title) && '' !== $title ? $title : ucfirst(strtolower((string) preg_replace('/(?<=[a-z0-9])([A-Z])/', ' $1', $spec->name)));
 
         $parent = $input->getOption('parent');
         $where = 'the <fg=yellow>getPossibleChildTypes()</> of the pages it can be under';
-        if (\is_string($parent) && str_starts_with(ltrim($parent, '\\'), $spec->rootNamespace . '\\')) {
-            $where = 'the <fg=yellow>getPossibleChildTypes()</> of <fg=yellow>' . ltrim($parent, '\\') . '</> (src/' . str_replace('\\', '/', substr(ltrim($parent, '\\'), \strlen($spec->rootNamespace) + 1)) . '.php)';
+        if (is_string($parent) && str_starts_with(ltrim($parent, '\\'), $spec->rootNamespace . '\\')) {
+            $where = 'the <fg=yellow>getPossibleChildTypes()</> of <fg=yellow>' . ltrim($parent, '\\') . '</> (src/' . str_replace('\\', '/', substr(ltrim($parent, '\\'), strlen($spec->rootNamespace) + 1)) . '.php)';
         }
 
         $steps = [

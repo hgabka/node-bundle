@@ -11,6 +11,9 @@ use Hgabka\MediaBundle\Repository\FolderRepository;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Throwable;
 
+use function count;
+use function function_exists;
+
 /**
  * The images of the demo content: simple pictures made here (no download), kept in a media folder of their own, so a
  * run reuses what is there and the full clean removes them (the files too).
@@ -30,7 +33,7 @@ class DemoMedia
     /** the pictures are drawn with GD */
     public function isAvailable(): bool
     {
-        return \function_exists('imagecreatetruecolor') && \function_exists('imagepng');
+        return function_exists('imagecreatetruecolor') && function_exists('imagepng');
     }
 
     /**
@@ -46,7 +49,7 @@ class DemoMedia
         $folder = $this->folder();
         $media = array_values($this->existing($folder));
 
-        for ($i = \count($media); $i < $count; ++$i) {
+        for ($i = count($media); $i < $count; ++$i) {
             $media[] = $this->draw($i + 1, $folder);
         }
 
@@ -58,7 +61,7 @@ class DemoMedia
     {
         $folder = $this->findFolder();
 
-        return null === $folder ? 0 : \count($this->em->getRepository(Media::class)->findBy(['folder' => $folder]));
+        return null === $folder ? 0 : count($this->em->getRepository(Media::class)->findBy(['folder' => $folder]));
     }
 
     /**
