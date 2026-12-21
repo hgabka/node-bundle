@@ -568,7 +568,7 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 - Új: szerződés-teszt a headless API válaszaira (`tests/Api/snapshots`).
 - Javítás (nem visszafelé kompatibilis a JSON-ban): az üres `page` kulcs `{}` (korábban `[]`), mint a `parts`; a frontend így mindig objektumot kap.
 
-## 8.18.0 (kiadatlan)
+## 8.18.0
 
 - Új: `make:hgabka:page` (MakerBundle): új oldaltípus váza (entitás, admin űrlap, sablonok, `content` fajtánál oldalsablon-konfiguráció). Lásd fent. Követelmény: `hgabka/pagepart-bundle` ^8.12.0 (a mezők kezelése és a kódgenerálás közös része ott van).
 - Új: `hgabka:demo:load` és `hgabka:demo:clean`: demo (teszt) tartalom a projekt saját oldaltípusaiból és pagepartjaiból, és annak teljes, nyomtalan törlése. Lásd fent. A mezők kitöltése (`Demo\ValueGenerator`), a tervezés és az építés (`Demo\DemoGenerator`, a `PageCreatorService` és a `PagePartCreatorService`-szel), a képek (`Demo\DemoMedia`) és a törlés (`Demo\DemoPurger`) külön osztály.
