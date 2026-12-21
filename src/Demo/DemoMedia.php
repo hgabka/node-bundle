@@ -18,15 +18,15 @@ use function function_exists;
  * The images of the demo content: simple pictures made here (no download), kept in a media folder of their own, so a
  * run reuses what is there and the full clean removes them (the files too).
  */
-class DemoMedia
+readonly class DemoMedia
 {
     public const string FOLDER = 'demo-media';
 
     public function __construct(
-        private readonly EntityManagerInterface $em,
-        private readonly MediaCreatorService $creator,
-        private readonly MediaManager $mediaManager,
-        private readonly HgabkaUtils $utils,
+        private EntityManagerInterface $em,
+        private MediaCreatorService $creator,
+        private MediaManager $mediaManager,
+        private HgabkaUtils $utils,
     ) {
     }
 

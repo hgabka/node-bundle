@@ -8,9 +8,9 @@ use Sonata\AdminBundle\Event\ConfigureMenuEvent;
 /**
  * The checks of the content in the group of the pages.
  */
-class AdminMenuListener
+readonly class AdminMenuListener
 {
-    public function __construct(private readonly NodeAdmin $nodeAdmin)
+    public function __construct(private NodeAdmin $nodeAdmin)
     {
     }
 

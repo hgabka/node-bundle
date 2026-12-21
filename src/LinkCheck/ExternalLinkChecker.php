@@ -11,12 +11,12 @@ use function in_array;
 /**
  * Requests the addresses of other sites. Private network addresses are not requested.
  */
-class ExternalLinkChecker
+readonly class ExternalLinkChecker
 {
     /** the page is there, it only does not let us in */
     private const array ALLOWED = [401, 403, 405, 429, 999];
 
-    private readonly ?HttpClientInterface $client;
+    private ?HttpClientInterface $client;
 
     public function __construct(?HttpClientInterface $client = null)
     {

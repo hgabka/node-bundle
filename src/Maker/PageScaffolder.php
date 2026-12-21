@@ -12,9 +12,9 @@ use function strlen;
  * template configuration. It only builds the content (nothing is written here), so it can be tested without a
  * project.
  */
-final class PageScaffolder
+final readonly class PageScaffolder
 {
-    public function __construct(private readonly FieldRenderer $renderer = new FieldRenderer())
+    public function __construct(private FieldRenderer $renderer = new FieldRenderer())
     {
     }
 

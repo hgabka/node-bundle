@@ -90,7 +90,7 @@ class HgabkaNodeExtension extends Extension implements PrependExtensionInterface
     {
         // the chain router replaces the Symfony router: it tries "router.default", the node slug router and every
         // other service tagged "router" by priority (see RegisterRoutersPass)
-        $container->setDefinition(RegisterRoutersPass::CHAIN_ROUTER, (new Definition(ChainRouter::class))
+        $container->setDefinition(RegisterRoutersPass::CHAIN_ROUTER, new Definition(ChainRouter::class)
             ->setArguments([new Reference('logger', ContainerInterface::IGNORE_ON_INVALID_REFERENCE)])
             ->addMethodCall('setContext', [new Reference('router.request_context')])
             ->setPublic(true));

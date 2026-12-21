@@ -28,15 +28,15 @@ use function is_string;
  * It uses what the CMS has for it, the PageCreatorService and the PagePartCreatorService, so the pages are as the
  * ones of the admin (versions, ACL, SEO, slugs).
  */
-class DemoGenerator
+readonly class DemoGenerator
 {
     public function __construct(
-        private readonly EntityManagerInterface $em,
-        private readonly PageCreatorService $pageCreator,
-        private readonly PagePartCreatorService $pagePartCreator,
-        private readonly PagePartConfigurationReaderInterface $pagePartConfiguration,
-        private readonly HgabkaUtils $utils,
-        private readonly ?DemoMedia $demoMedia = null,
+        private EntityManagerInterface $em,
+        private PageCreatorService $pageCreator,
+        private PagePartCreatorService $pagePartCreator,
+        private PagePartConfigurationReaderInterface $pagePartConfiguration,
+        private HgabkaUtils $utils,
+        private ?DemoMedia $demoMedia = null,
     ) {
     }
 
@@ -185,7 +185,7 @@ class DemoGenerator
             $context = $configurator->getContext();
             $types = array_values(array_filter(
                 array_column($configurator->getPossiblePagePartTypes() ?? [], 'class'),
-                static fn (mixed $class): bool => is_string($class) && class_exists($class) && is_a($class, PagePartInterface::class, true) && (new ReflectionClass($class))->isInstantiable()
+                static fn (mixed $class): bool => is_string($class) && class_exists($class) && is_a($class, PagePartInterface::class, true) && new ReflectionClass($class)->isInstantiable()
             ));
             if (null === $context || [] === $types) {
                 continue;
@@ -245,7 +245,7 @@ class DemoGenerator
         if (!class_exists($class) || !is_a($class, HasNodeInterface::class, true)) {
             throw new DemoException(sprintf('"%s" is not a page type: it has to be a class implementing HasNodeInterface.', $class));
         }
-        if (!(new ReflectionClass($class))->isInstantiable()) {
+        if (!new ReflectionClass($class)->isInstantiable()) {
             throw new DemoException(sprintf('"%s" is abstract: name a page type of the project.', $class));
         }
     }

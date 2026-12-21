@@ -8,12 +8,12 @@ use RecursiveIterator;
 /**
  * @implements RecursiveIterator<null|int|string, false|Node>
  */
-class NodeIterator implements RecursiveIterator
+readonly class NodeIterator implements RecursiveIterator
 {
     /**
      * @param Collection<int, Node> $_data
      */
-    public function __construct(private readonly Collection $_data)
+    public function __construct(private Collection $_data)
     {
     }
 

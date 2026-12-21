@@ -23,7 +23,7 @@ class CopyTranslationExtensionTest extends TestCase
 
     public function testNoProviderNoOptions(): void
     {
-        $this->assertSame([], (new CopyTranslationExtension([]))->getOptions());
+        $this->assertSame([], new CopyTranslationExtension([])->getOptions());
     }
 
     public function testItIsAvailableInTheTemplatesAsAFunction(): void

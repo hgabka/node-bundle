@@ -11,14 +11,14 @@ use function count;
  * Sample texts and numbers for the demo content. The same seed gives the same content every time, so a demo (and a
  * test made on it) can be repeated.
  */
-final class Lorem
+final readonly class Lorem
 {
     private const array WORDS = [
         'en' => ['market', 'design', 'report', 'project', 'team', 'garden', 'window', 'river', 'signal', 'paper', 'coffee', 'light', 'story', 'method', 'planet', 'bridge', 'forest', 'engine', 'harbor', 'letter', 'season', 'journey', 'pattern', 'studio', 'summer', 'network', 'balance', 'compass', 'harvest', 'lantern', 'meadow', 'orchard', 'quality', 'ribbon', 'shelter', 'texture', 'volume', 'whisper', 'anchor', 'beacon'],
         'hu' => ['piac', 'terv', 'jelentés', 'projekt', 'csapat', 'kert', 'ablak', 'folyó', 'jel', 'papír', 'kávé', 'fény', 'történet', 'módszer', 'bolygó', 'híd', 'erdő', 'motor', 'kikötő', 'levél', 'évszak', 'utazás', 'minta', 'műhely', 'nyár', 'hálózat', 'egyensúly', 'iránytű', 'aratás', 'lámpás', 'rét', 'gyümölcsös', 'minőség', 'szalag', 'menedék', 'szerkezet', 'hangerő', 'suttogás', 'horgony', 'jelzőfény'],
     ];
 
-    private readonly Randomizer $random;
+    private Randomizer $random;
 
     public function __construct(?int $seed = null)
     {

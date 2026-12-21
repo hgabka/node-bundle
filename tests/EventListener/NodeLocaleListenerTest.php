@@ -66,7 +66,7 @@ class NodeLocaleListenerTest extends TestCase
         $utils = $this->createStub(HgabkaUtils::class);
         $utils->method('getAvailableLocales')->willReturn(['hu', 'en']);
 
-        (new NodeLocaleListener($utils))->onKernelRequest(
+        new NodeLocaleListener($utils)->onKernelRequest(
             new RequestEvent($this->createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST),
         );
     }

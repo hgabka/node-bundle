@@ -111,7 +111,7 @@ class RedirectListener implements ResetInterface
         $existing = $repository->findOneBy(['origin' => $old]);
         if (null === $existing) {
             $em->persist(
-                (new Redirect())
+                new Redirect()
                     ->setOrigin($old)
                     ->setTarget($new)
                     ->setPermanent(true)
@@ -148,7 +148,7 @@ class RedirectListener implements ResetInterface
         $routes = $this->slugRouter->getRouteCollection();
         $name = null === $routes->get(SlugRouter::$SLUG . '_' . $locale) ? SlugRouter::$SLUG : SlugRouter::$SLUG . '_' . $locale;
 
-        return rawurldecode((new UrlGenerator($routes, new RequestContext()))->generate($name, ['url' => $url]));
+        return rawurldecode(new UrlGenerator($routes, new RequestContext())->generate($name, ['url' => $url]));
     }
 
     /**

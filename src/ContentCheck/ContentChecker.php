@@ -16,13 +16,13 @@ use function in_array;
 /**
  * What is missing from the public pages: meta description, alternative text of the images, translations.
  */
-class ContentChecker
+readonly class ContentChecker
 {
     public function __construct(
-        private readonly EntityManagerInterface $em,
-        private readonly UrlGeneratorInterface $urlGenerator,
-        private readonly HgabkaUtils $utils,
-        private readonly ImageAltChecker $images,
+        private EntityManagerInterface $em,
+        private UrlGeneratorInterface $urlGenerator,
+        private HgabkaUtils $utils,
+        private ImageAltChecker $images,
     ) {
     }
 

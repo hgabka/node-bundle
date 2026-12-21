@@ -18,7 +18,7 @@ class PermissionsFormWidgetTest extends TestCase
     public function testTheIdentifierHasTheTypeOfTheParent(): void
     {
         $this->assertTrue(is_subclass_of(PermissionsFormWidget::class, FormWidget::class));
-        $this->assertSame('mixed', (string) (new ReflectionProperty(PermissionsFormWidget::class, 'identifier'))->getType());
-        $this->assertSame('mixed', (string) (new ReflectionProperty(FormWidget::class, 'identifier'))->getType());
+        $this->assertSame('mixed', (string) new ReflectionProperty(PermissionsFormWidget::class, 'identifier')->getType());
+        $this->assertSame('mixed', (string) new ReflectionProperty(FormWidget::class, 'identifier')->getType());
     }
 }

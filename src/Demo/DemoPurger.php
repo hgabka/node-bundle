@@ -27,12 +27,12 @@ use function count;
  * so the order is: the pageparts and their references, the page templates, the SEO, the versions, the translations
  * and the pages, the nodes from the leaves up.
  */
-class DemoPurger
+readonly class DemoPurger
 {
     public function __construct(
-        private readonly EntityManagerInterface $em,
-        private readonly ?MutableAclProviderInterface $aclProvider = null,
-        private readonly ?DemoMedia $demoMedia = null,
+        private EntityManagerInterface $em,
+        private ?MutableAclProviderInterface $aclProvider = null,
+        private ?DemoMedia $demoMedia = null,
     ) {
     }
 

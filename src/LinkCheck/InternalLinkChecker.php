@@ -12,12 +12,12 @@ use Symfony\Component\Routing\RouterInterface;
 /**
  * Checks the links which point into the site, without requesting them.
  */
-class InternalLinkChecker
+readonly class InternalLinkChecker
 {
     public function __construct(
-        private readonly EntityManagerInterface $em,
-        private readonly RouterInterface $router,
-        private readonly string $publicDir,
+        private EntityManagerInterface $em,
+        private RouterInterface $router,
+        private string $publicDir,
     ) {
     }
 

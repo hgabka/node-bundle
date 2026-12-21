@@ -154,8 +154,8 @@ class DemoLoadCommand extends Command
         $rows = [];
         foreach ($this->em->getMetadataFactory()->getAllMetadata() as $metadata) {
             $class = $metadata->getName();
-            if (is_a($class, HasNodeInterface::class, true) && (new ReflectionClass($class))->isInstantiable()) {
-                $rows[] = [$class, implode(', ', array_map(static fn (array $type): string => (string) ($type['class'] ?? ''), (new $class())->getPossibleChildTypes()))];
+            if (is_a($class, HasNodeInterface::class, true) && new ReflectionClass($class)->isInstantiable()) {
+                $rows[] = [$class, implode(', ', array_map(static fn (array $type): string => (string) ($type['class'] ?? ''), new $class()->getPossibleChildTypes()))];
             }
         }
         sort($rows);

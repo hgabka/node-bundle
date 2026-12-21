@@ -16,7 +16,7 @@ use function in_array;
  * The internal links are checked on every call. The external ones only by checkExternalLinks() (it takes long), which
  * stores the result in the cache for the later calls.
  */
-class BrokenLinkFinder
+readonly class BrokenLinkFinder
 {
     private const string CACHE_KEY = 'hgabka_node.broken_external_links';
 
@@ -38,13 +38,13 @@ class BrokenLinkFinder
      * @param list<string> $ignored further class names or namespace prefixes
      */
     public function __construct(
-        private readonly EntityManagerInterface $em,
-        private readonly LinkExtractor $extractor,
-        private readonly InternalLinkChecker $internal,
-        private readonly ExternalLinkChecker $external,
-        private readonly MediaUsageFinder $places,
-        private readonly CacheItemPoolInterface $cache,
-        private readonly array $ignored = [],
+        private EntityManagerInterface $em,
+        private LinkExtractor $extractor,
+        private InternalLinkChecker $internal,
+        private ExternalLinkChecker $external,
+        private MediaUsageFinder $places,
+        private CacheItemPoolInterface $cache,
+        private array $ignored = [],
     ) {
     }
 

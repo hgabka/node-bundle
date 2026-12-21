@@ -16,13 +16,13 @@ use function count;
  * The preview of a page shows unpublished content to whoever has the address, therefore it only opens with
  * a signed address that expires. The signature is the permission: the public site does not see the admin login.
  */
-class PreviewLink
+readonly class PreviewLink
 {
     public function __construct(
-        private readonly UriSigner $uriSigner,
-        private readonly UrlGeneratorInterface $urlGenerator,
-        private readonly HgabkaUtils $hgabkaUtils,
-        private readonly ?string $secret = null,
+        private UriSigner $uriSigner,
+        private UrlGeneratorInterface $urlGenerator,
+        private HgabkaUtils $hgabkaUtils,
+        private ?string $secret = null,
     ) {
     }
 

@@ -21,14 +21,14 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 /**
  * Duplicates a page together with its whole subtree (ported from KunstmaanNodeBundle's PageCloningHelper).
  */
-class PageCloningHelper
+readonly class PageCloningHelper
 {
     public function __construct(
-        private readonly EntityManagerInterface $em,
-        private readonly CloneHelper $cloneHelper,
-        private readonly AclHelper $aclHelper,
-        private readonly AuthorizationCheckerInterface $authorizationChecker,
-        private readonly EventDispatcherInterface $eventDispatcher,
+        private EntityManagerInterface $em,
+        private CloneHelper $cloneHelper,
+        private AclHelper $aclHelper,
+        private AuthorizationCheckerInterface $authorizationChecker,
+        private EventDispatcherInterface $eventDispatcher,
     ) {
     }
 

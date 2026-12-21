@@ -52,7 +52,7 @@ class NodeTabListenerTest extends TestCase
             new PageTab('hero', 'Hero', TextType::class, 1),
         );
 
-        (new NodeTabListener())->adaptForm(new AdaptFormEvent(new Request(), $tabPane, $page));
+        new NodeTabListener()->adaptForm(new AdaptFormEvent(new Request(), $tabPane, $page));
 
         self::assertSame(['Properties', 'Hero', 'Menu', 'Extra'], $this->titles($tabPane));
         $hero = $tabPane->getTabByPosition(1);
@@ -66,7 +66,7 @@ class NodeTabListenerTest extends TestCase
     {
         $tabPane = $this->tabPane();
 
-        (new NodeTabListener())->adaptForm(new AdaptFormEvent(new Request(), $tabPane, new stdClass()));
+        new NodeTabListener()->adaptForm(new AdaptFormEvent(new Request(), $tabPane, new stdClass()));
 
         self::assertSame(['Properties', 'Menu'], $this->titles($tabPane));
     }
@@ -81,7 +81,7 @@ class NodeTabListenerTest extends TestCase
             }
         }));
 
-        (new NodeTabListener())->adaptForm(new AdaptFormEvent(new Request(), $tabPane, $this->page(new PageTab('hero', 'Hero', TextType::class))));
+        new NodeTabListener()->adaptForm(new AdaptFormEvent(new Request(), $tabPane, $this->page(new PageTab('hero', 'Hero', TextType::class))));
 
         self::assertSame(['Properties', 'Menu', 'Permissions', 'Hero'], $this->titles($tabPane));
     }
@@ -90,6 +90,6 @@ class NodeTabListenerTest extends TestCase
     {
         $this->expectException(LogicException::class);
 
-        (new NodeTabListener())->adaptForm(new AdaptFormEvent(new Request(), $this->tabPane(), $this->page(new PageTab('main', 'Mine', TextType::class))));
+        new NodeTabListener()->adaptForm(new AdaptFormEvent(new Request(), $this->tabPane(), $this->page(new PageTab('main', 'Mine', TextType::class))));
     }
 }
