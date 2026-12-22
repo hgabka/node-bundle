@@ -2,15 +2,20 @@
 
 namespace Hgabka\NodeBundle\Helper\FormWidgets;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\Exception\ORMException;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\UtilsBundle\Helper\FormWidgets\FormWidget;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionAdmin;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMapInterface;
+use InvalidArgumentException;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormView;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Acl\Exception\AclAlreadyExistsException;
 
 /**
  * A tab to show permissions.
@@ -46,6 +51,13 @@ class PermissionsFormWidget extends FormWidget
         $this->permissionAdmin->initialize($this->node, $this->permissionMap);
     }
 
+    /**
+     * @throws AclAlreadyExistsException
+     * @throws BadRequestException
+     * @throws InvalidArgumentException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     */
     public function bindRequest(Request $request): void
     {
         $this->permissionAdmin->bindRequest($request);

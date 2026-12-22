@@ -12,11 +12,16 @@ use Hgabka\NodeBundle\Event\Events;
 use Hgabka\NodeBundle\Helper\PagesConfiguration;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
+use InvalidArgumentException;
 use Knp\Menu\FactoryInterface;
 use Knp\Menu\ItemInterface;
 use Sonata\AdminBundle\Admin\AdminInterface;
 use Sonata\AdminBundle\Admin\Pool;
+use Sonata\AdminBundle\Exception\AdminCodeNotFoundException;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Routing\Exception\InvalidParameterException;
+use Symfony\Component\Routing\Exception\MissingMandatoryParametersException;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
@@ -36,6 +41,8 @@ class ActionsMenuBuilder
      * @param EntityManager                 $em                   The entity manager
      * @param EventDispatcherInterface      $dispatcher           The event dispatcher
      * @param AuthorizationCheckerInterface $authorizationChecker The security authorization checker
+     *
+     * @throws AdminCodeNotFoundException
      */
     public function __construct(
         private FactoryInterface $factory,
@@ -54,6 +61,9 @@ class ActionsMenuBuilder
         $this->nodeAdmin = $nodeAdmin;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function createSubActionsMenu(): ItemInterface
     {
         $activeNodeVersion = $this->getActiveNodeVersion();
@@ -93,6 +103,9 @@ class ActionsMenuBuilder
         return $menu;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function createActionsMenu(): ItemInterface
     {
         $activeNodeVersion = $this->getActiveNodeVersion();
@@ -358,6 +371,9 @@ class ActionsMenuBuilder
         return $menu;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function createTopActionsMenu(): ItemInterface
     {
         $menu = $this->createActionsMenu();
@@ -370,6 +386,9 @@ class ActionsMenuBuilder
         return $menu;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function createHomeActionsMenu(): ItemInterface
     {
         $menu = $this->factory->createItem('root');
@@ -394,6 +413,9 @@ class ActionsMenuBuilder
         return $menu;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function createTopHomeActionsMenu(): ItemInterface
     {
         $menu = $this->createHomeActionsMenu();
@@ -431,6 +453,11 @@ class ActionsMenuBuilder
 
     /**
      * The preview opens through the admin, which signs the public address. Sharing needs the right to edit.
+     *
+     * @throws InvalidArgumentException
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
      */
     private function addPreviewItems(ItemInterface $menu, NodeTranslation $translation, ?int $version, bool $canEdit): void
     {

@@ -14,6 +14,8 @@ use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
+use Symfony\Component\DependencyInjection\Exception\BadMethodCallException;
+use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader;
@@ -74,6 +76,9 @@ class HgabkaNodeExtension extends Extension implements PrependExtensionInterface
         }
     }
 
+    /**
+     * @throws BadMethodCallException
+     */
     public function prepend(ContainerBuilder $container): void
     {
         $configs = $container->getExtensionConfig($this->getAlias());
@@ -86,6 +91,10 @@ class HgabkaNodeExtension extends Extension implements PrependExtensionInterface
         $container->prependExtensionConfig('twig', $twigConfig);
     }
 
+    /**
+     * @throws BadMethodCallException
+     * @throws InvalidArgumentException
+     */
     public function process(ContainerBuilder $container): void
     {
         // the chain router replaces the Symfony router: it tries "router.default", the node slug router and every

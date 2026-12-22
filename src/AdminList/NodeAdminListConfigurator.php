@@ -43,6 +43,8 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
      * @param string        $locale     The current
      *                                  locale
      * @param string        $permission The permission
+     *
+     * @throws InvalidArgumentException
      */
     public function __construct(
         EntityManager $em,
@@ -132,6 +134,8 @@ class NodeAdminListConfigurator extends AbstractDoctrineORMAdminListConfigurator
 
     /**
      * @param array<string, mixed>|object $item
+     *
+     * @throws InvalidArgumentException
      *
      * @return array<string, mixed>
      */

@@ -4,6 +4,7 @@ namespace Hgabka\NodeBundle\Router;
 
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\CacheWarmer\WarmableInterface;
 use Symfony\Component\Routing\Exception\MethodNotAllowedException;
@@ -66,6 +67,10 @@ class ChainRouter implements RouterInterface, RequestMatcherInterface, WarmableI
     }
 
     /**
+     * @throws BadRequestException
+     * @throws MethodNotAllowedException
+     * @throws ResourceNotFoundException
+     *
      * @return array<string, mixed>
      */
     public function match(string $pathinfo): array
@@ -74,6 +79,10 @@ class ChainRouter implements RouterInterface, RequestMatcherInterface, WarmableI
     }
 
     /**
+     * @throws BadRequestException
+     * @throws MethodNotAllowedException
+     * @throws ResourceNotFoundException
+     *
      * @return array<string, mixed>
      */
     public function matchRequest(Request $request): array
@@ -159,6 +168,10 @@ class ChainRouter implements RouterInterface, RequestMatcherInterface, WarmableI
     }
 
     /**
+     * @throws MethodNotAllowedException
+     * @throws ResourceNotFoundException
+     * @throws BadRequestException
+     *
      * @return array<string, mixed>
      */
     private function doMatch(string $pathinfo, ?Request $request = null): array
@@ -188,6 +201,9 @@ class ChainRouter implements RouterInterface, RequestMatcherInterface, WarmableI
         throw $methodNotAllowed ?? new ResourceNotFoundException(sprintf('None of the routers in the chain matched %s', $request ? "this request\n" . $request : "url '" . $pathinfo . "'"));
     }
 
+    /**
+     * @throws BadRequestException
+     */
     private function rebuildRequest(string $pathinfo): Request
     {
         $context = $this->getContext();

@@ -6,6 +6,9 @@ use Doctrine\DBAL\Exception;
 use Doctrine\ORM\EntityManager;
 use Hgabka\NodeBundle\Validation\URLValidator;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Routing\Exception\InvalidParameterException;
+use Symfony\Component\Routing\Exception\MissingMandatoryParametersException;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\RouterInterface;
 
 use function count;
@@ -36,6 +39,9 @@ class URLHelper
      * Replace a given text, according to the node translation id and the multidomain site id.
      *
      * @throws Exception
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
      */
     public function replaceUrl(?string $text): ?string
     {

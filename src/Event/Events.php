@@ -5,7 +5,7 @@ namespace Hgabka\NodeBundle\Event;
 /**
  * Events.
  */
-class Events
+readonly class Events
 {
     /**
      * The addNode event occurs for a given node, after it's being created.

@@ -7,6 +7,7 @@ use Hgabka\NodeBundle\Form\PageAdminType;
 use Hgabka\NodeBundle\Form\Type\URLChooserType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\OptionsResolver\Exception\AccessException;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
@@ -49,6 +50,8 @@ class LinkPageAdminType extends PageAdminType
      * Sets the default options for this type.
      *
      * @param OptionsResolver $resolver the resolver for the options
+     *
+     * @throws AccessException
      */
     public function configureOptions(OptionsResolver $resolver): void
     {

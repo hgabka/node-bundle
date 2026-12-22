@@ -5,6 +5,10 @@ namespace Hgabka\NodeBundle\Form\EventListener;
 use Hgabka\NodeBundle\Form\Type\URLChooserType;
 use Hgabka\NodeBundle\Validation\URLValidator;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\Form\Exception\LogicException;
+use Symfony\Component\Form\Exception\OutOfBoundsException;
+use Symfony\Component\Form\Exception\RuntimeException;
+use Symfony\Component\Form\Exception\UnexpectedTypeException;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
@@ -22,6 +26,11 @@ class URLChooserFormSubscriber implements EventSubscriberInterface
 
     /**
      * When opening the form for the first time, check the type of URL and set the according fields.
+     *
+     * @throws LogicException
+     * @throws OutOfBoundsException
+     * @throws RuntimeException
+     * @throws UnexpectedTypeException
      */
     public function postSetData(FormEvent $event): void
     {

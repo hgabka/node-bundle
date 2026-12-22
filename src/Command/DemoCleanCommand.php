@@ -2,10 +2,13 @@
 
 namespace Hgabka\NodeBundle\Command;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\ORM\Exception\ORMException;
 use Hgabka\NodeBundle\Demo\DemoException;
 use Hgabka\NodeBundle\Demo\DemoPurger;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Exception\InvalidArgumentException;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -26,6 +29,9 @@ class DemoCleanCommand extends Command
         parent::__construct();
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     protected function configure(): void
     {
         $this
@@ -36,6 +42,12 @@ class DemoCleanCommand extends Command
         ;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws \InvalidArgumentException
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);

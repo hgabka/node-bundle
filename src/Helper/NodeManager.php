@@ -2,7 +2,9 @@
 
 namespace Hgabka\NodeBundle\Helper;
 
+use Doctrine\DBAL\Exception;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\QueryBuilder;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
@@ -11,7 +13,14 @@ use Hgabka\NodeBundle\Entity\Pages\LinkPage;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Hgabka\UtilsBundle\Helper\Security\Acl\AclHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
+use InvalidArgumentException;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Routing\Exception\InvalidParameterException;
+use Symfony\Component\Routing\Exception\MissingMandatoryParametersException;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class NodeManager
@@ -88,6 +97,14 @@ class NodeManager
 
     /**
      * @param array<string, mixed> $parameters
+     *
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     * @throws Exception
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
      */
     public function getUrlByInternalName(string $internalName, ?string $locale = null, array $parameters = [], bool $schemeRelative = false): string
     {
@@ -110,6 +127,14 @@ class NodeManager
      * @param string               $internalName Internal name of the node
      * @param array<string, mixed> $parameters   (optional) extra parameters
      * @param bool                 $relative     (optional) return relative path?
+     *
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     * @throws Exception
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
      */
     public function getPathByInternalName(string $internalName, ?string $locale = null, array $parameters = [], bool $relative = false): string
     {
@@ -131,6 +156,11 @@ class NodeManager
     /**
      * @param array<string, mixed> $parameters (optional) extra parameters
      * @param bool                 $relative   (optional) return relative path?
+     *
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     * @throws Exception
      */
     public function getPathByNodeTranslation(NodeTranslation $nodeTranslation, array $parameters = [], bool $relative = false): string
     {
@@ -149,6 +179,11 @@ class NodeManager
     /**
      * @param array<string, mixed> $parameters (optional) extra parameters
      * @param bool                 $relative   (optional) return relative path?
+     *
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     * @throws Exception
      */
     public function getUrlByNodeTranslation(NodeTranslation $nodeTranslation, array $parameters = [], bool $relative = false): string
     {
@@ -164,6 +199,11 @@ class NodeManager
         );
     }
 
+    /**
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     */
     public function getNodeByInternalName(string $internalName, ?string $locale = null): ?Node
     {
         $locale = $this->hgabkaUtils->getCurrentLocale($locale);
@@ -182,6 +222,8 @@ class NodeManager
 
     /**
      * Get the node translation object based on node id and language.
+     *
+     * @throws NonUniqueResultException
      */
     public function getNodeTranslationByNodeId(int $nodeId, string $lang): ?NodeTranslation
     {
@@ -211,6 +253,9 @@ class NodeManager
     /**
      * @param null|list<string>|string $refEntityName
      *
+     * @throws InvalidArgumentException
+     * @throws Exception
+     *
      * @return Node[]
      */
     public function getChildrenByNodeId(int $nodeId, string $lang, string|array|null $refEntityName = null, bool $includeOffline = true): array
@@ -224,6 +269,9 @@ class NodeManager
 
     /**
      * @param null|list<string>|string $refEntityName
+     *
+     * @throws InvalidArgumentException
+     * @throws Exception
      *
      * @return Node[]
      */
@@ -251,6 +299,15 @@ class NodeManager
     /**
      * @param array<string, mixed> $parameters (optional) extra parameters
      * @param bool                 $relative   (optional) return relative path?
+     *
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     * @throws NonUniqueResultException
+     * @throws Exception
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
      */
     public function getPathByNode(Node $node, ?string $locale = null, array $parameters = [], bool $relative = false): ?string
     {
@@ -266,6 +323,15 @@ class NodeManager
     /**
      * @param array<string, mixed> $parameters (optional) extra parameters
      * @param bool                 $relative   (optional) return relative path?
+     *
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     * @throws NonUniqueResultException
+     * @throws Exception
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
      */
     public function getUrlByNode(Node $node, ?string $locale = null, array $parameters = [], bool $relative = false): ?string
     {
@@ -281,6 +347,11 @@ class NodeManager
     /**
      * @param array<string, mixed> $parameters (optional) extra parameters
      * @param bool                 $relative   (optional) return relative path?
+     *
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     * @throws Exception
      */
     public function getPathByPage(PageInterface $page, array $parameters = [], bool $relative = false): ?string
     {
@@ -296,6 +367,11 @@ class NodeManager
     /**
      * @param array<string, mixed> $parameters (optional) extra parameters
      * @param bool                 $relative   (optional) return relative path?
+     *
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     * @throws Exception
      */
     public function getUrlByPage(PageInterface $page, array $parameters = [], bool $relative = false): ?string
     {
@@ -345,6 +421,11 @@ class NodeManager
     /**
      * @param array<string, mixed> $parameters
      *
+     * @throws Exception
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     *
      * @return array<string, mixed>|string
      */
     protected function getRouteParametersByInternalName(string $internalName, string $locale, array $parameters = []): array|string
@@ -372,6 +453,12 @@ class NodeManager
         );
     }
 
+    /**
+     * @throws Exception
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     */
     protected function getRemoteUrl(NodeTranslation $translation): ?string
     {
         if (!array_key_exists($translation->getId(), $this->urlsByNodeTranslation)) {
@@ -394,6 +481,11 @@ class NodeManager
 
     /**
      * @param array<string, mixed> $parameters
+     *
+     * @throws Exception
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
      *
      * @return array<string, mixed>|string
      */

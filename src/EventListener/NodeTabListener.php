@@ -14,7 +14,7 @@ use function array_key_exists;
 /**
  * Adds the tabs of the pages implementing PageTabInterface to the node edit screen.
  */
-class NodeTabListener
+readonly class NodeTabListener
 {
     /**
      * @throws LogicException when the internal name of a tab is already used on the edit screen

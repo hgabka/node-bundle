@@ -6,9 +6,14 @@ use ArrayObject;
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\NodeBundle\Entity\NodeVersion;
 use Hgabka\UtilsBundle\Helper\RequestHelper;
+use InvalidArgumentException;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ViewEvent;
 use Twig\Environment;
+use Twig\Error\LoaderError;
+use Twig\Error\RuntimeError;
+use Twig\Error\SyntaxError;
 
 use function is_array;
 
@@ -18,6 +23,13 @@ readonly class RenderContextListener
     {
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws LoaderError
+     * @throws RuntimeError
+     * @throws SyntaxError
+     * @throws BadRequestException
+     */
     public function onKernelView(ViewEvent $event): void
     {
         $response = $event->getControllerResult();

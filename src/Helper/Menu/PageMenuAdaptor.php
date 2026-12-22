@@ -2,7 +2,9 @@
 
 namespace Hgabka\NodeBundle\Helper\Menu;
 
+use Doctrine\DBAL\Exception;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Mapping\MappingException;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Helper\PagesConfiguration;
 use Hgabka\UtilsBundle\Helper\Menu\MenuAdaptorInterface;
@@ -11,6 +13,7 @@ use Hgabka\UtilsBundle\Helper\Menu\MenuItem;
 use Hgabka\UtilsBundle\Helper\Menu\TopMenuItem;
 use Hgabka\UtilsBundle\Helper\Security\Acl\AclNativeHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
+use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Request;
 
 use function array_key_exists;
@@ -44,6 +47,10 @@ class PageMenuAdaptor implements MenuAdaptorInterface
      * @param MenuBuilder $menu      The menu builder
      * @param MenuItem[]  &$children The children array that may be adapted
      * @param MenuItem    $parent    The parent menu item
+     *
+     * @throws Exception
+     * @throws InvalidArgumentException
+     * @throws MappingException
      */
     public function adaptChildren(
         MenuBuilder $menu,
@@ -97,6 +104,10 @@ class PageMenuAdaptor implements MenuAdaptorInterface
 
     /**
      * Get the list of nodes that is used in the admin menu.
+     *
+     * @throws Exception
+     * @throws InvalidArgumentException
+     * @throws MappingException
      *
      * @return array<int|string, list<array<string, mixed>>>
      */

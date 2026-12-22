@@ -2,6 +2,7 @@
 
 namespace Hgabka\NodeBundle\Admin;
 
+use Doctrine\DBAL\Exception;
 use Doctrine\Persistence\ManagerRegistry;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
@@ -10,11 +11,14 @@ use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Hgabka\UtilsBundle\Helper\Security\Acl\AclHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionDefinition;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
+use InvalidArgumentException;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Datagrid\ProxyQueryInterface;
 use Sonata\AdminBundle\Route\RouteCollectionInterface;
 use Sonata\DoctrineORMAdminBundle\Datagrid\ProxyQuery;
 use SortDirection;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\HttpFoundation\Exception\SessionNotFoundException;
 
 /**
  * @extends AbstractAdmin<Node>
@@ -82,6 +86,12 @@ class NodeAdmin extends AbstractAdmin
         $collection->add('edit_custom', $this->getRouterIdParameter() . '/editCustom');
     }
 
+    /**
+     * @throws Exception
+     * @throws InvalidArgumentException
+     * @throws ServiceCircularReferenceException
+     * @throws SessionNotFoundException
+     */
     protected function configureQuery(ProxyQueryInterface $query): ProxyQueryInterface
     {
         $queryBuilder = $this->doctrine->getRepository(NodeTranslation::class)->createQueryBuilder('b');

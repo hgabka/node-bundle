@@ -2,11 +2,13 @@
 
 namespace Hgabka\NodeBundle\EventListener;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Event\PostFlushEventArgs;
 use Doctrine\ORM\Event\PrePersistEventArgs;
 use Doctrine\ORM\Event\PreUpdateEventArgs;
+use Doctrine\ORM\Exception\ORMException;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
@@ -96,6 +98,9 @@ class NodeTranslationListener
 
     /**
      * PostUpdate doctrine event - updates the nodetranslation urls if needed.
+     *
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
      */
     public function postFlush(PostFlushEventArgs $args): void
     {
@@ -176,6 +181,9 @@ class NodeTranslationListener
      * Checks if a nodetranslation has children and update their url.
      *
      * @param EntityManagerInterface $em The entity manager
+     *
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
      */
     private function updateNodeChildren(
         NodeTranslation $node,

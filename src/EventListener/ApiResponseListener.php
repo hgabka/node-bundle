@@ -2,6 +2,7 @@
 
 namespace Hgabka\NodeBundle\EventListener;
 
+use InvalidArgumentException;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 
@@ -10,8 +11,11 @@ use Symfony\Component\HttpKernel\Event\ResponseEvent;
  * (e.g. the session cookie, which the node bundle starts on every request). Runs after the session listener.
  */
 #[AsEventListener(event: 'kernel.response', priority: -2000)]
-class ApiResponseListener
+readonly class ApiResponseListener
 {
+    /**
+     * @throws InvalidArgumentException
+     */
     public function __invoke(ResponseEvent $event): void
     {
         if (!$event->isMainRequest() || !str_starts_with((string) $event->getRequest()->attributes->get('_route'), 'hgabka_node_api_')) {

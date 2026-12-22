@@ -3,7 +3,10 @@
 namespace Hgabka\NodeBundle\EventListener;
 
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
+use Symfony\Component\HttpFoundation\Exception\UnexpectedValueException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
@@ -18,6 +21,11 @@ readonly class NodeLocaleListener implements EventSubscriberInterface
     {
     }
 
+    /**
+     * @throws BadRequestException
+     * @throws UnexpectedValueException
+     * @throws ParameterNotFoundException
+     */
     public function onKernelRequest(RequestEvent $event): void
     {
         $request = $event->getRequest();
@@ -57,6 +65,8 @@ readonly class NodeLocaleListener implements EventSubscriberInterface
     /**
      * The chosen content locale is an editor setting. A public page must not touch the session,
      * otherwise its response becomes private and cannot be cached.
+     *
+     * @throws UnexpectedValueException
      */
     private function getSession(Request $request): ?SessionInterface
     {

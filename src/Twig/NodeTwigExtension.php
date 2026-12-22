@@ -2,6 +2,8 @@
 
 namespace Hgabka\NodeBundle\Twig;
 
+use Doctrine\DBAL\Exception;
+use Doctrine\ORM\NonUniqueResultException;
 use Hgabka\NodeBundle\Entity\AbstractPage;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
@@ -10,7 +12,15 @@ use Hgabka\NodeBundle\Entity\StructureNode;
 use Hgabka\NodeBundle\Helper\NodeManager;
 use Hgabka\NodeBundle\Helper\NodeMenu;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use InvalidArgumentException;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
+use Symfony\Component\HttpFoundation\Exception\SessionNotFoundException;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Routing\Exception\InvalidParameterException;
+use Symfony\Component\Routing\Exception\MissingMandatoryParametersException;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
@@ -124,6 +134,8 @@ class NodeTwigExtension extends AbstractExtension
 
     /**
      * Get the node translation object based on node id and language.
+     *
+     * @throws NonUniqueResultException
      */
     public function getNodeTranslationByNodeId(int $nodeId, string $lang): ?NodeTranslation
     {
@@ -148,6 +160,11 @@ class NodeTwigExtension extends AbstractExtension
         return $this->nodeManager->getNodeTranslationFor($page);
     }
 
+    /**
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     */
     public function getNodeByInternalName(string $internalName, ?string $locale = null): ?Node
     {
         return $this->nodeManager->getNodeByInternalName($internalName, $locale);
@@ -157,6 +174,14 @@ class NodeTwigExtension extends AbstractExtension
      * @param string               $internalName Internal name of the node
      * @param array<string, mixed> $parameters   (optional) extra parameters
      * @param bool                 $relative     (optional) return relative path?
+     *
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     * @throws Exception
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
      */
     public function getPathByInternalName(string $internalName, ?string $locale = null, array $parameters = [], bool $relative = false): string
     {
@@ -167,6 +192,14 @@ class NodeTwigExtension extends AbstractExtension
      * @param string               $internalName   Internal name of the node
      * @param array<string, mixed> $parameters     (optional) extra parameters
      * @param bool                 $schemeRelative (optional) return relative scheme?
+     *
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     * @throws Exception
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
      */
     public function getUrlByInternalName(string $internalName, ?string $locale = null, array $parameters = [], bool $schemeRelative = false): string
     {
@@ -176,6 +209,11 @@ class NodeTwigExtension extends AbstractExtension
     /**
      * @param array<string, mixed> $parameters (optional) extra parameters
      * @param bool                 $relative   (optional) return relative path?
+     *
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     * @throws Exception
      */
     public function getPathByNodeTranslation(NodeTranslation $nodeTranslation, array $parameters = [], bool $relative = false): string
     {
@@ -185,6 +223,11 @@ class NodeTwigExtension extends AbstractExtension
     /**
      * @param array<string, mixed> $parameters (optional) extra parameters
      * @param bool                 $relative   (optional) return relative path?
+     *
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     * @throws Exception
      */
     public function getUrlByNodeTranslation(NodeTranslation $nodeTranslation, array $parameters = [], bool $relative = false): string
     {
@@ -194,6 +237,15 @@ class NodeTwigExtension extends AbstractExtension
     /**
      * @param array<string, mixed> $parameters (optional) extra parameters
      * @param bool                 $relative   (optional) return relative path?
+     *
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     * @throws NonUniqueResultException
+     * @throws Exception
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
      */
     public function getPathByNode(Node $node, ?string $locale = null, array $parameters = [], bool $relative = false): ?string
     {
@@ -203,6 +255,15 @@ class NodeTwigExtension extends AbstractExtension
     /**
      * @param array<string, mixed> $parameters (optional) extra parameters
      * @param bool                 $relative   (optional) return relative path?
+     *
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     * @throws NonUniqueResultException
+     * @throws Exception
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
      */
     public function getUrlByNode(Node $node, ?string $locale = null, array $parameters = [], bool $relative = false): ?string
     {
@@ -212,6 +273,11 @@ class NodeTwigExtension extends AbstractExtension
     /**
      * @param array<string, mixed> $parameters (optional) extra parameters
      * @param bool                 $relative   (optional) return relative path?
+     *
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     * @throws Exception
      */
     public function getPathByPage(PageInterface $page, array $parameters = [], bool $relative = false): ?string
     {
@@ -221,12 +287,23 @@ class NodeTwigExtension extends AbstractExtension
     /**
      * @param array<string, mixed> $parameters (optional) extra parameters
      * @param bool                 $relative   (optional) return relative path?
+     *
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     * @throws Exception
      */
     public function getUrlByPage(PageInterface $page, array $parameters = [], bool $relative = false): ?string
     {
         return $this->nodeManager->getUrlByPage($page, $parameters, $relative);
     }
 
+    /**
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     * @throws SessionNotFoundException
+     */
     public function getNodeMenu(?string $locale = null, ?Node $node = null, bool $includeHiddenFromNav = false): NodeMenu
     {
         if (null === $locale) {
@@ -253,6 +330,9 @@ class NodeTwigExtension extends AbstractExtension
     }
 
     /**
+     * @throws InvalidArgumentException
+     * @throws Exception
+     *
      * @return Node[]
      */
     public function getChildrenByNodeId(int $nodeId, string $lang): array
@@ -266,6 +346,9 @@ class NodeTwigExtension extends AbstractExtension
 
     /**
      * @param null|list<string>|string $refEntityName
+     *
+     * @throws InvalidArgumentException
+     * @throws Exception
      *
      * @return Node[]
      */

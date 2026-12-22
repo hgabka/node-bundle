@@ -5,7 +5,12 @@ namespace Hgabka\NodeBundle\AdminList\FilterType;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Search\NodeSearcher;
 use Hgabka\UtilsBundle\AdminList\FilterType\ORM\AbstractORMFilterType;
+use InvalidArgumentException;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\PropertyAccess\Exception\AccessException;
+use Symfony\Component\PropertyAccess\Exception\UnexpectedTypeException;
 
 class NodeSearchFilterType extends AbstractORMFilterType
 {
@@ -22,6 +27,8 @@ class NodeSearchFilterType extends AbstractORMFilterType
 
     /**
      * @param array<string, mixed> $data
+     *
+     * @throws BadRequestException
      */
     public function bindRequest(Request $request, array &$data, string $uniqueId): void
     {
@@ -32,6 +39,11 @@ class NodeSearchFilterType extends AbstractORMFilterType
     /**
      * @param array<string, mixed> $data
      * @param string               $uniqueId The unique identifier
+     *
+     * @throws AccessException
+     * @throws InvalidArgumentException
+     * @throws UnexpectedTypeException
+     * @throws ServiceCircularReferenceException
      */
     public function apply(array $data, string $uniqueId): void
     {

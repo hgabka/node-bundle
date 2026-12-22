@@ -28,6 +28,8 @@ class FixTimestampsCommand extends Command
 
     /**
      * {@inheritdoc}
+     *
+     * @throws DbalException
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {

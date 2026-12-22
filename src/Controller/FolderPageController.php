@@ -2,11 +2,16 @@
 
 namespace Hgabka\NodeBundle\Controller;
 
+use Doctrine\DBAL\Exception;
 use Hgabka\NodeBundle\Entity\AbstractFolderPage;
 use Hgabka\NodeBundle\Helper\URLHelper;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Routing\Exception\InvalidParameterException;
+use Symfony\Component\Routing\Exception\MissingMandatoryParametersException;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 
 class FolderPageController extends AbstractController
 {
@@ -14,6 +19,13 @@ class FolderPageController extends AbstractController
     {
     }
 
+    /**
+     * @throws Exception
+     * @throws NotFoundHttpException
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     */
     public function service(Request $request): RedirectResponse
     {
         /** @var AbstractFolderPage $page */

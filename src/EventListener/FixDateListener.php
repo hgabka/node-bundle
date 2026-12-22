@@ -3,15 +3,18 @@
 namespace Hgabka\NodeBundle\EventListener;
 
 use DateTime;
+use RuntimeException;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 
 /**
  * Fixes bug with date vs Date headers.
  */
-class FixDateListener
+readonly class FixDateListener
 {
     /**
      * Make sure response has a timestamp.
+     *
+     * @throws RuntimeException
      */
     public function onKernelResponse(ResponseEvent $event): void
     {

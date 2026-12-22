@@ -2,7 +2,9 @@
 
 namespace Hgabka\NodeBundle\Demo;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Exception\ORMException;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
@@ -13,6 +15,7 @@ use Hgabka\PagePartBundle\Entity\PagePartRef;
 use Hgabka\PagePartBundle\Entity\PageTemplateConfiguration;
 use Hgabka\SeoBundle\Entity\Seo;
 use Hgabka\UtilsBundle\Helper\ClassLookup;
+use InvalidArgumentException;
 use Symfony\Component\Security\Acl\Domain\ObjectIdentity;
 use Symfony\Component\Security\Acl\Exception\AclNotFoundException;
 use Symfony\Component\Security\Acl\Model\MutableAclProviderInterface;
@@ -40,6 +43,10 @@ readonly class DemoPurger
      * @param null|string $runId  the run to remove; null: every demo page
      * @param bool        $dryRun only count what would be removed
      * @param bool        $media  with a clean of everything, the demo images too
+     *
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws InvalidArgumentException
      */
     public function purge(?string $runId = null, bool $dryRun = false, bool $media = true): DemoReport
     {
@@ -112,6 +119,10 @@ readonly class DemoPurger
 
     /**
      * @param list<Node> $nodes
+     *
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws InvalidArgumentException
      */
     private function remove(array $nodes, DemoReport $report): void
     {
@@ -210,6 +221,9 @@ readonly class DemoPurger
         return $this->em->getRepository(PagePartRef::class)->findBy(['pageId' => $page->getId(), 'pageEntityname' => ClassLookup::getClass($page)]);
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     private function removeAcl(Node $node): void
     {
         if (null === $this->aclProvider) {

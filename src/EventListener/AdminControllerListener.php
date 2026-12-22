@@ -9,7 +9,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
 
 use function is_array;
 
-class AdminControllerListener implements EventSubscriberInterface
+readonly class AdminControllerListener implements EventSubscriberInterface
 {
     public static function getSubscribedEvents(): array
     {

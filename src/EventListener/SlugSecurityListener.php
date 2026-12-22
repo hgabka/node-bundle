@@ -10,6 +10,7 @@ use Hgabka\NodeBundle\Helper\NodeMenu;
 use Hgabka\NodeBundle\Helper\PreviewLink;
 use Hgabka\UtilsBundle\Helper\RequestHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -33,6 +34,7 @@ class SlugSecurityListener
      *
      * @throws AccessDeniedException
      * @throws NotFoundHttpException
+     * @throws BadRequestException
      */
     public function onSlugSecurityEvent(SlugSecurityEvent $event): void
     {
@@ -66,6 +68,7 @@ class SlugSecurityListener
      * A preview shows drafts and offline pages: only with a signed link, and only versions of this page.
      *
      * @throws NotFoundHttpException
+     * @throws BadRequestException
      */
     private function checkPreview(Request $request, NodeTranslation $nodeTranslation): void
     {

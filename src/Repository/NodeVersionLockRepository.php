@@ -2,6 +2,7 @@
 
 namespace Hgabka\NodeBundle\Repository;
 
+use DateMalformedStringException;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityRepository;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
@@ -20,6 +21,8 @@ class NodeVersionLockRepository extends EntityRepository
 {
     /**
      * Check if there is a nodetranslation lock that's not passed the 30 minute threshold.
+     *
+     * @throws DateMalformedStringException
      *
      * @return NodeVersionLock[]
      */
@@ -46,6 +49,8 @@ class NodeVersionLockRepository extends EntityRepository
 
     /**
      * Get locks that are passed the threshold.
+     *
+     * @throws DateMalformedStringException
      */
     public function getExpiredLocks(NodeTranslation $nodeTranslation, ?int $threshold): mixed
     {

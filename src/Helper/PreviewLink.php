@@ -6,8 +6,12 @@ use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Router\SlugRouter;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use LogicException;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\UriSigner;
+use Symfony\Component\Routing\Exception\InvalidParameterException;
+use Symfony\Component\Routing\Exception\MissingMandatoryParametersException;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 use function count;
@@ -29,6 +33,11 @@ readonly class PreviewLink
     /**
      * @param int      $lifetime seconds
      * @param null|int $version  a node version of the translation; null: the public one
+     *
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     * @throws ParameterNotFoundException
      */
     public function generate(NodeTranslation $nodeTranslation, int $lifetime, ?int $version = null): string
     {
@@ -52,6 +61,8 @@ readonly class PreviewLink
      *
      * @param int      $lifetime seconds
      * @param null|int $version  a node version of the translation; null: the public one
+     *
+     * @throws LogicException
      */
     public function generateToken(NodeTranslation $nodeTranslation, int $lifetime, ?int $version = null): string
     {
@@ -61,6 +72,8 @@ readonly class PreviewLink
     }
 
     /**
+     * @throws LogicException
+     *
      * @return null|array{translation: int, version: null|int} null if the token is malformed, forged or expired
      */
     public function parseToken(string $token): ?array
@@ -81,6 +94,8 @@ readonly class PreviewLink
     /**
      * The address of a headless frontend that shows the preview. The template may contain {token}, {locale}
      * and {slug} (the path of the page, without a leading slash).
+     *
+     * @throws LogicException
      */
     public function generateFrontendUrl(string $template, NodeTranslation $nodeTranslation, int $lifetime, ?int $version = null): string
     {
@@ -98,6 +113,9 @@ readonly class PreviewLink
         return $this->uriSigner->checkRequest($request);
     }
 
+    /**
+     * @throws LogicException
+     */
     private function sign(string $payload): string
     {
         if (null === $this->secret || '' === $this->secret) {

@@ -16,6 +16,8 @@ final readonly class PageSpec
      * @param string                $tablePrefix    the table is "<prefix><snake name>_pages"
      * @param string                $pagePartConfig the pagepart configuration the editor of the page uses (config/pageparts/<name>.yml);
      *                                              it is the name of the region of the page template too
+     *
+     * @throws InvalidArgumentException
      */
     public function __construct(
         public string $rootNamespace,

@@ -3,6 +3,7 @@
 namespace Hgabka\NodeBundle\Demo;
 
 use BackedEnum;
+use DateMalformedStringException;
 use DateTime;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping\ClassMetadata;
@@ -43,6 +44,8 @@ final class ValueGenerator
     /**
      * @param ClassMetadata<object> $metadata
      * @param list<string>          $skip     fields to leave alone
+     *
+     * @throws DateMalformedStringException
      *
      * @return list<string> the fields that were filled
      */
@@ -105,6 +108,9 @@ final class ValueGenerator
         return null !== $declaring && in_array($declaring, self::BASES, true);
     }
 
+    /**
+     * @throws DateMalformedStringException
+     */
     private function valueFor(FieldMapping $mapping, string $locale): mixed
     {
         if (null !== $mapping->enumType && is_subclass_of($mapping->enumType, BackedEnum::class)) {
@@ -176,6 +182,9 @@ final class ValueGenerator
         return number_format($this->lorem->int(0, $max) + $this->lorem->int(0, 99) / 100, $scale, '.', '');
     }
 
+    /**
+     * @throws DateMalformedStringException
+     */
     private function date(string $type): DateTimeImmutable|DateTime
     {
         $date = new DateTimeImmutable('-' . $this->lorem->int(1, 700) . ' days 09:00:00');

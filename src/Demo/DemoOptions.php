@@ -14,6 +14,8 @@ final readonly class DemoOptions
      * @param int                                    $minParts the number of pageparts in a region, from
      * @param int                                    $maxParts the number of pageparts in a region, to
      * @param string                                 $runId    marks the content of one run: it is in the internal name of every page ("demo-<runId>-<n>")
+     *
+     * @throws DemoException
      */
     public function __construct(
         public array $pages,
@@ -52,6 +54,8 @@ final readonly class DemoOptions
 
     /**
      * "App\Entity\Pages\ContentPage:5,App\Entity\Pages\NewsPage:2" (a type without a number is one page).
+     *
+     * @throws DemoException
      *
      * @return list<array{class: string, count: int}>
      */

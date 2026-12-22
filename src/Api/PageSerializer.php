@@ -3,6 +3,7 @@
 namespace Hgabka\NodeBundle\Api;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Exception;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
@@ -36,6 +37,8 @@ readonly class PageSerializer
     }
 
     /**
+     * @throws Exception
+     *
      * @return array<string, mixed>
      */
     public function serialize(NodeTranslation $nodeTranslation, HasNodeInterface $page, string $locale): array

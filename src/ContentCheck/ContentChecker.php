@@ -9,6 +9,10 @@ use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\PagePartBundle\Entity\PagePartRef;
 use Hgabka\SeoBundle\Entity\Seo;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
+use Symfony\Component\Routing\Exception\InvalidParameterException;
+use Symfony\Component\Routing\Exception\MissingMandatoryParametersException;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 use function in_array;
@@ -27,6 +31,11 @@ readonly class ContentChecker
     }
 
     /**
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     * @throws ParameterNotFoundException
+     *
      * @return list<PageReport>
      */
     public function check(): array

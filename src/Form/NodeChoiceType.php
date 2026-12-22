@@ -8,6 +8,8 @@ use Hgabka\NodeBundle\Repository\NodeRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\OptionsResolver\Exception\AccessException;
+use Symfony\Component\OptionsResolver\Exception\UndefinedOptionsException;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -20,6 +22,10 @@ class NodeChoiceType extends AbstractType
     {
     }
 
+    /**
+     * @throws AccessException
+     * @throws UndefinedOptionsException
+     */
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(

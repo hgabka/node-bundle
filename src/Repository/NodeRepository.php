@@ -2,7 +2,12 @@
 
 namespace Hgabka\NodeBundle\Repository;
 
+use Doctrine\DBAL\Exception;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
+use Doctrine\ORM\Exception\ORMException;
+use Doctrine\ORM\Mapping\MappingException;
+use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\QueryBuilder;
 use Gedmo\Tree\Entity\Repository\NestedTreeRepository;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
@@ -31,6 +36,9 @@ class NodeRepository extends NestedTreeRepository
      * @param string $permission           The permission (read, write, ...)
      * @param bool   $includeHiddenFromNav include the hiddenfromnav nodes
      *                                     or not
+     *
+     * @throws InvalidArgumentException
+     * @throws Exception
      *
      * @return Node[]
      */
@@ -131,6 +139,9 @@ class NodeRepository extends NestedTreeRepository
      * @param mixed                    $includeOffline
      * @param null|list<string>|string $refEntityName
      *
+     * @throws InvalidArgumentException
+     * @throws Exception
+     *
      * @return Node[]
      */
     public function getChildNodes(
@@ -201,6 +212,8 @@ class NodeRepository extends NestedTreeRepository
      * @param string                               $internalName The internal name (may be null)
      *
      * @throws InvalidArgumentException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
      */
     public function createNodeFor(
         HasNodeInterface $hasNode,
@@ -261,6 +274,10 @@ class NodeRepository extends NestedTreeRepository
      * @param bool   $includeHiddenFromNav Include nodes hidden from
      *                                     navigation or not
      *                                     current site
+     *
+     * @throws Exception
+     * @throws InvalidArgumentException
+     * @throws MappingException
      *
      * @return list<array<string, mixed>>
      */
@@ -383,6 +400,8 @@ class NodeRepository extends NestedTreeRepository
 
     /**
      * Get the root node of a given node.
+     *
+     * @throws NonUniqueResultException
      */
     public function getRootNodeFor(?Node $node = null, ?string $lang = null): ?Node
     {
@@ -495,6 +514,8 @@ class NodeRepository extends NestedTreeRepository
      * Get a single node by internal name.
      *
      * @param string $internalName The internal name of the node
+     *
+     * @throws NonUniqueResultException
      *
      * @return Node
      */

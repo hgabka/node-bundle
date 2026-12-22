@@ -3,6 +3,7 @@
 namespace Hgabka\NodeBundle\Controller;
 
 use Collator;
+use Doctrine\DBAL\Exception;
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\NodeBundle\Api\PageSerializer;
 use Hgabka\NodeBundle\Entity\Node;
@@ -13,6 +14,10 @@ use Hgabka\NodeBundle\Helper\NodeMenuItem;
 use Hgabka\NodeBundle\Helper\PreviewLink;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
+use InvalidArgumentException;
+use LogicException;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\EventListener\AbstractSessionListener;
@@ -20,6 +25,7 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Polyfill\Intl\Icu\Exception\MethodArgumentValueNotImplementedException;
 
 use function count;
 use function in_array;
@@ -56,6 +62,9 @@ readonly class ApiController
     ) {
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     #[Route('/locales', name: 'hgabka_node_api_locales', options: ['i18n' => false], defaults: ['_format' => 'json'], methods: ['GET'])]
     public function locales(Request $request): JsonResponse
     {
@@ -66,6 +75,13 @@ readonly class ApiController
         ]);
     }
 
+    /**
+     * @throws BadRequestException
+     * @throws NotFoundHttpException
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws \Exception
+     */
     #[Route('/pages/{locale}/{slug}', name: 'hgabka_node_api_page', requirements: ['slug' => '.*'], options: ['i18n' => false], defaults: ['slug' => '', '_format' => 'json'], methods: ['GET'], priority: -10)]
     public function page(Request $request, string $locale, string $slug = ''): JsonResponse
     {
@@ -91,6 +107,11 @@ readonly class ApiController
         return $this->respond($request, $this->pageSerializer->serialize($nodeTranslation, $page, $locale));
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws NotFoundHttpException
+     * @throws Exception
+     */
     #[Route('/menu/{locale}', name: 'hgabka_node_api_menu', options: ['i18n' => false], defaults: ['_format' => 'json'], methods: ['GET'])]
     public function menu(Request $request, string $locale): JsonResponse
     {
@@ -110,6 +131,8 @@ readonly class ApiController
 
     /**
      * Every online page of every enabled locale, e.g. for generateStaticParams() / a sitemap.
+     *
+     * @throws InvalidArgumentException
      */
     #[Route('/nodes', name: 'hgabka_node_api_nodes', options: ['i18n' => false], defaults: ['_format' => 'json'], methods: ['GET'])]
     public function nodes(Request $request): JsonResponse
@@ -142,6 +165,12 @@ readonly class ApiController
      * Query: "type" (page types, comma separated), "sort" (weight, title, created, updated; "-" in front reverses),
      * "limit" (1-100, default 20), "offset", "expand=page" (adds the type specific data of every item).
      * The sort "weight" is the order of the page tree. The answer is {locale, parent, total, limit, offset, items}.
+     *
+     * @throws BadRequestException
+     * @throws BadRequestHttpException
+     * @throws MethodArgumentValueNotImplementedException
+     * @throws NotFoundHttpException
+     * @throws InvalidArgumentException
      */
     #[Route('/nodes/{id}/children/{locale}', name: 'hgabka_node_api_children', requirements: ['id' => '\d+'], options: ['i18n' => false], defaults: ['_format' => 'json'], methods: ['GET'])]
     public function children(Request $request, int $id, string $locale): JsonResponse
@@ -218,6 +247,10 @@ readonly class ApiController
         ]);
     }
 
+    /**
+     * @throws BadRequestException
+     * @throws BadRequestHttpException
+     */
     private function intParameter(Request $request, string $name, int $default, int $min, int $max): int
     {
         if (!$request->query->has($name)) {
@@ -235,6 +268,11 @@ readonly class ApiController
     /**
      * "?preview=<token>" (see PreviewLink::generateToken()): the draft or the offline page, for the editor of the
      * page. The token is the permission, and it only opens the page it was made for. Never cached.
+     *
+     * @throws InvalidArgumentException
+     * @throws NotFoundHttpException
+     * @throws LogicException
+     * @throws \Exception
      */
     private function preview(?NodeTranslation $nodeTranslation, string $token, string $locale, string $slug): JsonResponse
     {
@@ -266,6 +304,9 @@ readonly class ApiController
     }
 
     /**
+     * @throws InvalidArgumentException
+     * @throws Exception
+     *
      * @return array<string, mixed>
      */
     private function normalizeMenuItem(NodeMenuItem $item, string $locale): array
@@ -289,6 +330,9 @@ readonly class ApiController
     /**
      * The requested locale becomes the request locale, so translatable content and locale-aware services
      * (the same ones the Twig views use) answer in the language of the URL.
+     *
+     * @throws NotFoundHttpException
+     * @throws ParameterNotFoundException
      */
     private function assertLocale(Request $request, string $locale): void
     {
@@ -310,6 +354,8 @@ readonly class ApiController
 
     /**
      * @param array<mixed> $data
+     *
+     * @throws InvalidArgumentException
      */
     private function respond(Request $request, array $data): JsonResponse
     {

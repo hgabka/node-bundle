@@ -9,7 +9,7 @@ use const ENT_QUOTES;
  * The links in a field of an entity: internal tokens ([NT12], [M12]), the href and src attributes of a HTML text, and
  * a field which holds an address.
  */
-class LinkExtractor
+readonly class LinkExtractor
 {
     /**
      * @return list<string>

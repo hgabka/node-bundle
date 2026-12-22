@@ -7,6 +7,7 @@ use Hgabka\NodeBundle\Form\EventListener\URLChooserFormSubscriber;
 use Hgabka\NodeBundle\Form\EventListener\URLChooserLinkTypeSubscriber;
 use Hgabka\NodeBundle\Validator\Constraint\ValidExternalUrl;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Exception\InvalidArgumentException;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
@@ -14,6 +15,8 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
+use Symfony\Component\OptionsResolver\Exception\AccessException;
+use Symfony\Component\OptionsResolver\Exception\UndefinedOptionsException;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\Regex;
@@ -50,6 +53,8 @@ class URLChooserType extends AbstractType
      * @param FormBuilderInterface $builder The form builder
      *
      * @see FormTypeExtensionInterface::buildForm()
+     *
+     * @throws InvalidArgumentException
      */
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
@@ -136,6 +141,9 @@ class URLChooserType extends AbstractType
      * Sets the default options for this type.
      *
      * @param OptionsResolver $resolver the resolver for the options
+     *
+     * @throws AccessException
+     * @throws UndefinedOptionsException
      */
     public function configureOptions(OptionsResolver $resolver): void
     {

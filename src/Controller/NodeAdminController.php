@@ -2,9 +2,13 @@
 
 namespace Hgabka\NodeBundle\Controller;
 
+use DateMalformedStringException;
 use DateTimeImmutable;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\Exception\ORMException;
+use Doctrine\ORM\ORMInvalidArgumentException;
 use Doctrine\Persistence\ManagerRegistry;
 use Hgabka\NodeBundle\Admin\NodeAdmin;
 use Hgabka\NodeBundle\AdminList\NodeAdminListConfigurator;
@@ -40,15 +44,22 @@ use Hgabka\UtilsBundle\Helper\Security\Acl\AclHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
 use InvalidArgumentException;
 use LogicException;
+use Psr\Container\ContainerExceptionInterface;
 use Sonata\AdminBundle\Controller\CRUDController;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Exception\InvalidParameterException;
+use Symfony\Component\Routing\Exception\MissingMandatoryParametersException;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Acl\Exception\AclAlreadyExistsException;
+use Symfony\Component\Security\Acl\Exception\AclNotFoundException;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
@@ -90,6 +101,9 @@ class NodeAdminController extends CRUDController
     ) {
     }
 
+    /**
+     * @throws LogicException
+     */
     public function listAction(Request $request): Response
     {
         $this->admin->checkAccess('list');
@@ -134,6 +148,14 @@ class NodeAdminController extends CRUDController
         ]);
     }
 
+    /**
+     * @throws AccessDeniedException
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws BadRequestException
+     */
     #[Route(
         '/{id}/copyfromotherlanguage',
         name: 'HgabkaNodeBundle_nodes_copyfromotherlanguage',
@@ -177,6 +199,14 @@ class NodeAdminController extends CRUDController
         return $this->redirect($this->generateUrl('HgabkaNodeBundle_nodes_edit', ['id' => $id]));
     }
 
+    /**
+     * @throws AccessDeniedException
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws BadRequestException
+     */
     #[Route(
         '/{id}/recopyfromotherlanguage',
         name: 'HgabkaNodeBundle_nodes_recopyfromotherlanguage',
@@ -226,6 +256,14 @@ class NodeAdminController extends CRUDController
         return $this->redirect($this->generateUrl('HgabkaNodeBundle_nodes_edit', ['id' => $id, 'subaction' => NodeVersion::DRAFT_VERSION]));
     }
 
+    /**
+     * @throws AccessDeniedException
+     * @throws InvalidArgumentException
+     * @throws ORMException
+     * @throws ORMInvalidArgumentException
+     * @throws UniqueConstraintViolationException
+     * @throws LogicException
+     */
     #[Route(
         '/{id}/createemptypage',
         name: 'HgabkaNodeBundle_nodes_createemptypage',
@@ -261,6 +299,15 @@ class NodeAdminController extends CRUDController
         return $this->redirect($this->generateUrl('HgabkaNodeBundle_nodes_edit', ['id' => $id]));
     }
 
+    /**
+     * @throws AccessDeniedException
+     * @throws DateMalformedStringException
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws BadRequestException
+     */
     #[Route(
         '/{id}/publish',
         name: 'HgabkaNodeBundle_nodes_publish',
@@ -302,6 +349,15 @@ class NodeAdminController extends CRUDController
         return $this->redirect($this->generateUrl('HgabkaNodeBundle_nodes_edit', ['id' => $node->getId()]));
     }
 
+    /**
+     * @throws AccessDeniedException
+     * @throws DateMalformedStringException
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws BadRequestException
+     */
     #[Route(
         '/{id}/unpublish',
         name: 'HgabkaNodeBundle_nodes_unpublish',
@@ -336,6 +392,12 @@ class NodeAdminController extends CRUDController
         return $this->redirect($this->generateUrl('HgabkaNodeBundle_nodes_edit', ['id' => $node->getId()]));
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     */
     #[Route(
         '/{id}/unschedulepublish',
         name: 'HgabkaNodeBundle_nodes_unschedule_publish',
@@ -361,6 +423,18 @@ class NodeAdminController extends CRUDController
         return $this->redirect($this->generateUrl('HgabkaNodeBundle_nodes_edit', ['id' => $id]));
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws InvalidParameterException
+     * @throws LogicException
+     * @throws MissingMandatoryParametersException
+     * @throws ORMException
+     * @throws ORMInvalidArgumentException
+     * @throws RouteNotFoundException
+     * @throws UniqueConstraintViolationException
+     * @throws AccessDeniedException
+     * @throws BadRequestException
+     */
     #[Route(
         '/{id}/delete',
         name: 'HgabkaNodeBundle_nodes_delete',
@@ -429,6 +503,17 @@ class NodeAdminController extends CRUDController
         return $response;
     }
 
+    /**
+     * @throws AccessDeniedException
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws ORMException
+     * @throws ORMInvalidArgumentException
+     * @throws UniqueConstraintViolationException
+     * @throws BadRequestException
+     * @throws AclAlreadyExistsException
+     * @throws AclNotFoundException
+     */
     #[Route(
         '/{id}/duplicate',
         name: 'HgabkaNodeBundle_nodes_duplicate',
@@ -494,6 +579,16 @@ class NodeAdminController extends CRUDController
         );
     }
 
+    /**
+     * @throws AccessDeniedException
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws BadRequestException
+     * @throws AclAlreadyExistsException
+     * @throws AclNotFoundException
+     */
     #[Route(
         '/{id}/duplicate-with-children',
         name: 'HgabkaNodeBundle_nodes_duplicate_with_children',
@@ -527,6 +622,15 @@ class NodeAdminController extends CRUDController
         );
     }
 
+    /**
+     * @throws AccessDeniedException
+     * @throws BadRequestException
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws ORMException
+     * @throws ORMInvalidArgumentException
+     * @throws UniqueConstraintViolationException
+     */
     #[Route(
         '/{id}/discarddraft',
         name: 'HgabkaNodeBundle_nodes_discarddraft',
@@ -586,6 +690,15 @@ class NodeAdminController extends CRUDController
         return $this->redirectToRoute('HgabkaNodeBundle_nodes_edit', ['id' => $id]);
     }
 
+    /**
+     * @throws AccessDeniedException
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws ORMException
+     * @throws ORMInvalidArgumentException
+     * @throws UniqueConstraintViolationException
+     * @throws BadRequestException
+     */
     #[Route(
         '/{id}/revert',
         name: 'HgabkaNodeBundle_nodes_revert',
@@ -662,6 +775,17 @@ class NodeAdminController extends CRUDController
         );
     }
 
+    /**
+     * @throws AccessDeniedException
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws ORMException
+     * @throws ORMInvalidArgumentException
+     * @throws UniqueConstraintViolationException
+     * @throws AclAlreadyExistsException
+     * @throws AclNotFoundException
+     * @throws BadRequestException
+     */
     #[Route(
         '/{id}/add',
         name: 'HgabkaNodeBundle_nodes_add',
@@ -727,6 +851,15 @@ class NodeAdminController extends CRUDController
         );
     }
 
+    /**
+     * @throws AccessDeniedException
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws AclAlreadyExistsException
+     * @throws BadRequestException
+     */
     #[Route(
         'add-homepage',
         name: 'HgabkaNodeBundle_nodes_add_homepage',
@@ -776,6 +909,15 @@ class NodeAdminController extends CRUDController
         );
     }
 
+    /**
+     * @throws AccessDeniedException
+     * @throws InvalidArgumentException
+     * @throws ORMException
+     * @throws ORMInvalidArgumentException
+     * @throws UniqueConstraintViolationException
+     * @throws LogicException
+     * @throws BadRequestException
+     */
     #[Route(
         '/reorder',
         name: 'HgabkaNodeBundle_nodes_reorder',
@@ -839,6 +981,9 @@ class NodeAdminController extends CRUDController
         );
     }
 
+    /**
+     * @throws BadRequestException
+     */
     public function editAction(Request $request): Response
     {
         $id = RequestHelper::get($request, $this->admin->getIdParameter());
@@ -846,6 +991,17 @@ class NodeAdminController extends CRUDController
         return $this->redirectToRoute('HgabkaNodeBundle_nodes_edit', ['id' => $id]);
     }
 
+    /**
+     * @throws AccessDeniedException
+     * @throws ContainerExceptionInterface
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws ORMException
+     * @throws ORMInvalidArgumentException
+     * @throws UniqueConstraintViolationException
+     * @throws DateMalformedStringException
+     * @throws BadRequestException
+     */
     #[Route(
         '/{id}/{subaction}',
         name: 'HgabkaNodeBundle_nodes_edit',
@@ -1062,6 +1218,13 @@ class NodeAdminController extends CRUDController
         return $this->render('@HgabkaNode/NodeAdmin/edit' . ($request->isXmlHttpRequest() ? 'Ajax' : '') . '.html.twig', $params);
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws DateMalformedStringException
+     */
     #[Route(
         'checkNodeVersionLock/{id}/{public}',
         name: 'HgabkaNodeBundle_nodes_versionlock_check',
@@ -1098,6 +1261,8 @@ class NodeAdminController extends CRUDController
 
     /**
      * init.
+     *
+     * @throws LogicException
      */
     protected function init(Request $request): void
     {
@@ -1112,6 +1277,12 @@ class NodeAdminController extends CRUDController
         $this->user = $this->getUser();
     }
 
+    /**
+     * @throws LogicException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws DateMalformedStringException
+     */
     private function isNodeVersionLocked(NodeTranslation $nodeTranslation, bool $isPublic): bool
     {
         if ($this->getParameter('hgabka_node.lock_enabled')) {
@@ -1125,6 +1296,12 @@ class NodeAdminController extends CRUDController
         return false;
     }
 
+    /**
+     * @throws LogicException
+     * @throws ORMException
+     * @throws ORMInvalidArgumentException
+     * @throws UniqueConstraintViolationException
+     */
     private function createDraftVersion(
         HasNodeInterface $page,
         NodeTranslation $nodeTranslation,
@@ -1183,6 +1360,9 @@ class NodeAdminController extends CRUDController
      * @param UserInterface         $user     The user who deletes the children
      * @param string                $locale   The locale that was used
      * @param Collection<int, Node> $children The children array
+     *
+     * @throws ORMException
+     * @throws ORMInvalidArgumentException
      */
     private function deleteNodeChildren(
         EntityManager $em,
@@ -1228,13 +1408,20 @@ class NodeAdminController extends CRUDController
         }
     }
 
+    /**
+     * @throws AclAlreadyExistsException
+     * @throws AclNotFoundException
+     */
     private function updateAcl(?object $originalNode, Node $nodeNewPage): void
     {
         $this->aclHelper->updateAcl($originalNode, $nodeNewPage);
     }
 
     /**
-     * @throws LogicException when the type is not a page class
+     * @throws LogicException                     when the type is not a page class
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws BadRequestException
      */
     private function createNewPage(Request $request, string $type): HasNodeInterface
     {
@@ -1256,9 +1443,12 @@ class NodeAdminController extends CRUDController
     }
 
     /**
-     * @return string
-     *
      * @throw InvalidArgumentException
+     *
+     * @throws InvalidArgumentException
+     * @throws BadRequestException
+     *
+     * @return string
      */
     private function validatePageType(Request $request)
     {
@@ -1313,7 +1503,9 @@ class NodeAdminController extends CRUDController
     /**
      * Deep clones and saves a page; the clone is of the same type as the original.
      *
-     * @throws LogicException when the clone is not a page
+     * @throws LogicException                     when the clone is not a page
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
      */
     private function cloneAndSave(HasNodeInterface $page): HasNodeInterface
     {

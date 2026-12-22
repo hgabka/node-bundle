@@ -17,6 +17,7 @@ use Hgabka\UtilsBundle\Helper\RequestHelper;
 use LogicException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -43,6 +44,8 @@ class SlugController extends AbstractController
      *
      * @throws NotFoundHttpException
      * @throws AccessDeniedException
+     * @throws LogicException
+     * @throws BadRequestException
      */
     public function slug(Request $request, ?string $url = null, bool $preview = false): Response
     {
@@ -133,6 +136,10 @@ class SlugController extends AbstractController
         return $this->render($view, $renderContext->getArrayCopy());
     }
 
+    /**
+     * @throws NotFoundHttpException
+     * @throws BadRequestException
+     */
     private function getPageEntity(Request $request, bool $preview, EntityManagerInterface $em, NodeTranslation $nodeTranslation): HasNodeInterface
     {
         $entity = null;

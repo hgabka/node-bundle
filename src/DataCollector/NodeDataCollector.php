@@ -6,6 +6,9 @@ use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Symfony\Bundle\FrameworkBundle\DataCollector\AbstractDataCollector;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Exception\InvalidParameterException;
+use Symfony\Component\Routing\Exception\MissingMandatoryParametersException;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Throwable;
 
@@ -20,6 +23,11 @@ class NodeDataCollector extends AbstractDataCollector
     {
     }
 
+    /**
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     */
     public function collect(Request $request, Response $response, ?Throwable $exception = null): void
     {
         $this->data = [];

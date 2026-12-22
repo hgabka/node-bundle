@@ -7,6 +7,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Hgabka\MediaBundle\Usage\MediaUsageFinder;
 use Psr\Cache\CacheItemPoolInterface;
+use Psr\Cache\InvalidArgumentException;
 
 use function in_array;
 
@@ -49,6 +50,9 @@ readonly class BrokenLinkFinder
     }
 
     /**
+     * @throws InvalidArgumentException
+     * @throws \InvalidArgumentException
+     *
      * @return list<BrokenLink>
      */
     public function find(): array
@@ -82,6 +86,8 @@ readonly class BrokenLinkFinder
     }
 
     /**
+     * @throws InvalidArgumentException
+     *
      * @return int the number of the external addresses checked
      */
     public function checkExternalLinks(): int
@@ -115,12 +121,17 @@ readonly class BrokenLinkFinder
         return $this->external->isAvailable();
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function getExternalCheckDate(): ?DateTimeImmutable
     {
         return $this->getExternalResult()['checkedAt'];
     }
 
     /**
+     * @throws InvalidArgumentException
+     *
      * @return array{checkedAt: ?DateTimeImmutable, problems: array<string, LinkProblem>}
      */
     private function getExternalResult(): array

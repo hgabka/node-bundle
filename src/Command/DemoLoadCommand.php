@@ -3,18 +3,23 @@
 namespace Hgabka\NodeBundle\Command;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Exception\ORMException;
+use Exception;
 use Hgabka\NodeBundle\Demo\DemoException;
 use Hgabka\NodeBundle\Demo\DemoGenerator;
 use Hgabka\NodeBundle\Demo\DemoOptions;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use Random\RandomException;
 use ReflectionClass;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Exception\InvalidArgumentException;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
 
 use function count;
 use function is_string;
@@ -34,6 +39,9 @@ class DemoLoadCommand extends Command
         parent::__construct();
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     protected function configure(): void
     {
         $this
@@ -62,6 +70,12 @@ class DemoLoadCommand extends Command
         ;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws RandomException
+     * @throws Exception
+     * @throws ORMException
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
@@ -118,6 +132,12 @@ class DemoLoadCommand extends Command
         return Command::SUCCESS;
     }
 
+    /**
+     * @throws DemoException
+     * @throws InvalidArgumentException
+     * @throws RandomException
+     * @throws ParameterNotFoundException
+     */
     private function options(InputInterface $input): DemoOptions
     {
         $pages = $input->getOption('pages');

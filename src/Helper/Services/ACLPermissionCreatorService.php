@@ -5,7 +5,10 @@ namespace Hgabka\NodeBundle\Helper\Services;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\MaskBuilder;
 use LogicException;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 use Symfony\Component\Security\Acl\Domain\RoleSecurityIdentity;
+use Symfony\Component\Security\Acl\Exception\AclAlreadyExistsException;
 use Symfony\Component\Security\Acl\Exception\AclNotFoundException;
 use Symfony\Component\Security\Acl\Model\MutableAclProviderInterface;
 use Symfony\Component\Security\Acl\Model\ObjectIdentityRetrievalStrategyInterface;
@@ -46,6 +49,9 @@ class ACLPermissionCreatorService
      * @param ContainerInterface $container a ContainerInterface instance
      *
      * @api
+     *
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
      */
     public function setContainer(?ContainerInterface $container = null): void
     {
@@ -62,7 +68,8 @@ class ACLPermissionCreatorService
     /**
      * Create ACL permissions for an object.
      *
-     * @throws LogicException when the ACL provider or the object identity retrieval strategy was not set
+     * @throws LogicException            when the ACL provider or the object identity retrieval strategy was not set
+     * @throws AclAlreadyExistsException
      */
     public function createPermission(object $object): void
     {

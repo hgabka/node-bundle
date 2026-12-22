@@ -3,7 +3,10 @@
 namespace Hgabka\NodeBundle\Command;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Exception\ORMException;
+use Doctrine\ORM\ORMInvalidArgumentException;
 use Hgabka\NodeBundle\Entity\QueuedNodeTranslationAction;
 use Hgabka\NodeBundle\Helper\NodeAdmin\NodeAdminPublisher;
 use Hgabka\UtilsBundle\Attribute\AsCronJob;
@@ -13,6 +16,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 use function count;
 
@@ -43,6 +47,11 @@ class CronUpdateNodeCommand extends Command
 
     /**
      * {@inheritdoc}
+     *
+     * @throws AccessDeniedException
+     * @throws ORMException
+     * @throws ORMInvalidArgumentException
+     * @throws UniqueConstraintViolationException
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {

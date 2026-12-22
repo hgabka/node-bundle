@@ -3,7 +3,10 @@
 namespace Hgabka\NodeBundle\Helper\NodeAdmin;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\Exception\ORMException;
+use Doctrine\ORM\ORMInvalidArgumentException;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
@@ -42,6 +45,9 @@ readonly class NodeAdminPublisher
      * @param null|mixed $user
      *
      * @throws AccessDeniedException
+     * @throws ORMException
+     * @throws ORMInvalidArgumentException
+     * @throws UniqueConstraintViolationException
      */
     public function publish(NodeTranslation $nodeTranslation, $user = null): void
     {
@@ -91,6 +97,9 @@ readonly class NodeAdminPublisher
      * @param DateTimeImmutable $date The date to publish
      *
      * @throws AccessDeniedException
+     * @throws ORMException
+     * @throws ORMInvalidArgumentException
+     * @throws UniqueConstraintViolationException
      */
     public function publishLater(NodeTranslation $nodeTranslation, DateTimeImmutable $date): void
     {
@@ -99,6 +108,9 @@ readonly class NodeAdminPublisher
 
     /**
      * @throws AccessDeniedException
+     * @throws ORMException
+     * @throws ORMInvalidArgumentException
+     * @throws UniqueConstraintViolationException
      */
     public function unPublish(NodeTranslation $nodeTranslation): void
     {
@@ -131,12 +143,20 @@ readonly class NodeAdminPublisher
      * @param DateTimeImmutable $date The date to unpublish
      *
      * @throws AccessDeniedException
+     * @throws ORMException
+     * @throws ORMInvalidArgumentException
+     * @throws UniqueConstraintViolationException
      */
     public function unPublishLater(NodeTranslation $nodeTranslation, DateTimeImmutable $date): void
     {
         $this->queueAction($nodeTranslation, $date, PermissionMap::PERMISSION_UNPUBLISH, QueuedNodeTranslationAction::ACTION_UNPUBLISH);
     }
 
+    /**
+     * @throws ORMException
+     * @throws ORMInvalidArgumentException
+     * @throws UniqueConstraintViolationException
+     */
     public function unSchedulePublish(NodeTranslation $nodeTranslation): void
     {
         // @var Node $node
@@ -153,6 +173,10 @@ readonly class NodeAdminPublisher
      * This shouldn't be here either but it's an improvement.
      *
      * @param UserInterface $user The user
+     *
+     * @throws ORMException
+     * @throws ORMInvalidArgumentException
+     * @throws UniqueConstraintViolationException
      */
     public function createPublicVersion(
         HasNodeInterface $page,
@@ -195,6 +219,9 @@ readonly class NodeAdminPublisher
      * Schedules a publish or unpublish action of a node translation, replacing the earlier scheduled one.
      *
      * @throws AccessDeniedException
+     * @throws ORMException
+     * @throws ORMInvalidArgumentException
+     * @throws UniqueConstraintViolationException
      */
     private function queueAction(NodeTranslation $nodeTranslation, DateTimeImmutable $date, string $permission, string $action): void
     {

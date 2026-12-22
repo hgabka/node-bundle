@@ -9,9 +9,16 @@ use Hgabka\NodeBundle\Repository\NodeTranslationRepository;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use LogicException;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Routing\Exception\InvalidParameterException;
+use Symfony\Component\Routing\Exception\MethodNotAllowedException;
+use Symfony\Component\Routing\Exception\MissingMandatoryParametersException;
 use Symfony\Component\Routing\Exception\ResourceNotFoundException;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\Matcher\UrlMatcher;
@@ -58,6 +65,13 @@ class SlugRouter implements RouterInterface
     }
 
     /**
+     * @throws LogicException
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     * @throws MethodNotAllowedException
+     * @throws ResourceNotFoundException
+     *
      * @return array<string, mixed>
      */
     public function match(string $pathinfo): array
@@ -82,6 +96,10 @@ class SlugRouter implements RouterInterface
         return $result;
     }
 
+    /**
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     */
     public function getContext(): RequestContext
     {
         if (!isset($this->context)) {
@@ -102,6 +120,13 @@ class SlugRouter implements RouterInterface
 
     /**
      * @param array<string, mixed> $parameters
+     *
+     * @throws ParameterNotFoundException
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
      */
     public function generate(string $name, array $parameters = [], int $referenceType = UrlGeneratorInterface::ABSOLUTE_PATH): string
     {
@@ -126,6 +151,11 @@ class SlugRouter implements RouterInterface
         return $this->urlGenerator->generate($name, $parameters, $referenceType);
     }
 
+    /**
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     */
     public function getRouteCollection(): RouteCollection
     {
         if (null === $this->routeCollection) {
@@ -151,6 +181,10 @@ class SlugRouter implements RouterInterface
         return $this->routeCollection;
     }
 
+    /**
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     */
     protected function getMasterRequest(): ?Request
     {
         $requestStack = $this->container?->get('request_stack');
@@ -161,12 +195,22 @@ class SlugRouter implements RouterInterface
         return $requestStack->getMainRequest();
     }
 
+    /**
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     */
     protected function addPreviewRoute(?string $locale = null, bool $addLocale = true): void
     {
         $routeParameters = $this->getPreviewRouteParameters($locale, $addLocale);
         $this->addRoute(self::$SLUG_PREVIEW . ($addLocale && $locale ? '_' . $locale : ''), $routeParameters);
     }
 
+    /**
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     */
     protected function addSlugRoute(?string $locale = null, bool $addLocale = true): void
     {
         $routeParameters = $this->getSlugRouteParameters($locale, $addLocale);
@@ -174,6 +218,10 @@ class SlugRouter implements RouterInterface
     }
 
     /**
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     *
      * @return array<string, mixed>
      */
     protected function getPreviewRouteParameters(?string $locale = null, bool $addLocale = false): array
@@ -182,6 +230,10 @@ class SlugRouter implements RouterInterface
     }
 
     /**
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     *
      * @return array<string, mixed>
      */
     protected function getSlugRouteParameters(?string $locale = null, bool $addLocale = false): array
@@ -195,6 +247,8 @@ class SlugRouter implements RouterInterface
     }
 
     /**
+     * @throws ParameterNotFoundException
+     *
      * @return array<string, mixed>
      */
     protected function getRouteConfig(): array
@@ -204,6 +258,11 @@ class SlugRouter implements RouterInterface
         return is_array($config) ? $config : [];
     }
 
+    /**
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     */
     protected function getRoutePattern(): string
     {
         $pattern = $this->getRouteConfig()['pattern'];
@@ -218,6 +277,9 @@ class SlugRouter implements RouterInterface
             : $slugPattern;
     }
 
+    /**
+     * @throws ParameterNotFoundException
+     */
     protected function getDefaultLocale(): string
     {
         return $this->hgabkaUtils->getDefaultLocale();
@@ -245,6 +307,9 @@ class SlugRouter implements RouterInterface
 
     /**
      * @param array<string, mixed> $matchResult
+     *
+     * @throws LogicException
+     * @throws ServiceCircularReferenceException
      */
     protected function getNodeTranslation(array $matchResult): ?NodeTranslation
     {
@@ -260,6 +325,11 @@ class SlugRouter implements RouterInterface
         return $nodeTranslation;
     }
 
+    /**
+     * @throws LogicException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     */
     protected function getNodeTranslationRepository(): NodeTranslationRepository
     {
         $em = $this->container?->get('doctrine.orm.entity_manager');
@@ -285,6 +355,8 @@ class SlugRouter implements RouterInterface
     }
 
     /**
+     * @throws ParameterNotFoundException
+     *
      * @return array<string, mixed>
      */
     private function buildRouteParameters(string $path, bool $preview, ?string $locale, bool $addLocale): array

@@ -4,6 +4,8 @@ namespace Hgabka\NodeBundle\DependencyInjection\Compiler;
 
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 use Symfony\Component\DependencyInjection\Reference;
 
 /**
@@ -11,7 +13,7 @@ use Symfony\Component\DependencyInjection\Reference;
  * 100) and the i18n routing bundle's router (200, when it is installed) are added here too, so the applications do
  * not need to list them.
  */
-final class RegisterRoutersPass implements CompilerPassInterface
+final readonly class RegisterRoutersPass implements CompilerPassInterface
 {
     public const string CHAIN_ROUTER = 'hgabka_node.chain_router';
 
@@ -23,6 +25,10 @@ final class RegisterRoutersPass implements CompilerPassInterface
         'router.default' => 100,
     ];
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws ServiceNotFoundException
+     */
     public function process(ContainerBuilder $container): void
     {
         if (!$container->hasDefinition(self::CHAIN_ROUTER)) {

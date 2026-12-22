@@ -3,7 +3,10 @@
 namespace Hgabka\NodeBundle\Repository;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityRepository;
+use Doctrine\ORM\Exception\ORMException;
+use Doctrine\ORM\ORMInvalidArgumentException;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Entity\NodeVersion;
@@ -37,6 +40,10 @@ class NodeVersionRepository extends EntityRepository
      * @param NodeVersion       $origin  The nodeVersion this nodeVersion originated from
      * @param string            $type    (public|draft)
      * @param DateTimeImmutable $created The date this node version is created
+     *
+     * @throws ORMException
+     * @throws ORMInvalidArgumentException
+     * @throws UniqueConstraintViolationException
      */
     public function createNodeVersionFor(
         HasNodeInterface $hasNode,

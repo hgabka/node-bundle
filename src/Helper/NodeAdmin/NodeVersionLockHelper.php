@@ -2,11 +2,15 @@
 
 namespace Hgabka\NodeBundle\Helper\NodeAdmin;
 
+use DateMalformedStringException;
 use DateTimeImmutable;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Exception\ORMException;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Entity\NodeVersionLock;
 use Hgabka\NodeBundle\Repository\NodeVersionLockRepository;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
@@ -18,6 +22,12 @@ readonly class NodeVersionLockHelper
     {
     }
 
+    /**
+     * @throws ParameterNotFoundException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws DateMalformedStringException
+     */
     public function isNodeVersionLocked(UserInterface $user, NodeTranslation $nodeTranslation, bool $isPublicNodeVersion): bool
     {
         if ($this->params->get('hg_node.lock_enabled')) {
@@ -32,6 +42,9 @@ readonly class NodeVersionLockHelper
     }
 
     /**
+     * @throws DateMalformedStringException
+     * @throws ParameterNotFoundException
+     *
      * @return null|list<null|string>
      */
     public function getUsersWithNodeVersionLock(NodeTranslation $nodeTranslation, bool $isPublicNodeVersion, ?UserInterface $userToExclude = null): ?array
@@ -47,6 +60,10 @@ readonly class NodeVersionLockHelper
         );
     }
 
+    /**
+     * @throws DateMalformedStringException
+     * @throws ParameterNotFoundException
+     */
     protected function removeExpiredLocks(NodeTranslation $nodeTranslation): void
     {
         $locks = $this->objectManager->getRepository(NodeVersionLock::class)->getExpiredLocks($nodeTranslation, $this->getLockThreshold());
@@ -57,6 +74,9 @@ readonly class NodeVersionLockHelper
 
     /**
      * When editing the node, create a new node translation lock.
+     *
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
      */
     protected function createNodeVersionLock(UserInterface $user, NodeTranslation $nodeTranslation, bool $isPublicVersion): void
     {
@@ -80,6 +100,9 @@ readonly class NodeVersionLockHelper
     /**
      * When editing a node, check if there is a lock for this node translation.
      *
+     * @throws DateMalformedStringException
+     * @throws ParameterNotFoundException
+     *
      * @return NodeVersionLock[]
      */
     protected function getNodeVersionLocksByNodeTranslation(NodeTranslation $nodeTranslation, ?bool $isPublicVersion, ?UserInterface $userToExclude = null): array
@@ -90,6 +113,9 @@ readonly class NodeVersionLockHelper
         return $objectRepository->getLocksForNodeTranslation($nodeTranslation, $isPublicVersion, $this->getLockThreshold(), $userToExclude);
     }
 
+    /**
+     * @throws ParameterNotFoundException
+     */
     private function getLockThreshold(): ?int
     {
         $threshold = $this->params->get('hg_node.lock_threshold');

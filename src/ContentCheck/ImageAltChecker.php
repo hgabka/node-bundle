@@ -8,7 +8,7 @@ use const ENT_QUOTES;
 /**
  * The images of a HTML text without an alternative text.
  */
-class ImageAltChecker
+readonly class ImageAltChecker
 {
     /**
      * @return list<string> the file names of the images

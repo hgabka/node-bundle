@@ -2,7 +2,11 @@
 
 namespace Hgabka\NodeBundle\Repository;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityRepository;
+use Doctrine\ORM\Exception\ORMException;
+use Doctrine\ORM\NonUniqueResultException;
+use Doctrine\ORM\NoResultException;
 use Doctrine\ORM\Query\ResultSetMappingBuilder;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\Node;
@@ -32,6 +36,8 @@ class NodeTranslationRepository extends EntityRepository
 
     /**
      * Get the online translation of the node in the language (cached per node and language), null when there is none.
+     *
+     * @throws NonUniqueResultException
      */
     public function getNodeTranslationByNodeIdQueryBuilder(int $nodeId, string $lang): ?NodeTranslation
     {
@@ -59,6 +65,9 @@ class NodeTranslationRepository extends EntityRepository
      *
      * @param string $lang (optional) Only return max weight for the
      *                     given language
+     *
+     * @throws NoResultException
+     * @throws NonUniqueResultException
      */
     public function getMaxChildrenWeight(?Node $parentNode = null, ?string $lang = null): int
     {
@@ -171,6 +180,8 @@ class NodeTranslationRepository extends EntityRepository
 
     /**
      * Get the node translation for a given slug string.
+     *
+     * @throws NonUniqueResultException
      */
     public function getNodeTranslationForSlug(
         string $slug,
@@ -308,6 +319,8 @@ class NodeTranslationRepository extends EntityRepository
      * @param null|string|Stringable|UserInterface $owner The user
      *
      * @throws InvalidArgumentException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
      */
     public function createNodeTranslationFor(
         HasNodeInterface $hasNode,
@@ -355,6 +368,8 @@ class NodeTranslationRepository extends EntityRepository
      * @param null|string|Stringable|UserInterface $owner The user
      *
      * @throws InvalidArgumentException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
      *
      * @return NodeTranslation
      */
@@ -389,6 +404,8 @@ class NodeTranslationRepository extends EntityRepository
 
     /**
      * Find best match for given URL and locale.
+     *
+     * @throws NonUniqueResultException
      */
     public function getBestMatchForUrl(string $urlSlug, string $locale): ?NodeTranslation
     {
@@ -452,6 +469,8 @@ class NodeTranslationRepository extends EntityRepository
      *
      * It'll only return the latest version. It'll also hide deleted & offline
      * nodes.
+     *
+     * @throws NonUniqueResultException
      */
     public function getNodeTranslationByLanguageAndInternalName(
         string $language,
@@ -507,6 +526,9 @@ class NodeTranslationRepository extends EntityRepository
         return $this->nodeTranslationsByRefEntityName[$refEntityName];
     }
 
+    /**
+     * @throws NonUniqueResultException
+     */
     public function getParentNodeTranslation(NodeTranslation $nodeTranslation): ?NodeTranslation
     {
         $parent = $nodeTranslation->getNode()->getParent();
@@ -529,6 +551,8 @@ class NodeTranslationRepository extends EntityRepository
 
     /**
      * Returns the node translation for a given slug.
+     *
+     * @throws NonUniqueResultException
      *
      * @return null|NodeTranslation
      */

@@ -8,6 +8,10 @@ use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\PagePartBundle\Entity\PagePartRef;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use InvalidArgumentException;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\PropertyAccess\Exception\AccessException;
+use Symfony\Component\PropertyAccess\Exception\UnexpectedTypeException;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 
 use function is_string;
@@ -38,6 +42,12 @@ readonly class NodeSearcher
      * @param array<string, list<string>|string> $pagepartClasses - a keresendő oldalelem típusok  és a mezők, amelyben a keresés keressen
      * @param null|Node                          $rootNode        - csak ezen node alatt keressen, ha null, akkor minden node jöhet
      * @param null|false|string                  $lang            - csak ezen nyelvű változatokban keres, ha null, akkor az aktuális nyelv lesz, ha más üres érték, akkor nincs nyelvi megkötés
+     *
+     * @throws AccessException
+     * @throws InvalidArgumentException
+     * @throws UnexpectedTypeException
+     * @throws \Symfony\Component\PropertyAccess\Exception\InvalidArgumentException
+     * @throws ServiceCircularReferenceException
      *
      * @return array<int|string, array<string, mixed>>
      */

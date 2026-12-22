@@ -2,7 +2,9 @@
 
 namespace Hgabka\NodeBundle\Command;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Exception\ORMException;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -30,6 +32,9 @@ class UpdateUrlsCommand extends Command
 
     /**
      * {@inheritdoc}
+     *
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {

@@ -2,6 +2,7 @@
 
 namespace Hgabka\NodeBundle\Helper;
 
+use Doctrine\DBAL\Exception;
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\Node;
@@ -77,6 +78,10 @@ class NodeMenuItem
         return $this->getNodeTranslation()->getUrl();
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws Exception
+     */
     public function getParent(): ?self
     {
         if (false === $this->parent) {
@@ -92,6 +97,10 @@ class NodeMenuItem
         $this->parent = $parent;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws Exception
+     */
     public function getParentOfClass(string $class): ?self
     {
         $class = $this->resolveClass($class);
@@ -107,6 +116,9 @@ class NodeMenuItem
     }
 
     /**
+     * @throws InvalidArgumentException
+     * @throws Exception
+     *
      * @return NodeMenuItem[]
      */
     public function getParents(): array
@@ -123,6 +135,9 @@ class NodeMenuItem
 
     /**
      * @param bool $includeHiddenFromNav Include hiddenFromNav nodes
+     *
+     * @throws InvalidArgumentException
+     * @throws Exception
      *
      * @return NodeMenuItem[]
      */
@@ -149,6 +164,9 @@ class NodeMenuItem
     }
 
     /**
+     * @throws InvalidArgumentException
+     * @throws Exception
+     *
      * @return NodeMenuItem[]
      */
     public function getChildrenOfClass(string $class): array
@@ -167,6 +185,9 @@ class NodeMenuItem
 
     /**
      * Get the first child of class, this is not using the getChildrenOfClass method for performance reasons.
+     *
+     * @throws InvalidArgumentException
+     * @throws Exception
      */
     public function getChildOfClass(string $class): ?self
     {
@@ -185,6 +206,10 @@ class NodeMenuItem
         return $this->getNodeTranslation()->getPublicNodeVersion()->getRef($this->em);
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws Exception
+     */
     public function getActive(): bool
     {
         return $this->menu->getActive($this->getSlug());
@@ -192,6 +217,8 @@ class NodeMenuItem
 
     /**
      * The entity namespace aliases ("App:Page") are gone from the ORM 3: the class name must be a full one.
+     *
+     * @throws InvalidArgumentException
      */
     private function resolveClass(string $class): string
     {

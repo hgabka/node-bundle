@@ -55,6 +55,9 @@ final class MakePage extends AbstractMaker
         return 'Creates a page type: entity, admin form and templates';
     }
 
+    /**
+     * @throws \Symfony\Component\Console\Exception\InvalidArgumentException
+     */
     public function configureCommand(Command $command, InputConfiguration $inputConfig): void
     {
         $command
@@ -74,6 +77,10 @@ final class MakePage extends AbstractMaker
     {
     }
 
+    /**
+     * @throws \Symfony\Component\Console\Exception\InvalidArgumentException
+     * @throws InvalidArgumentException
+     */
     public function interact(InputInterface $input, ConsoleStyle $io, Command $command): void
     {
         if (null === $input->getArgument('name')) {
@@ -106,6 +113,10 @@ final class MakePage extends AbstractMaker
         }
     }
 
+    /**
+     * @throws RuntimeCommandException
+     * @throws \Symfony\Component\Console\Exception\InvalidArgumentException
+     */
     public function generate(InputInterface $input, ConsoleStyle $io, Generator $generator): void
     {
         $kind = $this->kind ?? PageKind::tryFrom((string) $input->getOption('kind'));
@@ -154,6 +165,9 @@ final class MakePage extends AbstractMaker
         return implode('', array_map(static fn (string $part): string => ucfirst($part), $parts));
     }
 
+    /**
+     * @throws \Symfony\Component\Console\Exception\InvalidArgumentException
+     */
     private function nextSteps(ConsoleStyle $io, PageSpec $spec, string $root, InputInterface $input): void
     {
         $title = $input->getOption('title');

@@ -2,6 +2,7 @@
 
 namespace Hgabka\NodeBundle\Helper\Services;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Exception\ORMException;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
@@ -12,6 +13,10 @@ use Hgabka\SeoBundle\Entity\Seo;
 use InvalidArgumentException;
 use LogicException;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
+use Symfony\Component\Security\Acl\Exception\AclAlreadyExistsException;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 use function array_key_exists;
@@ -52,6 +57,10 @@ class PageCreatorService
      * @param ContainerInterface $container a ContainerInterface instance
      *
      * @api
+     *
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
      */
     public function setContainer(?ContainerInterface $container = null): void
     {
@@ -94,7 +103,10 @@ class PageCreatorService
      * Automatically calls the ACL + sets the slugs to empty when the page is an Abstract node.
      *
      * @throws InvalidArgumentException
-     * @throws LogicException           when the entity manager or the user entity class was not set
+     * @throws LogicException                     when the entity manager or the user entity class was not set
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws AclAlreadyExistsException
      *
      * @return Node the new node for the page
      */

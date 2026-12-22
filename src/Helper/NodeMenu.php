@@ -2,13 +2,16 @@
 
 namespace Hgabka\NodeBundle\Helper;
 
+use Doctrine\DBAL\Exception;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\NonUniqueResultException;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Repository\NodeRepository;
 use Hgabka\UtilsBundle\Helper\Security\Acl\AclHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
+use InvalidArgumentException;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
@@ -99,6 +102,9 @@ class NodeMenu
     }
 
     /**
+     * @throws InvalidArgumentException
+     * @throws Exception
+     *
      * @return null|NodeMenuItem[]
      */
     public function getTopNodes(): ?array
@@ -131,6 +137,9 @@ class NodeMenu
     }
 
     /**
+     * @throws InvalidArgumentException
+     * @throws Exception
+     *
      * @return null|NodeMenuItem[]
      */
     public function getBreadCrumb(): ?array
@@ -167,6 +176,10 @@ class NodeMenu
         return $this->breadCrumb;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws Exception
+     */
     public function getCurrent(): ?NodeMenuItem
     {
         $this->init();
@@ -178,6 +191,10 @@ class NodeMenu
         return null;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws Exception
+     */
     public function getActiveForDepth(int $depth): ?NodeMenuItem
     {
         $breadCrumb = $this->getBreadCrumb();
@@ -189,6 +206,9 @@ class NodeMenu
     }
 
     /**
+     * @throws InvalidArgumentException
+     * @throws Exception
+     *
      * @return NodeMenuItem[]
      */
     public function getChildren(Node $node, bool $includeHiddenFromNav = true): array
@@ -232,6 +252,9 @@ class NodeMenu
     }
 
     /**
+     * @throws InvalidArgumentException
+     * @throws Exception
+     *
      * @return array|NodeMenuItem[]
      */
     public function getSiblings(Node $node, bool $includeHiddenFromNav = true): array
@@ -252,6 +275,10 @@ class NodeMenu
         return array_values($siblings);
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws Exception
+     */
     public function getPreviousSibling(Node $node, bool $includeHiddenFromNav = true): NodeMenuItem|false
     {
         $this->init();
@@ -270,6 +297,9 @@ class NodeMenu
     }
 
     /**
+     * @throws InvalidArgumentException
+     * @throws Exception
+     *
      * @return bool|NodeMenuItem
      */
     public function getNextSibling(Node $node, bool $includeHiddenFromNav = true)
@@ -295,6 +325,9 @@ class NodeMenu
     /**
      * The menu item of the parent of the given node, null when the node is a top one (or the parent has no
      * translation in the current locale).
+     *
+     * @throws InvalidArgumentException
+     * @throws Exception
      */
     public function getParent(Node $node): ?NodeMenuItem
     {
@@ -309,6 +342,9 @@ class NodeMenu
         return null === $nodeTranslation ? null : new NodeMenuItem($parentNode, $nodeTranslation, false, $this);
     }
 
+    /**
+     * @throws NonUniqueResultException
+     */
     public function getNodeBySlug(NodeTranslation $parentNode, string $slug): ?NodeTranslation
     {
         return $this->em->getRepository(NodeTranslation::class)
@@ -319,6 +355,9 @@ class NodeMenu
      *                                                                    internal
      *                                                                    name
      *                                                                    parent
+     *
+     * @throws InvalidArgumentException
+     * @throws Exception
      */
     public function getNodeByInternalName(
         string $internalName,
@@ -462,6 +501,9 @@ class NodeMenu
 
     /**
      * Check if provided slug is in active path.
+     *
+     * @throws InvalidArgumentException
+     * @throws Exception
      */
     public function getActive(?string $slug): bool
     {
@@ -476,6 +518,9 @@ class NodeMenu
     /**
      * This method initializes the nodemenu only once, the method may be
      * executed multiple times.
+     *
+     * @throws InvalidArgumentException
+     * @throws Exception
      */
     private function init(): void
     {

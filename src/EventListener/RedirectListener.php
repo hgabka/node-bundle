@@ -2,13 +2,21 @@
 
 namespace Hgabka\NodeBundle\EventListener;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Event\PostFlushEventArgs;
+use Doctrine\ORM\Exception\ORMException;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Helper\PagesConfiguration;
 use Hgabka\NodeBundle\Router\SlugRouter;
 use Hgabka\SettingsBundle\Entity\Redirect;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
+use Symfony\Component\Routing\Exception\InvalidParameterException;
+use Symfony\Component\Routing\Exception\MissingMandatoryParametersException;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Contracts\Service\ResetInterface;
@@ -54,6 +62,16 @@ class RedirectListener implements ResetInterface
         }
     }
 
+    /**
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     */
     public function postFlush(PostFlushEventArgs $args): void
     {
         $em = $args->getObjectManager();
@@ -81,6 +99,14 @@ class RedirectListener implements ResetInterface
         $this->changes = [];
     }
 
+    /**
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     */
     private function update(EntityManagerInterface $em, NodeTranslation $translation, ?string $oldUrl): bool
     {
         $repository = $em->getRepository(Redirect::class);
@@ -142,6 +168,13 @@ class RedirectListener implements ResetInterface
 
     /**
      * The path of the page as the slug router knows it, without a request (it works from the console too).
+     *
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
      */
     private function path(string $locale, string $url): string
     {

@@ -3,6 +3,7 @@
 namespace Hgabka\NodeBundle\EventListener;
 
 use Hgabka\NodeBundle\Admin\NodeAdmin;
+use InvalidArgumentException;
 use Sonata\AdminBundle\Event\ConfigureMenuEvent;
 
 /**
@@ -14,6 +15,9 @@ readonly class AdminMenuListener
     {
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function addMenuItems(ConfigureMenuEvent $event): void
     {
         $group = $event->getMenu()->getChild('hg_node.group');

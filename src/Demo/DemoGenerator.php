@@ -2,7 +2,10 @@
 
 namespace Hgabka\NodeBundle\Demo;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Exception\ORMException;
+use Exception;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\Node;
@@ -13,7 +16,10 @@ use Hgabka\PagePartBundle\Helper\Services\PagePartCreatorService;
 use Hgabka\PagePartBundle\PagePartConfigurationReader\PagePartConfigurationReaderInterface;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use InvalidArgumentException;
+use LogicException;
 use ReflectionClass;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
+use Symfony\Component\Security\Acl\Exception\AclAlreadyExistsException;
 use Throwable;
 
 use function count;
@@ -44,6 +50,7 @@ readonly class DemoGenerator
      * Checks the options against the project and plans the pages with their titles. Writes nothing.
      *
      * @throws DemoException
+     * @throws ParameterNotFoundException
      */
     public function plan(DemoOptions $options): DemoPlan
     {
@@ -88,6 +95,9 @@ readonly class DemoGenerator
      * @param null|callable(string): void $progress
      *
      * @throws DemoException
+     * @throws Exception
+     * @throws LogicException
+     * @throws ORMException
      */
     public function build(DemoPlan $plan, ?callable $progress = null): DemoReport
     {
@@ -135,6 +145,13 @@ readonly class DemoGenerator
         return $report;
     }
 
+    /**
+     * @throws DemoException
+     * @throws LogicException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws AclAlreadyExistsException
+     */
     private function createPage(DemoPlan $plan, PlannedPage $planned, ValueGenerator $values): Node
     {
         $options = $plan->options;
@@ -171,6 +188,9 @@ readonly class DemoGenerator
     }
 
     /**
+     * @throws Exception
+     * @throws ORMException
+     *
      * @return int the number of pageparts made
      */
     private function fillPageParts(Node $node, string $locale, DemoPlan $plan, ValueGenerator $values): int
@@ -204,6 +224,9 @@ readonly class DemoGenerator
         return $made;
     }
 
+    /**
+     * @throws DemoException
+     */
     private function parentNode(int|string|null $parent): Node
     {
         $repository = $this->em->getRepository(Node::class);
@@ -240,6 +263,9 @@ readonly class DemoGenerator
         return $classes;
     }
 
+    /**
+     * @throws DemoException
+     */
     private function assertPageClass(string $class): void
     {
         if (!class_exists($class) || !is_a($class, HasNodeInterface::class, true)) {

@@ -2,13 +2,21 @@
 
 namespace Hgabka\NodeBundle\Demo;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Exception\ORMException;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\MediaManager;
 use Hgabka\MediaBundle\Helper\Services\MediaCreatorService;
 use Hgabka\MediaBundle\Repository\FolderRepository;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use LogicException;
+use Random\RandomException;
+use RuntimeException;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 use Throwable;
 
 use function count;
@@ -42,6 +50,14 @@ readonly class DemoMedia
      * The colors of a new image do not come from the seeded random numbers of the run: the content of a run must be
      * the same whether the images were drawn by it or by an earlier run.
      *
+     * @throws DemoException
+     * @throws LogicException
+     * @throws ORMException
+     * @throws RandomException
+     * @throws UniqueConstraintViolationException
+     * @throws ServiceCircularReferenceException
+     * @throws RuntimeException
+     *
      * @return list<Media>
      */
     public function images(int $count): array
@@ -68,6 +84,9 @@ readonly class DemoMedia
      * Removes the demo images for good: the files, the rows and the demo folder, which is ours (nothing else is made
      * there). Not "deleted" as the admin does, so nothing is left for the media:clean-deleted-media command, which
      * would clean the images of the whole site.
+     *
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
      *
      * @return int the number of images removed
      */
@@ -123,6 +142,14 @@ readonly class DemoMedia
         return $folder instanceof Folder && !$folder->isDeleted() ? $folder : null;
     }
 
+    /**
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     * @throws RuntimeException
+     */
     private function folder(): Folder
     {
         $folder = $this->findFolder();
@@ -148,6 +175,14 @@ readonly class DemoMedia
         return $folder;
     }
 
+    /**
+     * @throws DemoException
+     * @throws LogicException
+     * @throws RandomException
+     * @throws ORMException
+     * @throws RuntimeException
+     * @throws UniqueConstraintViolationException
+     */
     private function draw(int $number, Folder $folder): Media
     {
         $image = imagecreatetruecolor(1200, 800);

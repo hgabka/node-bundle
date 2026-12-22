@@ -2,7 +2,9 @@
 
 namespace Hgabka\NodeBundle\Controller;
 
+use Doctrine\DBAL\Exception;
 use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\Mapping\MappingException;
 use Doctrine\Persistence\ManagerRegistry;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\StructureNode;
@@ -11,8 +13,11 @@ use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Hgabka\UtilsBundle\Helper\RequestHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\AclNativeHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
+use InvalidArgumentException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -42,6 +47,12 @@ class WidgetsController extends AbstractController
         return $this->aclHelper;
     }
 
+    /**
+     * @throws BadRequestException
+     * @throws Exception
+     * @throws InvalidArgumentException
+     * @throws MappingException
+     */
     #[Route('/ckselecturl', name: 'HgabkaNodeBundle_ckselecturl')]
     public function ckSelectLinkAction(Request $request): Response
     {
@@ -52,6 +63,12 @@ class WidgetsController extends AbstractController
         return $this->render('@HgabkaNode/Widgets/selectLink.html.twig', $params);
     }
 
+    /**
+     * @throws BadRequestException
+     * @throws Exception
+     * @throws InvalidArgumentException
+     * @throws MappingException
+     */
     #[Route('/selecturl', name: 'HgabkaNodeBundle_selecturl')]
     public function selectLinkAction(Request $request): Response
     {
@@ -63,6 +80,8 @@ class WidgetsController extends AbstractController
     }
 
     /**
+     * @throws ParameterNotFoundException
+     *
      * @return null|array<mixed>|bool|float|int|string|UnitEnum
      */
     protected function getParameter(string $name): array|bool|string|int|float|UnitEnum|null
@@ -70,6 +89,9 @@ class WidgetsController extends AbstractController
         return $this->params->get($name);
     }
 
+    /**
+     * @throws ParameterNotFoundException
+     */
     protected function getBaseTemplate(): string
     {
         $templates = $this->getParameter('sonata.admin.configuration.templates');
@@ -81,6 +103,12 @@ class WidgetsController extends AbstractController
     /**
      * Get the parameters needed in the template. This is common for the
      * default link chooser and the cke link chooser.
+     *
+     * @throws BadRequestException
+     * @throws Exception
+     * @throws InvalidArgumentException
+     * @throws MappingException
+     * @throws ParameterNotFoundException
      *
      * @return array<string, mixed>
      */

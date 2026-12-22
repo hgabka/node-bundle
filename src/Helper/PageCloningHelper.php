@@ -2,7 +2,10 @@
 
 namespace Hgabka\NodeBundle\Helper;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Exception\ORMException;
+use Doctrine\ORM\ORMInvalidArgumentException;
 use Hgabka\NodeBundle\Entity\DuplicateSubPageInterface;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\Node;
@@ -13,6 +16,8 @@ use Hgabka\UtilsBundle\Helper\CloneHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\AclHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
 use InvalidArgumentException;
+use Symfony\Component\Security\Acl\Exception\AclAlreadyExistsException;
+use Symfony\Component\Security\Acl\Exception\AclNotFoundException;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -34,7 +39,11 @@ readonly class PageCloningHelper
 
     /**
      * @throws AccessDeniedException
-     * @throws InvalidArgumentException when the node does not exist
+     * @throws InvalidArgumentException           when the node does not exist
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws AclAlreadyExistsException
+     * @throws AclNotFoundException
      */
     public function duplicateWithChildren(int $id, string $locale, UserInterface $user, ?string $title = null): Node
     {
@@ -59,6 +68,11 @@ readonly class PageCloningHelper
         return $nodeNewPage;
     }
 
+    /**
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws ORMInvalidArgumentException
+     */
     public function clonePage(Node $originalNode, string $locale, ?string $title = null): HasNodeInterface
     {
         $originalRef = $originalNode->getNodeTranslation($locale, true)->getPublicNodeVersion()->getRef($this->em);
@@ -80,6 +94,13 @@ readonly class PageCloningHelper
         return $newPage;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws AclAlreadyExistsException
+     * @throws AclNotFoundException
+     */
     private function createNodeStructureForNewPage(Node $originalNode, HasNodeInterface $newPage, UserInterface $user, string $locale): Node
     {
         $nodeNewPage = $this->em->getRepository(Node::class)->createNodeFor($newPage, $locale, $user);
@@ -96,6 +117,13 @@ readonly class PageCloningHelper
         return $nodeNewPage;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws AclAlreadyExistsException
+     * @throws AclNotFoundException
+     */
     private function cloneChildren(Node $originalNode, HasNodeInterface $newPage, UserInterface $user, string $locale): void
     {
         foreach ($originalNode->getChildren() as $originalNodeChild) {
