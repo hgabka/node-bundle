@@ -1,15 +1,29 @@
 {% extends get_global_template('layout') %}
 
+{# the header of the Sonata pages: the title, and the way back on the right #}
+{% block title %}{{ 'hg_node.compare.title'|trans }}: {{ translation.title }} ({{ translation.lang|upper }}){% endblock %}
+{% block navbar_title %}{{ 'hg_node.compare.title'|trans }}: {{ translation.title }} ({{ translation.lang|upper }}){% endblock %}
+
+{% block actions %}
+    <li>
+        <a class="sonata-action-element" href="{{ path('HgabkaNodeBundle_nodes_edit', { id: translation.node.id, subaction: editor, nodeLocale: translation.lang }) }}">
+            <i class="fa fa-arrow-left" aria-hidden="true"></i> {{ 'hg_node.compare.back'|trans }}
+        </a>
+    </li>
+{% endblock %}
+
+{% block sonata_breadcrumb %}
+    <div class="hidden-xs">
+        <ol class="nav navbar-top-links breadcrumb">
+            <li><a href="{{ path('sonata_admin_dashboard') }}">{{ 'link_breadcrumb_dashboard'|trans({}, 'SonataAdminBundle')|raw }}</a></li>
+            <li><a href="{{ path('HgabkaNodeBundle_nodes_edit', { id: translation.node.id, subaction: editor, nodeLocale: translation.lang }) }}">{{ translation.title }}</a></li>
+            <li class="active"><span>{{ 'hg_node.compare.title'|trans }}</span></li>
+        </ol>
+    </div>
+{% endblock %}
+
 {% block sonata_admin_content %}
     <div class="box box-primary">
-        <div class="box-header with-border">
-            <h3 class="box-title">{{ 'hg_node.compare.title'|trans }}: {{ translation.title }} ({{ translation.lang|upper }})</h3>
-            <div class="box-tools pull-right">
-                <a class="btn btn-sm btn-default" href="{{ path('HgabkaNodeBundle_nodes_edit', { id: translation.node.id, subaction: editor, nodeLocale: translation.lang }) }}">
-                    <i class="fa fa-arrow-left"></i> {{ 'hg_node.compare.back'|trans }}
-                </a>
-            </div>
-        </div>
         <div class="box-body">
             <form method="get" action="{{ path('HgabkaNodeBundle_version_compare', { id: translation.id }) }}" class="form-inline">
                 {% for name, selected in { from: from, to: to } %}

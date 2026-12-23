@@ -607,3 +607,7 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 ## 8.21.0
 
 - Új: mezőlista a verzió-összehasonlításban (az oldal mezői, SEO, pagepart időzítés). Headless projektben is megnyitható.
+
+## 8.21.1
+
+- A verzió-összehasonlító oldal a Sonata oldalak fejlécét használja (cím, breadcrumb, vissza gomb).
