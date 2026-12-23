@@ -41,6 +41,18 @@ services:
             $frontendPreviewUrl: '%hgabka_node.api.preview_url%'
         tags: ['controller.service_arguments']
 
+    Hgabka\NodeBundle\Compare\HtmlDiffer: ~
+
+    Hgabka\NodeBundle\Compare\VersionRenderer:
+        arguments: ['@http_kernel', '@Hgabka\NodeBundle\Helper\PreviewLink', '@security.token_storage', '@?webpack_encore.entrypoint_lookup_collection']
+
+    Hgabka\NodeBundle\Controller\VersionCompareController:
+        autoconfigure: true
+        autowire: true
+        arguments:
+            $contentSelector: '%hgabka_node.version_compare.content_selector%'
+        tags: ['controller.service_arguments']
+
     hgabka_node.redirect_listener:
         class: Hgabka\NodeBundle\EventListener\RedirectListener
         arguments: ['@hgabka_node.slugrouter', '@hgabka_node.pages_configuration', '%hgabka_node.auto_redirect%']

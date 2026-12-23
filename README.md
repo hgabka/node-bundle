@@ -281,6 +281,27 @@ A többi oldalra a morzsamenü „vissza a listához” linkjével lehet lépni.
 
 Ahol a web profiler be van kapcsolva (jellemzően `dev`), a toolbaron „Node” panel jelenik meg a node fából kiszolgált oldalakon: node azonosító, cím, nyelv, online állapot, oldaltípus, belső név és „Edit page” link a szerkesztőre. Beállítani nem kell.
 
+## Verzió-összehasonlítás
+
+Az oldalszerkesztő „Verziók” ablakában az „Összehasonlítás” link a kiválasztott verziót veti össze a jelenlegivel (a piszkozat és a publikus közül az utoljára módosítottal). A két verzió mindig időrendben áll: a törölt a régebbiben volt, az új az újabban. A két verzió az előnézet útvonalán renderelődik, az eredmény az oldal saját kinézetével jelenik meg:
+
+- a törölt rész piros (áthúzva), az új zöld; a megváltozott kinézetű blokk (pl. más osztály) sárga pontozott keretet kap;
+- a blokkokat először párosítja, a szöveget szóról szóra veti össze; a formázás, a link címe és a kép cseréje is eltérés;
+- a verziónként más pagepart-azonosítók (`id`, `data-*`, `aria-*`, `#...` hivatkozások számai), a scriptek és a rejtett mezők nem számítanak;
+- az áthelyezett rész töröltként és újként látszik; egy nagyon hosszú (kb. 1200 szónál hosszabb), elején és végén is átírt szövegrész egészében cserének;
+- az eredményben a JavaScript nem fut: a csak JS-sel megjelenő tartalom rejtve maradhat;
+- nem látszik, ami nem jelenik meg az oldalon (SEO, menücím, slug, pagepart időzítés).
+
+Az oldalnak csak a tartalmi része kerül összevetésre:
+
+```yaml
+hgabka_node:
+    version_compare:
+        content_selector: 'main'   # CSS szelektor; ha nincs találat, a teljes body
+```
+
+Jogosultság: az oldal szerkesztési joga. Headless frontend (`api.preview_url`) mellett a link nem jelenik meg.
+
 ## Kiszolgálás (slug routing)
 
 A `Router\SlugRouter` a `/{url}` mintára (és nyelv-prefixre) illeszt, majd a `Controller\SlugController::slug()` megkeresi a `NodeTranslation`-t, ellenőrzi a jogosultságot (`SlugSecurityEvent`), betölti a verziót (előnézeti módban a `version` paraméter egy `NodeVersion` id-t jelöl), és az oldal `service()` metódusát hívja (`PageInterface::service`), vagy a `SlugActionInterface` szerinti controller actiont. Eseményei: `PRE_SLUG_ACTION`, `POST_SLUG_ACTION`, `SLUG_SECURITY`.
@@ -576,3 +597,8 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 ## 8.19.0
 
 - Új: `hgabka:nodes:cron` (óránként, `0 * * * *`) és `hgabka:links:check` (éjjel 03:30, és külön heti `--external` futás vasárnap 04:00, csak ha van `symfony/http-client`) `#[AsCronJob]` jelölést kapott: a `hgabka/cron-bundle` ezzel az ütemezéssel futtatja őket, a projekt a konfigurációban felülírhatja vagy kikapcsolhatja. A cron-bundle nélkül a jelölés nem csinál semmit. Figyelem: az időzített publikálás időpontját a szerkesztő `hgabka_node.publish_later_stepping` lépésekben (alapból 15 perc) választja, az óránkénti futással egy oldal akár egy órát is késhet. Pontos időzítéshez futtasd negyedóránként (`*/15 * * * *`), vagy állítsd a lépést 60-ra. A jelölések leírása fordítási kulcs (`hg_node.cron.update_nodes`, `hg_node.cron.check_links`, `hg_node.cron.check_links_external`), magyar és angol fordítással, így az admin lefordítva mutatja. Követelmény: `hgabka/utils-bundle` ^8.15.0.
+
+## 8.20.0
+
+- Új: verzió-összehasonlítás az adminban (lásd a „Verzió-összehasonlítás” szakaszt). Új útvonalak a bundle `routing.yaml`-jában (`/cms/compare`), új konfig: `hgabka_node.version_compare.content_selector`.
+- Új függőség: `ext-dom`.

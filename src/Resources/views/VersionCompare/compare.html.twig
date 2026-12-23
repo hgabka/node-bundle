@@ -1,0 +1,81 @@
+{% extends get_global_template('layout') %}
+
+{% block sonata_admin_content %}
+    <div class="box box-primary">
+        <div class="box-header with-border">
+            <h3 class="box-title">{{ 'hg_node.compare.title'|trans }}: {{ translation.title }} ({{ translation.lang|upper }})</h3>
+            <div class="box-tools pull-right">
+                <a class="btn btn-sm btn-default" href="{{ path('HgabkaNodeBundle_nodes_edit', { id: translation.node.id, subaction: editor, nodeLocale: translation.lang }) }}">
+                    <i class="fa fa-arrow-left"></i> {{ 'hg_node.compare.back'|trans }}
+                </a>
+            </div>
+        </div>
+        <div class="box-body">
+            <form method="get" action="{{ path('HgabkaNodeBundle_version_compare', { id: translation.id }) }}" class="form-inline">
+                {% for name, selected in { from: from, to: to } %}
+                    <div class="form-group">
+                        <label for="hg-compare-{{ name }}">{{ ('hg_node.compare.' ~ name)|trans }}</label>
+                        <select name="{{ name }}" id="hg-compare-{{ name }}" class="form-control" onchange="this.form.submit()">
+                            {% for version in versions %}
+                                <option value="{{ version.id }}"{% if version.id == selected.id %} selected{% endif %}>
+                                    {{ version.updated|date('Y-m-d H:i') }} · {{ ('hg_node.version.' ~ version.type)|trans }} · {{ version.owner }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                {% endfor %}
+
+                <div class="btn-group" style="margin-left: 1em;">
+                    <button type="button" class="btn btn-default active hg-compare-width" data-width="100%" title="{{ 'hg_node.compare.desktop'|trans }}"><i class="fa fa-desktop"></i></button>
+                    <button type="button" class="btn btn-default hg-compare-width" data-width="390px" title="{{ 'hg_node.compare.mobile'|trans }}"><i class="fa fa-mobile"></i></button>
+                </div>
+
+                {% if revertible %}
+                    <a class="btn btn-warning pull-right" href="{{ path('HgabkaNodeBundle_nodes_revert', { id: translation.node.id, version: from.id, nodeLocale: translation.lang }) }}">
+                        <i class="fa fa-refresh"></i> {{ 'hg_node.compare.revert'|trans }}
+                    </a>
+                {% endif %}
+            </form>
+
+            <p style="margin-top: 1em;">
+                <span style="background: #f8c9ce; text-decoration: line-through; padding: 0 .4em;">{{ 'hg_node.compare.removed'|trans }}</span>
+                <span style="background: #c8f0ce; text-decoration: underline; padding: 0 .4em;">{{ 'hg_node.compare.added'|trans }}</span>
+                <span style="border: 2px dotted #e0a800; padding: 0 .4em;">{{ 'hg_node.compare.changed'|trans }}</span>
+                <strong id="hg-compare-status" style="margin-left: 1em;">{{ 'hg_node.compare.loading'|trans }}</strong>
+            </p>
+
+            <iframe id="hg-compare-frame" sandbox="allow-same-origin" title="{{ 'hg_node.compare.title'|trans }}"
+                    data-same="{{ 'hg_node.compare.same'|trans }}" data-count="{{ 'hg_node.compare.count'|trans }}"
+                    style="display: block; width: 100%; height: 75vh; margin: 0 auto; border: 1px solid #ddd; background: #fff;"></iframe>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            var frame = document.getElementById('hg-compare-frame');
+            var status = document.getElementById('hg-compare-status');
+
+            frame.addEventListener('load', function () {
+                var meta = frame.contentDocument && frame.contentDocument.querySelector('meta[name="hg-diff-changes"]');
+                if (!frame.getAttribute('src')) {
+                    return;
+                }
+                status.textContent = !meta ? '' : (meta.content === '0' ? frame.dataset.same : frame.dataset.count.replace('%count%', meta.content));
+                var first = meta && frame.contentDocument.querySelector('.hg-diff-add, .hg-diff-del, .hg-diff-changed');
+                if (first) {
+                    first.scrollIntoView({block: 'center'});
+                }
+            });
+            frame.src = {{ path('HgabkaNodeBundle_version_compare_result', { id: translation.id, from: from.id, to: to.id })|json_encode|raw }};
+
+            document.querySelectorAll('.hg-compare-width').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    document.querySelectorAll('.hg-compare-width').forEach(function (other) {
+                        other.classList.toggle('active', other === button);
+                    });
+                    frame.style.width = button.dataset.width;
+                });
+            });
+        })();
+    </script>
+{% endblock %}

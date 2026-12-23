@@ -68,6 +68,7 @@
     ],
     "require": {
         "php": "^8.4",
+        "ext-dom": "*",
         "doctrine/orm": "^3.7",
         "symfony/expression-language": "^7.0|^8.0",
         "symfony/form": "^7.0|^8.0",

@@ -41,6 +41,21 @@ pages:
     movingconfirmation: You are moving "%title%" to "%target%", are you sure?
 
 hg_node:
+    compare:
+        back: 'Back to the editor'
+        title: 'Compare versions'
+        from: 'Older'
+        to: 'Newer'
+        desktop: 'Desktop view'
+        mobile: 'Mobile view'
+        revert: 'Revert to the older one'
+        removed: 'Removed'
+        added: 'Added'
+        changed: 'Changed look'
+        loading: 'Comparing…'
+        same: 'There is no visible difference.'
+        count: '%count% differences'
+        error: 'The versions could not be compared.'
     preview_share:
         title: 'Shareable preview link'
         help: 'Anyone can open this link without logging in until it expires. It shows the current draft.'
@@ -199,6 +214,7 @@ hg_node:
             actions:
                 preview:    Preview
                 revert:     Revert
+                compare: 'Compare'
         add_subpage:
             title:          Add subpage
             label:

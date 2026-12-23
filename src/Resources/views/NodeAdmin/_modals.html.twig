@@ -193,6 +193,13 @@
                                     <i class="fa fa-eye"></i>
                                     {{ 'hg_node.modal.versions.actions.preview'|trans() }}
                                 </a>
+                                {% set draftIsCurrent = draftNodeVersion is not null and (publicVersion is null or draftNodeVersion.updated >= publicVersion.updated) %}
+                                {% if versionCompare|default(false) and nodeVersion.id != (draftIsCurrent ? draftNodeVersion : publicVersion).id|default(null) %}
+                                    <a href="{{ path('HgabkaNodeBundle_version_compare', { 'id': nodeTranslation.id, 'from': nodeVersion.id }) }}" class="link--text table__actions__item table__actions__item--block">
+                                        <i class="fa fa-columns"></i>
+                                        {{ 'hg_node.modal.versions.actions.compare'|trans() }}
+                                    </a>
+                                {% endif %}
                                 {% if (draftNodeVersion is null or nodeVersion.id != draftNodeVersion.id) and (publicVersion is null or nodeVersion.id != publicVersion.id) %}
                                     <a href="{{ path('HgabkaNodeBundle_nodes_revert', { 'id': node.id, 'version': nodeVersion.id }) }}" class="link--text table__actions__item table__actions__item--block">
                                         <i class="fa fa-refresh"></i>

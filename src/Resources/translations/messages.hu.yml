@@ -43,6 +43,21 @@ pages:
 "This list contains all the pages, chronologically ordered by updated date.": "A lista az összes oldalt tartalmazza az utolsó frissítés idejének sorrendjében."
 
 hg_node:
+    compare:
+        back: 'Vissza a szerkesztéshez'
+        title: 'Verziók összehasonlítása'
+        from: 'Régebbi'
+        to: 'Újabb'
+        desktop: 'Asztali nézet'
+        mobile: 'Mobil nézet'
+        revert: 'Visszaállítás a régebbire'
+        removed: 'Törölt'
+        added: 'Új'
+        changed: 'Megváltozott kinézet'
+        loading: 'Összehasonlítás…'
+        same: 'Nincs látható különbség.'
+        count: '%count% eltérés'
+        error: 'A verziókat nem sikerült összehasonlítani.'
     preview_share:
         title: 'Megosztható előnézeti link'
         help: 'A linket bejelentkezés nélkül bárki megnyithatja, amíg le nem jár. A mostani piszkozatot mutatja.'
@@ -198,6 +213,7 @@ hg_node:
             actions:
                 preview: Előnézet
                 revert: Visszaállít
+                compare: 'Összehasonlítás'
         add_subpage:
             title: Aloldal hozzáadása
             label:

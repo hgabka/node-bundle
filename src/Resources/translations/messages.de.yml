@@ -19,6 +19,21 @@ pages:
     copynotavailable: "Bitte zuerst die übergeordnete Seite übersetzen."
 
 hg_node:
+    compare:
+        back: 'Zurück zur Bearbeitung'
+        title: 'Versionen vergleichen'
+        from: 'Älter'
+        to: 'Neuer'
+        desktop: 'Desktop-Ansicht'
+        mobile: 'Mobile Ansicht'
+        revert: 'Ältere Version wiederherstellen'
+        removed: 'Entfernt'
+        added: 'Neu'
+        changed: 'Geändertes Aussehen'
+        loading: 'Vergleich läuft…'
+        same: 'Es gibt keinen sichtbaren Unterschied.'
+        count: '%count% Unterschiede'
+        error: 'Die Versionen konnten nicht verglichen werden.'
     preview_share:
         title: 'Teilbarer Vorschaulink'
         help: 'Der Link kann bis zum Ablauf ohne Anmeldung geöffnet werden. Er zeigt den aktuellen Entwurf.'
@@ -167,6 +182,7 @@ hg_node:
             actions:
                 preview:    Preview
                 revert:     Revert
+                compare: 'Vergleichen'
         add_subpage:
             title:          Add subpage
             label:
