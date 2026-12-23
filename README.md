@@ -611,3 +611,7 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 ## 8.21.1
 
 - A verzió-összehasonlító oldal a Sonata oldalak fejlécét használja (cím, breadcrumb, vissza gomb).
+
+## 8.22.0
+
+- Új: a `hgabka:links:check` a futás végén `LinkCheck\LinksCheckedEvent` eseményt vált ki (a törött linkek listája, üres, ha nincs). A `hgabka/notification-bundle` ^8.1 ebből készít admin értesítést.

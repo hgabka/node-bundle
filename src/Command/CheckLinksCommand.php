@@ -3,7 +3,9 @@
 namespace Hgabka\NodeBundle\Command;
 
 use Hgabka\NodeBundle\LinkCheck\BrokenLinkFinder;
+use Hgabka\NodeBundle\LinkCheck\LinksCheckedEvent;
 use Hgabka\UtilsBundle\Attribute\AsCronJob;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Exception\InvalidArgumentException;
@@ -17,7 +19,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 #[AsCronJob(schedule: '0 4 * * 0', options: '--external', name: 'hgabka:links:check --external', timeout: 7200, requires: 'Symfony\\Component\\HttpClient\\HttpClient', description: 'hg_node.cron.check_links_external')]
 class CheckLinksCommand extends Command
 {
-    public function __construct(private readonly BrokenLinkFinder $finder)
+    public function __construct(private readonly BrokenLinkFinder $finder, private readonly ?EventDispatcherInterface $dispatcher = null)
     {
         parent::__construct();
     }
@@ -49,6 +51,7 @@ class CheckLinksCommand extends Command
         }
 
         $broken = $this->finder->find();
+        $this->dispatcher?->dispatch(new LinksCheckedEvent($broken, (bool) $input->getOption('external')));
         if ([] === $broken) {
             $io->success('No broken links');
 
