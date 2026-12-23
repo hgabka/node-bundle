@@ -1201,7 +1201,7 @@ class NodeAdminController extends CRUDController
             'page' => $page,
             'entityname' => ClassLookup::getClass($page),
             'nodeVersions' => $nodeVersions,
-            'versionCompare' => !$this->getParameter('hgabka_node.api.preview_url'),
+            'versionCompare' => true,
             'node' => $node,
             'nodeTranslation' => $nodeTranslation,
             'draft' => $draft,

@@ -46,11 +46,15 @@ services:
     Hgabka\NodeBundle\Compare\VersionRenderer:
         arguments: ['@http_kernel', '@Hgabka\NodeBundle\Helper\PreviewLink', '@security.token_storage', '@?webpack_encore.entrypoint_lookup_collection']
 
+    Hgabka\NodeBundle\Compare\FieldComparer:
+        autowire: true
+
     Hgabka\NodeBundle\Controller\VersionCompareController:
         autoconfigure: true
         autowire: true
         arguments:
             $contentSelector: '%hgabka_node.version_compare.content_selector%'
+            $previewUrl: '%hgabka_node.api.preview_url%'
         tags: ['controller.service_arguments']
 
     hgabka_node.redirect_listener:

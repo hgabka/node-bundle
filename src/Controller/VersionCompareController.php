@@ -3,6 +3,8 @@
 namespace Hgabka\NodeBundle\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Hgabka\NodeBundle\Compare\FieldChange;
+use Hgabka\NodeBundle\Compare\FieldComparer;
 use Hgabka\NodeBundle\Compare\HtmlDiffer;
 use Hgabka\NodeBundle\Compare\VersionOrder;
 use Hgabka\NodeBundle\Compare\VersionRenderer;
@@ -30,6 +32,8 @@ class VersionCompareController extends AbstractController
         private readonly HtmlDiffer $differ,
         private readonly string $contentSelector = 'main',
         private readonly ?LoggerInterface $logger = null,
+        private readonly ?FieldComparer $fieldComparer = null,
+        private readonly ?string $previewUrl = null,
     ) {
     }
 
@@ -52,6 +56,10 @@ class VersionCompareController extends AbstractController
         return $this->render('@HgabkaNode/VersionCompare/compare.html.twig', [
             'translation' => $translation,
             'versions' => $this->em->getRepository(NodeVersion::class)->findBy(['nodeTranslation' => $translation], ['updated' => 'DESC']),
+            // null when the fields could not be read
+            'fieldChanges' => $this->fieldChanges($from, $to),
+            // a headless frontend renders the pages, they cannot be shown here
+            'visual' => !$this->previewUrl,
             // the editor of what was worked on last
             'editor' => $current->getId() === $translation->getDraftNodeVersion()?->getId() ? 'draft' : 'public',
             'from' => $from,
@@ -98,6 +106,23 @@ class VersionCompareController extends AbstractController
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
 
         return $response;
+    }
+
+    /**
+     * @return null|list<FieldChange>
+     */
+    private function fieldChanges(NodeVersion $from, NodeVersion $to): ?array
+    {
+        try {
+            $old = $from->getRef($this->em);
+            $new = $to->getRef($this->em);
+
+            return null === $old || null === $new ? null : $this->fieldComparer?->compare($old, $new);
+        } catch (Throwable $e) {
+            $this->logger?->error('The fields of the versions could not be compared', ['exception' => $e]);
+
+            return null;
+        }
     }
 
     private function version(NodeTranslation $translation, int $id): ?NodeVersion

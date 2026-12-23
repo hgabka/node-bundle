@@ -44,6 +44,19 @@ pages:
 
 hg_node:
     compare:
+        fields:
+            title: 'Megváltozott mezők'
+            group: 'Csoport'
+            field: 'Mező'
+            old: 'Régebbi'
+            new: 'Újabb'
+            'yes': 'igen'
+            'no': 'nem'
+            none: 'A tárolt mezőkben nincs eltérés.'
+            failed: 'A mezőket nem sikerült összehasonlítani.'
+            page: 'Oldal'
+            seo: 'SEO'
+            schedule: 'Időzítés'
         back: 'Vissza a szerkesztéshez'
         title: 'Verziók összehasonlítása'
         from: 'Régebbi'

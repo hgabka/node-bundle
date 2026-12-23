@@ -25,10 +25,12 @@
                     </div>
                 {% endfor %}
 
+                {% if visual %}
                 <div class="btn-group" style="margin-left: 1em;">
                     <button type="button" class="btn btn-default active hg-compare-width" data-width="100%" title="{{ 'hg_node.compare.desktop'|trans }}"><i class="fa fa-desktop"></i></button>
                     <button type="button" class="btn btn-default hg-compare-width" data-width="390px" title="{{ 'hg_node.compare.mobile'|trans }}"><i class="fa fa-mobile"></i></button>
                 </div>
+                {% endif %}
 
                 {% if revertible %}
                     <a class="btn btn-warning pull-right" href="{{ path('HgabkaNodeBundle_nodes_revert', { id: translation.node.id, version: from.id, nodeLocale: translation.lang }) }}">
@@ -37,6 +39,7 @@
                 {% endif %}
             </form>
 
+            {% if visual %}
             <p style="margin-top: 1em;">
                 <span style="background: #f8c9ce; text-decoration: line-through; padding: 0 .4em;">{{ 'hg_node.compare.removed'|trans }}</span>
                 <span style="background: #c8f0ce; text-decoration: underline; padding: 0 .4em;">{{ 'hg_node.compare.added'|trans }}</span>
@@ -47,9 +50,41 @@
             <iframe id="hg-compare-frame" sandbox="allow-same-origin" title="{{ 'hg_node.compare.title'|trans }}"
                     data-same="{{ 'hg_node.compare.same'|trans }}" data-count="{{ 'hg_node.compare.count'|trans }}"
                     style="display: block; width: 100%; height: 75vh; margin: 0 auto; border: 1px solid #ddd; background: #fff;"></iframe>
+            {% endif %}
+
+            {% if fieldChanges is null %}
+                <p class="text-danger">{{ 'hg_node.compare.fields.failed'|trans }}</p>
+            {% elseif fieldChanges is empty %}
+                <p class="text-muted">{{ 'hg_node.compare.fields.none'|trans }}</p>
+            {% else %}
+                <h4>{{ 'hg_node.compare.fields.title'|trans }} ({{ fieldChanges|length }})</h4>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-condensed" style="word-break: break-word;">
+                        <thead>
+                            <tr>
+                                <th style="width: 10%;">{{ 'hg_node.compare.fields.group'|trans }}</th>
+                                <th style="width: 20%;">{{ 'hg_node.compare.fields.field'|trans }}</th>
+                                <th style="width: 35%;">{{ 'hg_node.compare.fields.old'|trans }}</th>
+                                <th style="width: 35%;">{{ 'hg_node.compare.fields.new'|trans }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for change in fieldChanges %}
+                                <tr>
+                                    <td>{{ ('hg_node.compare.fields.' ~ change.group)|trans }}</td>
+                                    <td>{{ change.label }}</td>
+                                    <td{% if change.old != '' %} style="background: #fbe3e5;"{% endif %}>{{ change.old != '' ? change.old : '—' }}</td>
+                                    <td{% if change.new != '' %} style="background: #e3f7e6;"{% endif %}>{{ change.new != '' ? change.new : '—' }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
         </div>
     </div>
 
+    {% if visual %}
     <script>
         (function () {
             var frame = document.getElementById('hg-compare-frame');
@@ -78,4 +113,5 @@
             });
         })();
     </script>
+    {% endif %}
 {% endblock %}

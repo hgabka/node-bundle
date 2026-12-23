@@ -20,6 +20,19 @@ pages:
 
 hg_node:
     compare:
+        fields:
+            title: 'Geänderte Felder'
+            group: 'Gruppe'
+            field: 'Feld'
+            old: 'Älter'
+            new: 'Neuer'
+            'yes': 'ja'
+            'no': 'nein'
+            none: 'Die gespeicherten Felder sind gleich.'
+            failed: 'Die Felder konnten nicht verglichen werden.'
+            page: 'Seite'
+            seo: 'SEO'
+            schedule: 'Zeitplan'
         back: 'Zurück zur Bearbeitung'
         title: 'Versionen vergleichen'
         from: 'Älter'

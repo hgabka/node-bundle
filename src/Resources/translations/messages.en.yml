@@ -42,6 +42,19 @@ pages:
 
 hg_node:
     compare:
+        fields:
+            title: 'Changed fields'
+            group: 'Group'
+            field: 'Field'
+            old: 'Older'
+            new: 'Newer'
+            'yes': 'yes'
+            'no': 'no'
+            none: 'The stored fields are the same.'
+            failed: 'The fields could not be compared.'
+            page: 'Page'
+            seo: 'SEO'
+            schedule: 'Schedule'
         back: 'Back to the editor'
         title: 'Compare versions'
         from: 'Older'

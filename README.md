@@ -290,7 +290,8 @@ Az oldalszerkesztő „Verziók” ablakában az „Összehasonlítás” link a
 - a verziónként más pagepart-azonosítók (`id`, `data-*`, `aria-*`, `#...` hivatkozások számai), a scriptek és a rejtett mezők nem számítanak;
 - az áthelyezett rész töröltként és újként látszik; egy nagyon hosszú (kb. 1200 szónál hosszabb), elején és végén is átírt szövegrész egészében cserének;
 - az eredményben a JavaScript nem fut: a csak JS-sel megjelenő tartalom rejtve maradhat;
-- nem látszik, ami nem jelenik meg az oldalon (SEO, menücím, slug, pagepart időzítés).
+- ami nem jelenik meg az oldalon, a keret alatti mezőlistában látszik: az oldal mezői (menücím, oldalcím, a projekt saját mezői és kapcsolatai), a SEO és a közösségi adatok, a pagepartok időzítése; a mezők neve az admin űrlapé;
+- a slug és a node beállításai (pl. menüből elrejtés) nem verziózottak, ezért nem hasonlíthatók össze.
 
 Az oldalnak csak a tartalmi része kerül összevetésre:
 
@@ -300,7 +301,7 @@ hgabka_node:
         content_selector: 'main'   # CSS szelektor; ha nincs találat, a teljes body
 ```
 
-Jogosultság: az oldal szerkesztési joga. Headless frontend (`api.preview_url`) mellett a link nem jelenik meg.
+Jogosultság: az oldal szerkesztési joga. Headless frontend (`api.preview_url`) mellett csak a mezőlista látszik.
 
 ## Kiszolgálás (slug routing)
 
@@ -602,3 +603,7 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 
 - Új: verzió-összehasonlítás az adminban (lásd a „Verzió-összehasonlítás” szakaszt). Új útvonalak a bundle `routing.yaml`-jában (`/cms/compare`), új konfig: `hgabka_node.version_compare.content_selector`.
 - Új függőség: `ext-dom`.
+
+## 8.21.0
+
+- Új: mezőlista a verzió-összehasonlításban (az oldal mezői, SEO, pagepart időzítés). Headless projektben is megnyitható.
