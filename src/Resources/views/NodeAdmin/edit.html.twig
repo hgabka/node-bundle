@@ -59,7 +59,7 @@
                     |trans({'%public_url%': path('HgabkaNodeBundle_nodes_edit', { 'id': node.id})})
                     |raw
                 }}
-                <form action="{{ path('HgabkaNodeBundle_nodes_discarddraft', { 'id': node.id }) }}" method="post" style="display: inline" onsubmit="return confirm('{{ 'hg_node.admin.discard_draft.confirm'|trans|e('js') }}');">
+                <form action="{{ path('HgabkaNodeBundle_nodes_discarddraft', { 'id': node.id }) }}" method="post" style="display: inline" data-confirm="{{ 'hg_node.admin.discard_draft.confirm'|trans }}" onsubmit="if (window.myConfirm && document.getElementById('alertifyDialog')) { var form = this; window.myConfirm(form.dataset.confirm, function () { form.submit(); }); return false; } return window.confirm(this.dataset.confirm);">
                     <input type="hidden" name="_token" value="{{ csrf_token('discard_draft_' ~ node.id) }}">
                     <button type="submit" class="btn btn-link btn-xs">{{ 'hg_node.admin.discard_draft.button'|trans }}</button>
                 </form>
