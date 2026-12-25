@@ -45,6 +45,11 @@ class OpenApiTest extends TestCase
         $this->assertSame(['hu', 'en'], $parameters[0]['schema']['enum']);
     }
 
+    public function testAnApiThatIsNotImportedAddsNoSchema(): void
+    {
+        $this->assertEquals((object) [], $this->document([])['components']['schemas']);
+    }
+
     public function testEveryReferenceHasASchema(): void
     {
         $document = $this->document([]);

@@ -624,3 +624,7 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 ## 8.23.0
 
 - `GET /openapi.json`: a headless API OpenAPI 3.1 leírása. Más bundle vagy a projekt az `OpenApiProviderInterface`-szel adhat hozzá végpontot.
+
+## 8.23.1
+
+- Az `openapi.json`-ba csak az importált API-k sémái kerülnek be.

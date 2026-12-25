@@ -31,6 +31,7 @@ readonly class OpenApiBuilder
         $schemas = [];
 
         foreach ($this->providers as $provider) {
+            $imported = false;
             foreach ($provider->getOperations() as $name => $operation) {
                 $route = $routes->get($name);
                 if (null === $route) {
@@ -38,8 +39,12 @@ readonly class OpenApiBuilder
                 }
 
                 $paths[$route->getPath()] = ['get' => $this->operation($name, $route, $operation)];
+                $imported = true;
             }
-            $schemas += $provider->getSchemas();
+            // the schemas of an API that is not imported would be unused
+            if ($imported) {
+                $schemas += $provider->getSchemas();
+            }
         }
         ksort($paths);
         ksort($schemas);
