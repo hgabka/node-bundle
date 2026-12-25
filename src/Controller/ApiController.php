@@ -5,6 +5,7 @@ namespace Hgabka\NodeBundle\Controller;
 use Collator;
 use Doctrine\DBAL\Exception;
 use Doctrine\ORM\EntityManagerInterface;
+use Hgabka\NodeBundle\Api\OpenApi\OpenApiBuilder;
 use Hgabka\NodeBundle\Api\PageSerializer;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
@@ -59,6 +60,7 @@ readonly class ApiController
         private string $routeStrategy,
         private int $cacheMaxAge,
         private ?PreviewLink $previewLink = null,
+        private ?OpenApiBuilder $openApiBuilder = null,
     ) {
     }
 
@@ -245,6 +247,22 @@ readonly class ApiController
             'offset' => $offset,
             'items' => $items,
         ]);
+    }
+
+    /**
+     * The description of this API (and of the other bundles that add to it) for code generators and documentation.
+     *
+     * @throws InvalidArgumentException
+     * @throws NotFoundHttpException
+     */
+    #[Route('/openapi.json', name: 'hgabka_node_api_openapi', options: ['i18n' => false], defaults: ['_format' => 'json'], methods: ['GET'])]
+    public function openApi(Request $request): JsonResponse
+    {
+        if (null === $this->openApiBuilder) {
+            throw new NotFoundHttpException('No description');
+        }
+
+        return $this->respond($request, $this->openApiBuilder->build($request->getBaseUrl()));
     }
 
     /**

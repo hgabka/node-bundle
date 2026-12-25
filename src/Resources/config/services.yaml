@@ -337,6 +337,15 @@ services:
             $em: '@doctrine.orm.entity_manager'
             $eventDispatcher: '@event_dispatcher'
 
+    Hgabka\NodeBundle\Api\OpenApi\NodeApiDescription:
+        autowire: true
+        tags: ['hgabka_node.openapi_provider']
+
+    Hgabka\NodeBundle\Api\OpenApi\OpenApiBuilder:
+        autowire: true
+        arguments:
+            $router: '@router.default'
+
     Hgabka\NodeBundle\Controller\ApiController:
         autowire: true
         autoconfigure: true
@@ -346,6 +355,7 @@ services:
             $routeStrategy: '%hgabka_node.route_strategy%'
             $cacheMaxAge: '%hgabka_node.api.cache_max_age%'
             $previewLink: '@Hgabka\NodeBundle\Helper\PreviewLink'
+            $openApiBuilder: '@Hgabka\NodeBundle\Api\OpenApi\OpenApiBuilder'
 
     Hgabka\NodeBundle\EventListener\ApiExceptionListener:
         autoconfigure: true

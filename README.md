@@ -369,12 +369,17 @@ hgabka_node_api:
 | `GET /menu/{locale}` | a látható oldalfa |
 | `GET /nodes` | minden engedélyezett nyelv minden online oldala (`generateStaticParams()`, sitemap) |
 | `GET /nodes/{id}/children/{locale}` | egy oldal látható, online gyerekoldalai: szűrhető, rendezhető, lapozható lista |
+| `GET /openapi.json` | az API OpenAPI 3.1 leírása (kódgeneráláshoz, dokumentációhoz) |
 
 Csak az online, nem törölt oldalak jönnek vissza, amelyeket a névtelen felhasználó megtekinthet (VIEW). A nem engedélyezett nyelv, az ismeretlen
 slug és az offline oldal JSON 404. A válaszok publikusak, sütimentesek és ETag-gel validálhatók (`hgabka_node.api.cache_max_age`,
 alapértelmezetten 300 mp). A kérés nyelve az URL nyelvére áll be. A `parts` a pagepart-bundle `PagePartSerializer`-éből jön; az oldaltípus-specifikus
 mezőket a `page` kulcsba egy `PageNormalizerInterface` (autoconfigure, `hgabka_node.page_normalizer` tag) teszi, a teljes választ pedig a
 `PageNormalizeEvent` módosíthatja.
+
+### OpenAPI leírás
+
+A `GET /openapi.json` a ténylegesen importált végpontokat írja le, a valós prefixszel. TypeScript típusok például: `npx openapi-typescript https://pelda.hu/api/v1/openapi.json -o api.d.ts`. Más bundle vagy a projekt saját végpontokat egy `Api\OpenApi\OpenApiProviderInterface`-t megvalósító, `hgabka_node.openapi_provider` taggel ellátott szolgáltatással ad hozzá. A `{slug}` tartalmazhat `/` jelet, ezt az OpenAPI nem tudja kifejezni: a generált kliensben ne kódolja `%2F`-re.
 
 ### Gyerekoldalak listája
 
@@ -615,3 +620,7 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 ## 8.22.0
 
 - Új: a `hgabka:links:check` a futás végén `LinkCheck\LinksCheckedEvent` eseményt vált ki (a törött linkek listája, üres, ha nincs). A `hgabka/notification-bundle` ^8.1 ebből készít admin értesítést.
+
+## 8.23.0
+
+- `GET /openapi.json`: a headless API OpenAPI 3.1 leírása. Más bundle vagy a projekt az `OpenApiProviderInterface`-szel adhat hozzá végpontot.
