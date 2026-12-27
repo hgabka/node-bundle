@@ -75,6 +75,8 @@ readonly class NodeApiDescription implements OpenApiProviderInterface
                 'page' => ['type' => 'object', 'description' => 'the data of the page type'],
                 'seo' => ['anyOf' => [$this->ref('Seo'), ['type' => 'null']]],
                 'parts' => ['type' => 'object', 'description' => 'pagepart context => parts', 'additionalProperties' => ['type' => 'array', 'items' => $this->ref('PagePart')]],
+                'canonical' => ['type' => ['string', 'null'], 'description' => 'the address of the page on the frontend; null in a preview'],
+                'jsonLd' => ['type' => ['object', 'null'], 'description' => 'the schema.org data of the page, for a script tag of type application/ld+json; null in a preview'],
                 'redirect' => $this->object(['url' => self::NULLABLE_STRING, 'newWindow' => ['type' => 'boolean']], description: 'of link pages only'),
                 'preview' => ['type' => 'boolean', 'description' => 'of a preview only'],
             ], ['redirect', 'preview']),

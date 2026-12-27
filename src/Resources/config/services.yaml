@@ -336,6 +336,7 @@ services:
         arguments:
             $em: '@doctrine.orm.entity_manager'
             $eventDispatcher: '@event_dispatcher'
+            $frontendUrl: '%hgabka_node.api.frontend_url%'
 
     Hgabka\NodeBundle\Api\OpenApi\NodeApiDescription:
         autowire: true

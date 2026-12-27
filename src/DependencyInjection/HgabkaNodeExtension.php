@@ -62,6 +62,7 @@ class HgabkaNodeExtension extends Extension implements PrependExtensionInterface
         $container->setParameter('hgabka_node.route_config', $config['route']);
         $container->setParameter('hgabka_node.route_strategy', $config['route']['strategy']);
         $container->setParameter('hgabka_node.api.cache_max_age', $config['api']['cache_max_age']);
+        $container->setParameter('hgabka_node.api.frontend_url', $config['api']['frontend_url']);
         $container->setParameter('hgabka_node.api.preview_url', $config['api']['preview_url']);
         $container->setParameter('hgabka_node.version_compare.content_selector', $config['version_compare']['content_selector']);
         $container->registerForAutoconfiguration(PageNormalizerInterface::class)->addTag('hgabka_node.page_normalizer');

@@ -314,7 +314,7 @@ readonly class ApiController
             throw new NotFoundHttpException('No page found for slug ' . $slug);
         }
 
-        $response = new JsonResponse($this->pageSerializer->serialize($nodeTranslation, $page, $locale) + ['preview' => true]);
+        $response = new JsonResponse($this->pageSerializer->serialize($nodeTranslation, $page, $locale, true) + ['preview' => true]);
         $response->headers->set(AbstractSessionListener::NO_AUTO_CACHE_CONTROL_HEADER, 'true');
         $response->headers->set('Cache-Control', 'private, no-store');
 

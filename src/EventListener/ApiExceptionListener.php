@@ -19,7 +19,8 @@ readonly class ApiExceptionListener
      */
     public function __invoke(ExceptionEvent $event): void
     {
-        if (!str_starts_with((string) $event->getRequest()->attributes->get('_route'), 'hgabka_node_api_')) {
+        // the APIs of every hgabka bundle: "hgabka_<bundle>_api_..."
+        if (1 !== preg_match('/^hgabka_[a-z_]+?_api_/', (string) $event->getRequest()->attributes->get('_route'))) {
             return;
         }
 

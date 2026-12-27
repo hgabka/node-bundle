@@ -18,7 +18,7 @@ readonly class ApiResponseListener
      */
     public function __invoke(ResponseEvent $event): void
     {
-        if (!$event->isMainRequest() || !str_starts_with((string) $event->getRequest()->attributes->get('_route'), 'hgabka_node_api_')) {
+        if (!$event->isMainRequest() || 1 !== preg_match('/^hgabka_[a-z_]+?_api_/', (string) $event->getRequest()->attributes->get('_route'))) {
             return;
         }
 

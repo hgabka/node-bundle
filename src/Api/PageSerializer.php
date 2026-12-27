@@ -9,18 +9,22 @@ use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Entity\Pages\LinkPage;
 use Hgabka\NodeBundle\Event\PageNormalizeEvent;
+use Hgabka\NodeBundle\Helper\NodeManager;
 use Hgabka\PagePartBundle\Api\PagePartSerializer;
 use Hgabka\PagePartBundle\Helper\HasPagePartsInterface;
 use Hgabka\SeoBundle\Entity\Seo;
+use Hgabka\SeoBundle\JsonLd\JsonLdBuilder;
 use ReflectionClass;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 use const DATE_ATOM;
 
 /**
  * Builds the headless API representation of a page:
- * {type, locale, id, title, url, translations, page, seo, parts}, where parts is keyed by pagepart context.
+ * {type, locale, id, title, url, translations, page, seo, parts, canonical, jsonLd}, where parts is keyed by
+ * pagepart context.
  */
 readonly class PageSerializer
 {
@@ -33,15 +37,21 @@ readonly class PageSerializer
         #[AutowireIterator('hgabka_node.page_normalizer')]
         private iterable $normalizers,
         private ?EventDispatcherInterface $eventDispatcher = null,
+        private ?NodeManager $nodeManager = null,
+        private ?RequestStack $requestStack = null,
+        private ?JsonLdBuilder $jsonLdBuilder = null,
+        private ?string $frontendUrl = null,
     ) {
     }
 
     /**
+     * A preview gets no canonical and JSON-LD: a draft must not be indexed.
+     *
      * @throws Exception
      *
      * @return array<string, mixed>
      */
-    public function serialize(NodeTranslation $nodeTranslation, HasNodeInterface $page, string $locale): array
+    public function serialize(NodeTranslation $nodeTranslation, HasNodeInterface $page, string $locale, bool $preview = false): array
     {
         $data = [
             'type' => $this->getType($page),
@@ -53,7 +63,7 @@ readonly class PageSerializer
             'page' => $this->normalizePage($page, $nodeTranslation, $locale),
             'seo' => $this->normalizeSeo($page),
             'parts' => $page instanceof HasPagePartsInterface ? $this->pagePartSerializer->serializeAll($page, $locale) : (object) [],
-        ];
+        ] + $this->getSearchEngineData($nodeTranslation, $page, $preview);
 
         if ($page instanceof LinkPage) {
             $data['redirect'] = ['url' => $page->getRemoteUrl(), 'newWindow' => $page->isOpensInNewWindow()];
@@ -140,13 +150,59 @@ readonly class PageSerializer
     }
 
     /**
+     * The addresses are those of the frontend (hgabka_node.api.frontend_url, without it this site), the files of the
+     * JSON-LD are served by this site.
+     *
+     * @throws Exception
+     *
+     * @return array{canonical: ?string, jsonLd: ?array<string, mixed>}
+     */
+    private function getSearchEngineData(NodeTranslation $nodeTranslation, HasNodeInterface $page, bool $preview): array
+    {
+        $request = $this->requestStack?->getMainRequest();
+        if ($preview || null === $request || null === $this->nodeManager) {
+            return ['canonical' => null, 'jsonLd' => null];
+        }
+
+        $host = $request->getSchemeAndHttpHost();
+        $frontendUrl = rtrim((string) $this->frontendUrl, '/');
+        $urlOf = function (NodeTranslation $translation) use ($request, $host, $frontendUrl): ?string {
+            $path = $this->nodeManager->getPathByNodeTranslation($translation);
+            if ('' === $path) {
+                return null;
+            }
+            if ('' === $frontendUrl) {
+                return $host . $path;
+            }
+
+            // the folder this site is installed in is not a part of the addresses of the frontend
+            return $frontendUrl . substr($path, strlen($request->getBaseUrl()));
+        };
+
+        $canonical = $urlOf($nodeTranslation);
+        $jsonLd = $this->jsonLdBuilder?->buildFor(
+            $page,
+            $nodeTranslation,
+            ('' === $frontendUrl ? $host . $request->getBaseUrl() : $frontendUrl) . '/',
+            $host,
+            $canonical,
+            $urlOf,
+        );
+
+        return ['canonical' => $canonical, 'jsonLd' => [] === $jsonLd ? null : $jsonLd];
+    }
+
+    /**
      * @return array<string, string> locale => url of the online translations of the node
      */
     private function getTranslations(NodeTranslation $nodeTranslation): array
     {
         $result = [];
         foreach ($nodeTranslation->getNode()->getNodeTranslations() as $translation) {
-            $result[$translation->getLang()] = $this->normalizeUrl($translation->getUrl());
+            // the frontend makes its hreflang links of these: an offline page would be a 404
+            if ($translation->isOnline()) {
+                $result[$translation->getLang()] = $this->normalizeUrl($translation->getUrl());
+            }
         }
         ksort($result);
 

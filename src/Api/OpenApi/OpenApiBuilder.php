@@ -38,7 +38,7 @@ readonly class OpenApiBuilder
                     continue;
                 }
 
-                $paths[$route->getPath()] = ['get' => $this->operation($name, $route, $operation)];
+                $paths[$route->getPath()][strtolower($route->getMethods()[0] ?? 'GET')] = $this->operation($name, $route, $operation);
                 $imported = true;
             }
             // the schemas of an API that is not imported would be unused
@@ -54,7 +54,7 @@ readonly class OpenApiBuilder
             'info' => [
                 'title' => 'Headless API',
                 'version' => '1',
-                'description' => 'Read-only JSON API of the published content. Public, without cookies, cacheable and validated by ETag.',
+                'description' => 'JSON API of the published content. Public, without cookies; the GET responses are cacheable and validated by ETag.',
             ],
             'servers' => [['url' => '' === $serverUrl ? '/' : $serverUrl]],
             // public: no authentication

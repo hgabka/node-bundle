@@ -45,6 +45,13 @@ class OpenApiTest extends TestCase
         $this->assertSame(['hu', 'en'], $parameters[0]['schema']['enum']);
     }
 
+    public function testAnOperationHasTheMethodOfItsRoute(): void
+    {
+        $document = $this->document(['hgabka_node_api_page' => new Route('/x', methods: ['POST'])]);
+
+        $this->assertSame(['post'], array_keys($document['paths']['/x']));
+    }
+
     public function testAnApiThatIsNotImportedAddsNoSchema(): void
     {
         $this->assertEquals((object) [], $this->document([])['components']['schemas']);

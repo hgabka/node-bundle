@@ -365,7 +365,7 @@ hgabka_node_api:
 | Végpont | Válasz |
 | --- | --- |
 | `GET /locales` | `{default, enabled, strategy}` |
-| `GET /pages/{locale}/{slug}` | `{type, locale, id, title, url, translations, page, seo, parts}` (üres slug = főoldal) |
+| `GET /pages/{locale}/{slug}` | `{type, locale, id, title, url, translations, page, seo, parts, canonical, jsonLd}` (üres slug = főoldal) |
 | `GET /menu/{locale}` | a látható oldalfa |
 | `GET /nodes` | minden engedélyezett nyelv minden online oldala (`generateStaticParams()`, sitemap) |
 | `GET /nodes/{id}/children/{locale}` | egy oldal látható, online gyerekoldalai: szűrhető, rendezhető, lapozható lista |
@@ -376,6 +376,22 @@ slug és az offline oldal JSON 404. A válaszok publikusak, sütimentesek és ET
 alapértelmezetten 300 mp). A kérés nyelve az URL nyelvére áll be. A `parts` a pagepart-bundle `PagePartSerializer`-éből jön; az oldaltípus-specifikus
 mezőket a `page` kulcsba egy `PageNormalizerInterface` (autoconfigure, `hgabka_node.page_normalizer` tag) teszi, a teljes választ pedig a
 `PageNormalizeEvent` módosíthatja.
+
+### Canonical, hreflang, JSON-LD
+
+A `canonical` az oldal teljes címe, a `jsonLd` a schema.org adat (seo-bundle, ugyanaz, mint a `render_json_ld()`), amit a frontend egy `<script type="application/ld+json">` elembe tesz. A szövegeket szerkesztők írják, ezért a `<` jelet escape-elni kell: `JSON.stringify(jsonLd).replace(/</g, '\\u003c')`. A hreflang linkek a `translations` mezőből (csak az online fordítások) állíthatók elő. Előnézetben mindkét mező `null`.
+
+A címek a frontendre mutatnak, ha meg van adva; a logó és a képek továbbra is erről a szerverről jönnek. Az útvonalak a Symfony oldaléval azonosak (nyelvi prefix a `route.strategy` szerint); ha a frontend mást használ, a `PageNormalizeEvent` átírhatja.
+
+```yaml
+hgabka_node:
+    api:
+        frontend_url: 'https://pelda.hu'   # üresen: ez az oldal
+```
+
+### A többi bundle végpontjai
+
+A JSON hibaválasz és a sütik eltávolítása minden `hgabka_<bundle>_api_` nevű útvonalra érvényes (8.24), az OpenAPI leírás pedig a GET mellett az író műveleteket is tartalmazza. Saját végpontok: settings (átirányítások, publikus beállítások), search, menu, simple-content, translator, media, email (hírlevél), taxonomy; mindegyik a saját README-jében.
 
 ### OpenAPI leírás
 
@@ -628,3 +644,9 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 ## 8.23.1
 
 - Az `openapi.json`-ba csak az importált API-k sémái kerülnek be.
+
+## 8.24.0
+
+- Új: az oldal API-válaszában `canonical` és `jsonLd`; `hgabka_node.api.frontend_url`. Kell hozzá a seo-bundle 8.15.
+- Javítás: a `translations` mező csak az online fordításokat adja.
+- A JSON hibaválasz, a sütik eltávolítása és az OpenAPI leírás (író műveletek is) a többi hgabka bundle végpontjaira is érvényes.

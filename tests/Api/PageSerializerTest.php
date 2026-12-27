@@ -9,13 +9,18 @@ use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Event\PageNormalizeEvent;
+use Hgabka\NodeBundle\Helper\NodeManager;
 use Hgabka\NodeBundle\Tests\Fixtures\HomePage;
 use Hgabka\NodeBundle\Tests\Fixtures\PagePartsPage;
 use Hgabka\PagePartBundle\Api\PagePartSerializer;
 use Hgabka\SeoBundle\Entity\Seo;
+use Hgabka\SeoBundle\Helper\SeoManager;
+use Hgabka\SeoBundle\JsonLd\JsonLdBuilder;
 use Hgabka\SeoBundle\Repository\SeoRepository;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\EventDispatcher\EventDispatcher;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 class PageSerializerTest extends TestCase
 {
@@ -58,8 +63,57 @@ class PageSerializerTest extends TestCase
         $this->assertSame('rolunk', $data['url']);
         $this->assertSame(['en' => 'about', 'hu' => 'rolunk'], $data['translations']);
         $this->assertNull($data['seo']);
+        $this->assertNull($data['canonical'], 'no request: no address');
+        $this->assertNull($data['jsonLd']);
         $this->assertEquals((object) [], $data['parts'], 'a page without pageparts has an empty (object) parts');
         $this->assertEquals((object) [], $data['page'], 'a page without normalizer has an empty (object) page');
+    }
+
+    public function testOfflineTranslationsAreLeftOut(): void
+    {
+        $hu = $this->translations();
+        $hu->getNode()->getNodeTranslation('en', true)->setOnline(false);
+
+        $data = $this->serializer()->serialize($hu, $this->page(), 'hu');
+
+        $this->assertSame(['hu' => 'rolunk'], $data['translations']);
+    }
+
+    public function testCanonicalAndJsonLdPointToTheFrontend(): void
+    {
+        $data = $this->searchSerializer('https://front.example/')->serialize($this->translations(), $this->page(), 'hu');
+
+        $this->assertSame('https://front.example/rolunk', $data['canonical']);
+        $this->assertSame('https://front.example/', $data['jsonLd']['@graph'][1]['url']);
+        $this->assertSame('https://api.example/logo.png', $data['jsonLd']['@graph'][0]['logo']);
+    }
+
+    public function testWithoutAFrontendAddressTheAddressesAreOfThisSite(): void
+    {
+        $data = $this->searchSerializer(null)->serialize($this->translations(), $this->page(), 'hu');
+
+        $this->assertSame('https://api.example/rolunk', $data['canonical']);
+    }
+
+    public function testAPreviewHasNoCanonicalAndJsonLd(): void
+    {
+        $data = $this->searchSerializer(null)->serialize($this->translations(), $this->page(), 'hu', true);
+
+        $this->assertNull($data['canonical']);
+        $this->assertNull($data['jsonLd']);
+    }
+
+    private function searchSerializer(?string $frontendUrl): PageSerializer
+    {
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('getRepository')->willReturn($this->createStub(SeoRepository::class));
+        $nodeManager = $this->createStub(NodeManager::class);
+        $nodeManager->method('getPathByNodeTranslation')->willReturn('/rolunk');
+        $stack = new RequestStack();
+        $stack->push(Request::create('https://api.example/api/v1/pages/hu/rolunk'));
+        $builder = new JsonLdBuilder($stack, new EventDispatcher(), $this->createStub(SeoManager::class), 'My site', ['name' => null, 'logo' => '/logo.png', 'same_as' => []], $nodeManager);
+
+        return new PageSerializer($em, $this->createStub(PagePartSerializer::class), [], null, $nodeManager, $stack, $builder, $frontendUrl);
     }
 
     public function testHomepageUrlIsEmptyAndSlashesAreTrimmed(): void

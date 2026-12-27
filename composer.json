@@ -76,7 +76,7 @@
         "hgabka/utils-bundle": "^8.15.0",
         "hgabka/media-bundle": "^8.14.0",
         "hgabka/pagepart-bundle": "^8.12.4",
-        "hgabka/seo-bundle": "^8.10.0"
+        "hgabka/seo-bundle": "^8.15.0"
     },
     "conflict": {
         "hgabka/settings-bundle": "<8.13.0"
