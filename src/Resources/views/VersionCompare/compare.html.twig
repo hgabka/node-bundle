@@ -32,7 +32,7 @@
                         <select name="{{ name }}" id="hg-compare-{{ name }}" class="form-control" onchange="this.form.submit()">
                             {% for version in versions %}
                                 <option value="{{ version.id }}"{% if version.id == selected.id %} selected{% endif %}>
-                                    {{ version.updated|date('Y-m-d H:i') }} · {{ ('hg_node.version.' ~ version.type)|trans }} · {{ version.owner }}
+                                    {{ version.updated|hg_datetime }} · {{ ('hg_node.version.' ~ version.type)|trans }} · {{ version.owner }}
                                 </option>
                             {% endfor %}
                         </select>

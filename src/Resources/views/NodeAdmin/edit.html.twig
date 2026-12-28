@@ -18,12 +18,12 @@
             <strong>{{ "Warning" | trans }}: </strong>
             {% if queuedNodeTranslationAction.action == 'publish' %}
                 {{ 'hg_node.status.will_be_publish_at.%date%.raw'
-                    |trans({'%date%': queuedNodeTranslationAction.date|date('Y-m-d H:i:s')})
+                    |trans({'%date%': queuedNodeTranslationAction.date|hg_datetime(true)})
                     |raw
                 }}
             {% else %}
                 {{ 'hg_node.status.will_be_unpublish_at.%date%.raw'
-                    |trans({'%date%':queuedNodeTranslationAction.date|date('Y-m-d H:i:s')})
+                    |trans({'%date%':queuedNodeTranslationAction.date|hg_datetime(true)})
                     |raw
                 }}
             {% endif %}

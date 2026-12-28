@@ -14,6 +14,7 @@ use Hgabka\SeoBundle\Form\SeoType;
 use Hgabka\SeoBundle\Form\SocialType;
 use Hgabka\UtilsBundle\Entity\DeepCloneInterface;
 use Hgabka\UtilsBundle\Helper\ClassLookup;
+use Hgabka\UtilsBundle\Helper\DateFormats;
 use Stringable;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -208,7 +209,7 @@ class FieldComparer
 
         $text = match (true) {
             null === $value => '',
-            $value instanceof DateTimeInterface => $value->format('Y-m-d H:i'),
+            $value instanceof DateTimeInterface => DateFormats::format($value, true),
             $value instanceof BackedEnum => (string) $value->value,
             $value instanceof UnitEnum => $value->name,
             is_array($value) => [] === $value ? '' : (string) json_encode($value, JSON_UNESCAPED_UNICODE),
@@ -298,7 +299,7 @@ class FieldComparer
             return ['', ''];
         }
 
-        $text = ($ref->getVisibleFrom()?->format('Y-m-d H:i') ?? '…') . ' – ' . ($ref->getVisibleUntil()?->format('Y-m-d H:i') ?? '…');
+        $text = (null === $ref->getVisibleFrom() ? '…' : DateFormats::format($ref->getVisibleFrom(), true)) . ' – ' . (null === $ref->getVisibleUntil() ? '…' : DateFormats::format($ref->getVisibleUntil(), true));
 
         return [$text, $text];
     }

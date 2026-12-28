@@ -36,6 +36,7 @@ use Hgabka\UtilsBundle\AdminList\AdminListFactory;
 use Hgabka\UtilsBundle\FlashMessages\FlashTypes;
 use Hgabka\UtilsBundle\Helper\ClassLookup;
 use Hgabka\UtilsBundle\Helper\CloneHelper;
+use Hgabka\UtilsBundle\Helper\DateFormats;
 use Hgabka\UtilsBundle\Helper\FormWidgets\FormWidget;
 use Hgabka\UtilsBundle\Helper\FormWidgets\Tabs\Tab;
 use Hgabka\UtilsBundle\Helper\FormWidgets\Tabs\TabPane;
@@ -53,6 +54,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Exception\InvalidParameterException;
 use Symfony\Component\Routing\Exception\MissingMandatoryParametersException;
@@ -325,9 +327,7 @@ class NodeAdminController extends CRUDController
         $request = $this->requestStack->getCurrentRequest();
 
         if (RequestHelper::get($request, 'pub_date')) {
-            $date = new DateTimeImmutable(
-                RequestHelper::get($request, 'pub_date') . ' ' . RequestHelper::get($request, 'pub_time'),
-            );
+            $date = $this->readScheduleDate($request, 'pub_date', 'pub_time');
             $this->nodeAdminPublisher->publishLater(
                 $nodeTranslation,
                 $date,
@@ -375,7 +375,7 @@ class NodeAdminController extends CRUDController
         $request = $this->requestStack->getCurrentRequest();
 
         if (RequestHelper::get($request, 'unpub_date')) {
-            $date = new DateTimeImmutable(RequestHelper::get($request, 'unpub_date') . ' ' . RequestHelper::get($request, 'unpub_time'));
+            $date = $this->readScheduleDate($request, 'unpub_date', 'unpub_time');
             $this->nodeAdminPublisher->unPublishLater($nodeTranslation, $date);
             $this->addFlash(
                 FlashTypes::SUCCESS,
@@ -1516,5 +1516,21 @@ class NodeAdminController extends CRUDController
         }
 
         return $clone;
+    }
+
+    /**
+     * The date and the time of the schedule modals: the date is in the form of the language.
+     *
+     * @throws BadRequestHttpException
+     */
+    private function readScheduleDate(?Request $request, string $dateField, string $timeField): DateTimeImmutable
+    {
+        $date = DateFormats::parse((string) RequestHelper::get($request, $dateField));
+        $time = (string) RequestHelper::get($request, $timeField);
+        if (null === $date || ('' !== $time && 1 !== preg_match('/^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/', $time))) {
+            throw new BadRequestHttpException('Invalid date of the schedule');
+        }
+
+        return '' === $time ? $date : $date->modify($time);
     }
 }

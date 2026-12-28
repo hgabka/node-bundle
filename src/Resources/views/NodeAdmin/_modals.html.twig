@@ -34,7 +34,7 @@
 
                         <!-- Date -->
                         <div class="form-group">
-                            <div class="js-datepicker input-group" data-min-date="today" data-default-date="true" data-with-time="false" data-format="YYYY-MM-DD">
+                            <div class="js-datepicker input-group" data-min-date="today" data-default-date="true" data-with-time="false" data-format="{{ hg_moment_format() }}" data-locale="{{ app.request.locale }}">
                                 <input id="unpub_date" type="text" name="unpub_date" class="form-control">
                                 <span class="input-group-addon input-group-addon--has-action">
                                     <i class="fa fa-calendar-o"></i>
@@ -112,7 +112,7 @@
                     <div id="publish-later">
                         <!-- Date -->
                         <div class="form-group">
-                            <div class="js-datepicker input-group" data-default-date="true" data-with-time="false" data-format="YYYY-MM-DD">
+                            <div class="js-datepicker input-group" data-default-date="true" data-with-time="false" data-format="{{ hg_moment_format() }}" data-locale="{{ app.request.locale }}">
                                 <input id="pub_date" type="text" name="pub_date" class="form-control">
                 <span class="input-group-addon input-group-addon--has-action">
                     <i class="fa fa-calendar-o"></i>
@@ -186,7 +186,7 @@
                     {% for nodeVersion in nodeVersions %}
                         <tr>
                             <td>{{ ('hg_node.version.'~nodeVersion.type)|trans }}</td>
-                            <td>{{ nodeVersion.updated | date('Y-m-d H:i:s') }}</td>
+                            <td>{{ nodeVersion.updated|hg_datetime(true) }}</td>
                             <td>{{ nodeVersion.owner }}</td>
                             <td class="table__actions">
                                 <a href="{{ path('HgabkaNodeBundle_preview', { 'id': nodeTranslation.id, 'version': nodeVersion.id }) }}" target="_blank" class="link--text table__actions__item table__actions__item--block">

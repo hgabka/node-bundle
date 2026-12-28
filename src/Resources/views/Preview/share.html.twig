@@ -25,7 +25,7 @@
                 </span>
             </div>
 
-            <p class="help-block">{{ 'hg_node.preview_share.expires'|trans }}: {{ expires|date('Y-m-d H:i') }}</p>
+            <p class="help-block">{{ 'hg_node.preview_share.expires'|trans }}: {{ expires|hg_datetime }}</p>
         </div>
     </div>
 {% endblock %}

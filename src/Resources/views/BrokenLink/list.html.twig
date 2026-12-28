@@ -9,7 +9,7 @@
         <div class="box-body">
             <p>
                 {% if external_checked_at %}
-                    {{ 'hg_node.broken_links.external_checked'|trans({'%date%': external_checked_at|date('Y-m-d H:i')}, 'messages') }}
+                    {{ 'hg_node.broken_links.external_checked'|trans({'%date%': external_checked_at|hg_datetime}, 'messages') }}
                 {% else %}
                     {{ 'hg_node.broken_links.external_not_checked'|trans({}, 'messages') }}
                 {% endif %}
