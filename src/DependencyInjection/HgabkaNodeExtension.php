@@ -3,8 +3,10 @@
 namespace Hgabka\NodeBundle\DependencyInjection;
 
 use Exception;
+use Hgabka\LoggerBundle\Event\LogActionEvent;
 use Hgabka\NodeBundle\Api\PageNormalizerInterface;
 use Hgabka\NodeBundle\DependencyInjection\Compiler\RegisterRoutersPass;
+use Hgabka\NodeBundle\EventListener\AuditLogSubscriber;
 use Hgabka\NodeBundle\Helper\CopyTranslation\CopyTranslationProviderInterface;
 use Hgabka\NodeBundle\Helper\PagesConfiguration;
 use Hgabka\NodeBundle\Router\ChainRouter;
@@ -16,6 +18,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Exception\BadMethodCallException;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
+use Symfony\Component\DependencyInjection\Exception\LogicException;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader;
@@ -71,6 +74,16 @@ class HgabkaNodeExtension extends Extension implements PrependExtensionInterface
         $container->setParameter('hgabka_node.link_check_ignored_entities', $config['link_check_ignored_entities']);
 
         $loader->load('services.yaml');
+
+        if ($config['audit_log']) {
+            if (!class_exists(LogActionEvent::class)) {
+                throw new LogicException('hgabka_node.audit_log needs hgabka/logger-bundle ^8.12.');
+            }
+
+            $container->register(AuditLogSubscriber::class, AuditLogSubscriber::class)
+                ->setArguments([new Reference('event_dispatcher'), new Reference('request_stack')])
+                ->addTag('kernel.event_subscriber');
+        }
 
         // the maker needs the MakerBundle, a development dependency of the project
         if (class_exists(AbstractMaker::class)) {

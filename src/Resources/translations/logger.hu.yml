@@ -1,0 +1,12 @@
+hg_node:
+    audit:
+        add: 'Új oldal: "%title%" (#%id%, %lang%)'
+        add_translation: 'Új nyelvi változat: "%title%" (#%id%, %lang%)'
+        copy_translation: 'Oldal másolása másik nyelvről: "%title%" (#%id%, %lang%)'
+        recopy_translation: 'Oldal újramásolása másik nyelvről: "%title%" (#%id%, %lang%)'
+        update: 'Oldal módosítása: "%title%" (#%id%, %lang%)'
+        reorder: 'Oldalak átrendezése (%lang%)'
+        revert: 'Korábbi verzió visszaállítása: "%title%" (#%id%, %lang%)'
+        publish: 'Oldal publikálása: "%title%" (#%id%, %lang%)'
+        unpublish: 'Publikálás visszavonása: "%title%" (#%id%, %lang%)'
+        delete: 'Oldal törlése: "%title%" (#%id%, %lang%)'

@@ -79,6 +79,7 @@
         "hgabka/seo-bundle": "^8.15.0"
     },
     "conflict": {
+        "hgabka/logger-bundle": "<8.12",
         "hgabka/settings-bundle": "<8.13.0"
     },
     "require-dev": {
@@ -86,6 +87,7 @@
         "doctrine/doctrine-bundle": "^2.11|^3.0",
         "gedmo/doctrine-extensions": "^3.0",
         "hgabka/acl-bundle": "^7.1|^8.0",
+        "hgabka/logger-bundle": "^8.12",
         "hgabka/settings-bundle": "^8.15",
         "hgabka/utils-bundle": "^8.15.0",
         "phpstan/phpstan": "^2.4",
@@ -103,6 +105,7 @@
         "symfony/yaml": "^7.0|^8.0"
     },
     "suggest": {
+        "hgabka/logger-bundle": "hgabka_node.audit_log writes what is done with the pages into its action log",
         "symfony/maker-bundle": "make:hgabka:page makes a new page type (dev dependency of the project; needs hgabka/pagepart-bundle ^8.12)"
     },
     "autoload": {

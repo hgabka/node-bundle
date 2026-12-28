@@ -1,0 +1,12 @@
+hg_node:
+    audit:
+        add: 'New page: "%title%" (#%id%, %lang%)'
+        add_translation: 'New language version: "%title%" (#%id%, %lang%)'
+        copy_translation: 'Page copied from another language: "%title%" (#%id%, %lang%)'
+        recopy_translation: 'Page copied again from another language: "%title%" (#%id%, %lang%)'
+        update: 'Page changed: "%title%" (#%id%, %lang%)'
+        reorder: 'Pages reordered (%lang%)'
+        revert: 'Earlier version restored: "%title%" (#%id%, %lang%)'
+        publish: 'Page published: "%title%" (#%id%, %lang%)'
+        unpublish: 'Page unpublished: "%title%" (#%id%, %lang%)'
+        delete: 'Page deleted: "%title%" (#%id%, %lang%)'

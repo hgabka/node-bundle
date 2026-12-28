@@ -5,6 +5,7 @@ namespace Hgabka\NodeBundle\Tests\DependencyInjection;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Hgabka\NodeBundle\DependencyInjection\Configuration;
 use Hgabka\NodeBundle\DependencyInjection\HgabkaNodeExtension;
+use Hgabka\NodeBundle\EventListener\AuditLogSubscriber;
 use Hgabka\NodeBundle\Api\PageNormalizerInterface;
 use Hgabka\NodeBundle\Helper\CopyTranslation\CopyTranslationProviderInterface;
 use Hgabka\NodeBundle\Helper\PagesConfiguration;
@@ -45,6 +46,17 @@ class ExtensionTest extends TestCase
         $this->assertFalse($config['improved_url_chooser']);
         $this->assertFalse($config['lock']['enabled']);
         $this->assertSame([15, 35], [$config['lock']['check_interval'], $config['lock']['threshold']]);
+    }
+
+    public function testAuditLogIsOffUnlessAskedFor(): void
+    {
+        $off = $this->container();
+        new HgabkaNodeExtension()->load([], $off);
+        $this->assertFalse($off->hasDefinition(AuditLogSubscriber::class));
+
+        $on = $this->container();
+        new HgabkaNodeExtension()->load([['audit_log' => true]], $on);
+        $this->assertArrayHasKey('kernel.event_subscriber', $on->getDefinition(AuditLogSubscriber::class)->getTags());
     }
 
     public function testApiCacheLifetimeDefaultsToFiveMinutesAndCannotBeNegative(): void

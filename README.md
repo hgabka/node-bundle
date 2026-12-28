@@ -325,6 +325,21 @@ Az URL-ek a node-ok slug-jaiból épülnek; módosításuk után: `bin/console h
 
 A `Event\Events` konstansai (`hgabka_node.*`): `ADD_NODE`, `PRE_PUBLISH`/`POST_PUBLISH`, `PRE_UNPUBLISH`/`POST_UNPUBLISH`, `PRE_DELETE`/`POST_DELETE`, `PRE_PERSIST`/`POST_PERSIST`, `REVERT`, `ADAPT_FORM`, `CREATE_PUBLIC_VERSION`, `CREATE_DRAFT_VERSION`, `COPY_PAGE_TRANSLATION`, `RECOPY_PAGE_TRANSLATION`, `ADD_EMPTY_PAGE_TRANSLATION`, `CONFIGURE_ACTION_MENU`, `CONFIGURE_SUB_ACTION_MENU`, `SLUG_SECURITY`, `PRE_SLUG_ACTION`, `POST_SLUG_ACTION`. Az eseményosztályok: `NodeEvent`, `SlugEvent`, `SlugSecurityEvent`, `AdaptFormEvent`, stb.
 
+## Audit napló
+
+Alapból ki van kapcsolva. Bekapcsolva az oldalakon végzett műveletek a `hgabka/logger-bundle` (`^8.12`) akció-naplójába (`hg_logger_log_action`) kerülnek:
+
+```yaml
+# config/packages/hgabka_node.yaml
+hgabka_node:
+    audit_log: true
+```
+
+- Naplózott műveletek: új oldal, új nyelvi változat, (újra)másolás másik nyelvről, mentés, átrendezés (egy sor), korábbi verzió visszaállítása, publikálás, visszavonás, törlés. Az automatikusan készülő verziók nem.
+- A bejegyzés objektuma a `Node`, a POST adat nem kerül bele (a tartalmat a verziók őrzik).
+- Az, hogy melyik környezetben ír, a logger beállítása: `hgabka_logger.action_logger.enabled` (alapból csak `prod`).
+- A régi sorok törlése: `hgabka_logger.retention.action`.
+
 ## Parancsok
 
 | Parancs | Leírás |
