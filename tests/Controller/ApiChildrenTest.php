@@ -2,6 +2,7 @@
 
 namespace Hgabka\NodeBundle\Tests\Controller;
 
+use Collator;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Tests\Api\ApiTestHelper;
 use Hgabka\NodeBundle\Tests\Fixtures\HomePage;
@@ -11,45 +12,12 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
+/**
+ * @coversNothing
+ */
 class ApiChildrenTest extends TestCase
 {
     use ApiTestHelper;
-
-    /**
-     * Parent 1 (online) with the children 2 "Beta" (2026-01-02), 3 "Alfa" (2026-01-03), 4 "Gamma" (home page type),
-     * 5 offline, 6 hidden from the anonymous user.
-     *
-     * @return array{Node, list<Node>, array<int, list<\Hgabka\NodeBundle\Entity\NodeTranslation>>}
-     */
-    private function tree(): array
-    {
-        $root = $this->apiNode(1, 'News');
-        $parent = $root->getNode();
-        $children = [
-            $this->apiNode(2, 'Beta', $parent, '2026-01-02'),
-            $this->apiNode(3, 'Alfa', $parent, '2026-01-03', '2026-02-01'),
-            $this->apiNode(4, 'Gamma', $parent, '2026-01-04', refClass: HomePage::class),
-            $this->apiNode(5, 'Draft', $parent, online: false),
-            $this->apiNode(6, 'Secret', $parent),
-        ];
-
-        $nodes = [$parent];
-        foreach ($children as $child) {
-            $nodes[] = $child->getNode();
-        }
-
-        // getOnlineChildren() already answers only online pages
-        return [$parent, $nodes, [1 => array_values(array_filter($children, static fn ($t) => $t->isOnline()))]];
-    }
-
-    private function list(array $query = [], array $hidden = [6]): array
-    {
-        [, $nodes, $children] = $this->tree();
-
-        $response = $this->apiController($nodes, $children, $hidden)->children(new Request($query), 1, 'hu');
-
-        return json_decode($response->getContent(), true);
-    }
 
     public function testListsTheVisibleOnlineChildrenInTheTreeOrder(): void
     {
@@ -81,7 +49,7 @@ class ApiChildrenTest extends TestCase
 
     public function testTitlesAreSortedByTheRulesOfTheLanguage(): void
     {
-        if (!class_exists(\Collator::class)) {
+        if (!class_exists(Collator::class)) {
             $this->markTestSkipped('The intl extension is needed.');
         }
 
@@ -176,5 +144,41 @@ class ApiChildrenTest extends TestCase
 
         $this->assertTrue($response->headers->hasCacheControlDirective('public'));
         $this->assertNotNull($response->getEtag());
+    }
+
+    /**
+     * Parent 1 (online) with the children 2 "Beta" (2026-01-02), 3 "Alfa" (2026-01-03), 4 "Gamma" (home page type),
+     * 5 offline, 6 hidden from the anonymous user.
+     *
+     * @return array{Node, list<Node>, array<int, list<\Hgabka\NodeBundle\Entity\NodeTranslation>>}
+     */
+    private function tree(): array
+    {
+        $root = $this->apiNode(1, 'News');
+        $parent = $root->getNode();
+        $children = [
+            $this->apiNode(2, 'Beta', $parent, '2026-01-02'),
+            $this->apiNode(3, 'Alfa', $parent, '2026-01-03', '2026-02-01'),
+            $this->apiNode(4, 'Gamma', $parent, '2026-01-04', refClass: HomePage::class),
+            $this->apiNode(5, 'Draft', $parent, online: false),
+            $this->apiNode(6, 'Secret', $parent),
+        ];
+
+        $nodes = [$parent];
+        foreach ($children as $child) {
+            $nodes[] = $child->getNode();
+        }
+
+        // getOnlineChildren() already answers only online pages
+        return [$parent, $nodes, [1 => array_values(array_filter($children, static fn ($t) => $t->isOnline()))]];
+    }
+
+    private function list(array $query = [], array $hidden = [6]): array
+    {
+        [, $nodes, $children] = $this->tree();
+
+        $response = $this->apiController($nodes, $children, $hidden)->children(new Request($query), 1, 'hu');
+
+        return json_decode($response->getContent(), true);
     }
 }

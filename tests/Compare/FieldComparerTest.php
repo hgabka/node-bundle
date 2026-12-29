@@ -14,8 +14,34 @@ use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+/**
+ * @coversNothing
+ */
 class FieldComparerTest extends TestCase
 {
+    public function testOnlyTheChangedFieldsAreListed(): void
+    {
+        $changes = $this->comparer()->compare(
+            $this->page(['id' => 1, 'title' => 'Old', 'liveUrl' => null, 'content' => 'same']),
+            $this->page(['id' => 2, 'title' => 'New', 'liveUrl' => '', 'content' => 'same']),
+        );
+
+        $this->assertThat($changes, $this->equalTo([new FieldChange('page', 'Title', 'Old', 'New')]));
+    }
+
+    public function testHtmlIsShownAsTextUnlessOnlyTheMarkupChanged(): void
+    {
+        $changes = $this->comparer()->compare(
+            $this->page(['title' => '<p>one</p>', 'content' => '<p>same</p>']),
+            $this->page(['title' => '<p>two</p>', 'content' => '<h2>same</h2>']),
+        );
+
+        $this->assertThat($changes, $this->equalTo([
+            new FieldChange('page', 'Title', 'one', 'two'),
+            new FieldChange('page', 'Content', '<p>same</p>', '<h2>same</h2>'),
+        ]));
+    }
+
     /**
      * @param array<string, mixed> $values
      */
@@ -50,28 +76,5 @@ class FieldComparerTest extends TestCase
         $forms->method('create')->willReturn($form);
 
         return new FieldComparer($em, $forms, $this->createStub(TranslatorInterface::class));
-    }
-
-    public function testOnlyTheChangedFieldsAreListed(): void
-    {
-        $changes = $this->comparer()->compare(
-            $this->page(['id' => 1, 'title' => 'Old', 'liveUrl' => null, 'content' => 'same']),
-            $this->page(['id' => 2, 'title' => 'New', 'liveUrl' => '', 'content' => 'same']),
-        );
-
-        $this->assertEquals([new FieldChange('page', 'Title', 'Old', 'New')], $changes);
-    }
-
-    public function testHtmlIsShownAsTextUnlessOnlyTheMarkupChanged(): void
-    {
-        $changes = $this->comparer()->compare(
-            $this->page(['title' => '<p>one</p>', 'content' => '<p>same</p>']),
-            $this->page(['title' => '<p>two</p>', 'content' => '<h2>same</h2>']),
-        );
-
-        $this->assertEquals([
-            new FieldChange('page', 'Title', 'one', 'two'),
-            new FieldChange('page', 'Content', '<p>same</p>', '<h2>same</h2>'),
-        ], $changes);
     }
 }

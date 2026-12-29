@@ -16,6 +16,9 @@ use Symfony\Component\Routing\RouterInterface;
 use const JSON_THROW_ON_ERROR;
 use const JSON_UNESCAPED_SLASHES;
 
+/**
+ * @coversNothing
+ */
 class OpenApiTest extends TestCase
 {
     public function testEveryRouteOfTheControllerIsDescribed(): void
@@ -54,7 +57,7 @@ class OpenApiTest extends TestCase
 
     public function testAnApiThatIsNotImportedAddsNoSchema(): void
     {
-        $this->assertEquals((object) [], $this->document([])['components']['schemas']);
+        $this->assertThat($this->document([])['components']['schemas'], $this->equalTo((object) []));
     }
 
     public function testEveryReferenceHasASchema(): void

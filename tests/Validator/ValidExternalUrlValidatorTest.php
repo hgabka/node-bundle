@@ -2,21 +2,19 @@
 
 namespace Hgabka\NodeBundle\Tests\Validator;
 
-use Symfony\Component\Validator\Constraints\Url;
 use Hgabka\NodeBundle\Validator\Constraint\ValidExternalUrl;
 use Hgabka\NodeBundle\Validator\Constraint\ValidExternalUrlValidator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Constraints\Url;
 use Symfony\Component\Validator\Exception\UnexpectedTypeException;
 use Symfony\Component\Validator\Test\ConstraintValidatorTestCase;
 
+/**
+ * @coversNothing
+ */
 class ValidExternalUrlValidatorTest extends ConstraintValidatorTestCase
 {
-    protected function createValidator(): ValidExternalUrlValidator
-    {
-        return new ValidExternalUrlValidator();
-    }
-
     public static function validValues(): array
     {
         return [
@@ -78,5 +76,10 @@ class ValidExternalUrlValidatorTest extends ConstraintValidatorTestCase
         $this->expectException(UnexpectedTypeException::class);
 
         $this->validator->validate('https://example.com', new NotBlank());
+    }
+
+    protected function createValidator(): ValidExternalUrlValidator
+    {
+        return new ValidExternalUrlValidator();
     }
 }

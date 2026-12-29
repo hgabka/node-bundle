@@ -15,27 +15,11 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 
+/**
+ * @coversNothing
+ */
 class VersionRendererTest extends TestCase
 {
-    private function render(Response $response, TokenStorage $tokens, ?Request &$sent = null): string
-    {
-        $kernel = $this->createStub(HttpKernelInterface::class);
-        $kernel->method('handle')->willReturnCallback(static function (Request $request) use ($response, $tokens, &$sent): Response {
-            $sent = $request;
-            $tokens->setToken(null);
-
-            return $response;
-        });
-        $link = $this->createStub(PreviewLink::class);
-        $link->method('generate')->willReturn('https://example.com/preview/page?version=5&_hash=x');
-
-        return new VersionRenderer($kernel, $link, $tokens)->render(
-            new Request(cookies: ['SESSION' => 'abc']),
-            new NodeTranslation(),
-            new NodeVersion()->setId(5),
-        );
-    }
-
     public function testTheVersionIsRenderedAndTheUserStays(): void
     {
         $token = new UsernamePasswordToken(new InMemoryUser('editor', null), 'main');
@@ -53,5 +37,24 @@ class VersionRendererTest extends TestCase
         $this->expectException(RuntimeException::class);
 
         $this->render(new Response('no', Response::HTTP_NOT_FOUND), new TokenStorage());
+    }
+
+    private function render(Response $response, TokenStorage $tokens, ?Request &$sent = null): string
+    {
+        $kernel = $this->createStub(HttpKernelInterface::class);
+        $kernel->method('handle')->willReturnCallback(static function (Request $request) use ($response, $tokens, &$sent): Response {
+            $sent = $request;
+            $tokens->setToken(null);
+
+            return $response;
+        });
+        $link = $this->createStub(PreviewLink::class);
+        $link->method('generate')->willReturn('https://example.com/preview/page?version=5&_hash=x');
+
+        return new VersionRenderer($kernel, $link, $tokens)->render(
+            new Request(cookies: ['SESSION' => 'abc']),
+            new NodeTranslation(),
+            new NodeVersion()->setId(5),
+        );
     }
 }

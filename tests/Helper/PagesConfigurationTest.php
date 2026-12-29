@@ -2,7 +2,6 @@
 
 namespace Hgabka\NodeBundle\Tests\Helper;
 
-use stdClass;
 use Hgabka\NodeBundle\Entity\AbstractFolderPage;
 use Hgabka\NodeBundle\Entity\Pages\LinkPage;
 use Hgabka\NodeBundle\Helper\PagesConfiguration;
@@ -10,7 +9,11 @@ use Hgabka\NodeBundle\Tests\Fixtures\ContentPage;
 use Hgabka\NodeBundle\Tests\Fixtures\HomePage;
 use Hgabka\NodeBundle\Tests\Fixtures\IconPage;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
+/**
+ * @coversNothing
+ */
 class PagesConfigurationTest extends TestCase
 {
     public function testDefaultsAreDerivedFromThePageClass(): void

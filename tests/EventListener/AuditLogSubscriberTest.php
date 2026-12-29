@@ -15,37 +15,13 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 
+/**
+ * @coversNothing
+ */
 class AuditLogSubscriberTest extends TestCase
 {
     /** @var list<LogActionEvent> */
     private array $logged = [];
-
-    private function dispatcher(?Request $request = null): EventDispatcher
-    {
-        $requestStack = new RequestStack();
-        if ($request) {
-            $requestStack->push($request);
-        }
-
-        $dispatcher = new EventDispatcher();
-        $dispatcher->addListener(LogActionEvent::EVENT_LOG, function (LogActionEvent $event): void {
-            $this->logged[] = $event;
-        });
-        $dispatcher->addSubscriber(new AuditLogSubscriber($dispatcher, $requestStack));
-
-        return $dispatcher;
-    }
-
-    private function event(): NodeEvent
-    {
-        $node = $this->createStub(Node::class);
-        $node->method('getId')->willReturn(7);
-        $translation = $this->createStub(NodeTranslation::class);
-        $translation->method('getTitle')->willReturn('Kapcsolat');
-        $translation->method('getLang')->willReturn('hu');
-
-        return new NodeEvent($node, $translation, $this->createStub(NodeVersion::class), $this->createStub(HasNodeInterface::class));
-    }
 
     public function testUserActionIsLoggedOnTheNodeWithoutRequestData(): void
     {
@@ -76,5 +52,32 @@ class AuditLogSubscriberTest extends TestCase
 
         $this->assertCount(1, $this->logged);
         $this->assertSame('hg_node.audit.reorder', $this->logged[0]->getType());
+    }
+
+    private function dispatcher(?Request $request = null): EventDispatcher
+    {
+        $requestStack = new RequestStack();
+        if ($request) {
+            $requestStack->push($request);
+        }
+
+        $dispatcher = new EventDispatcher();
+        $dispatcher->addListener(LogActionEvent::EVENT_LOG, function (LogActionEvent $event): void {
+            $this->logged[] = $event;
+        });
+        $dispatcher->addSubscriber(new AuditLogSubscriber($dispatcher, $requestStack));
+
+        return $dispatcher;
+    }
+
+    private function event(): NodeEvent
+    {
+        $node = $this->createStub(Node::class);
+        $node->method('getId')->willReturn(7);
+        $translation = $this->createStub(NodeTranslation::class);
+        $translation->method('getTitle')->willReturn('Kapcsolat');
+        $translation->method('getLang')->willReturn('hu');
+
+        return new NodeEvent($node, $translation, $this->createStub(NodeVersion::class), $this->createStub(HasNodeInterface::class));
     }
 }

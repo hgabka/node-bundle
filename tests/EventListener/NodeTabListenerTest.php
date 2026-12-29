@@ -16,34 +16,11 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Request;
 
+/**
+ * @coversNothing
+ */
 class NodeTabListenerTest extends TestCase
 {
-    private function tabPane(): TabPane
-    {
-        $tabPane = new TabPane('node', new Request(), $this->createStub(FormFactoryInterface::class));
-        foreach (['main' => 'Properties', 'menunode' => 'Menu'] as $name => $title) {
-            $widget = new FormWidget();
-            $widget->addType($name, TextType::class);
-            $tabPane->addTab(new Tab($title, $widget));
-        }
-
-        return $tabPane;
-    }
-
-    private function page(PageTab ...$tabs): PageTabInterface
-    {
-        $page = $this->createStub(PageTabInterface::class);
-        $page->method('getTabs')->willReturn($tabs);
-
-        return $page;
-    }
-
-    /** @return list<string> */
-    private function titles(TabPane $tabPane): array
-    {
-        return array_values(array_map(static fn (Tab $tab): string => (string) $tab->getTitle(), $tabPane->getTabs()));
-    }
-
     public function testTheTabsOfThePageAreAddedAtTheirPosition(): void
     {
         $tabPane = $this->tabPane();
@@ -91,5 +68,31 @@ class NodeTabListenerTest extends TestCase
         $this->expectException(LogicException::class);
 
         new NodeTabListener()->adaptForm(new AdaptFormEvent(new Request(), $this->tabPane(), $this->page(new PageTab('main', 'Mine', TextType::class))));
+    }
+
+    private function tabPane(): TabPane
+    {
+        $tabPane = new TabPane('node', new Request(), $this->createStub(FormFactoryInterface::class));
+        foreach (['main' => 'Properties', 'menunode' => 'Menu'] as $name => $title) {
+            $widget = new FormWidget();
+            $widget->addType($name, TextType::class);
+            $tabPane->addTab(new Tab($title, $widget));
+        }
+
+        return $tabPane;
+    }
+
+    private function page(PageTab ...$tabs): PageTabInterface
+    {
+        $page = $this->createStub(PageTabInterface::class);
+        $page->method('getTabs')->willReturn($tabs);
+
+        return $page;
+    }
+
+    /** @return list<string> */
+    private function titles(TabPane $tabPane): array
+    {
+        return array_values(array_map(static fn (Tab $tab): string => (string) $tab->getTitle(), $tabPane->getTabs()));
     }
 }

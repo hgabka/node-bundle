@@ -18,31 +18,11 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
+/**
+ * @coversNothing
+ */
 class NodeAdminPublisherTest extends TestCase
 {
-    private function publisher(EntityManager $em, bool $granted, ?string &$checkedPermission = null): NodeAdminPublisher
-    {
-        $checker = $this->createStub(AuthorizationCheckerInterface::class);
-        $checker->method('isGranted')->willReturnCallback(static function (string $permission) use ($granted, &$checkedPermission): bool {
-            $checkedPermission = $permission;
-
-            return $granted;
-        });
-
-        return new NodeAdminPublisher($em, new TokenStorage(), $checker, new EventDispatcher(), $this->createStub(CloneHelper::class));
-    }
-
-    private function entityManager(?QueuedNodeTranslationAction $scheduled = null): EntityManager
-    {
-        $repository = $this->createStub(EntityRepository::class);
-        $repository->method('findOneBy')->willReturn($scheduled);
-
-        $em = $this->createMock(EntityManager::class);
-        $em->method('getRepository')->willReturn($repository);
-
-        return $em;
-    }
-
     /**
      * @return array<string, array{string, string, string}>
      */
@@ -105,5 +85,28 @@ class NodeAdminPublisherTest extends TestCase
         } catch (AccessDeniedException) {
             $this->assertSame($permission, $checked);
         }
+    }
+
+    private function publisher(EntityManager $em, bool $granted, ?string &$checkedPermission = null): NodeAdminPublisher
+    {
+        $checker = $this->createStub(AuthorizationCheckerInterface::class);
+        $checker->method('isGranted')->willReturnCallback(static function (string $permission) use ($granted, &$checkedPermission): bool {
+            $checkedPermission = $permission;
+
+            return $granted;
+        });
+
+        return new NodeAdminPublisher($em, new TokenStorage(), $checker, new EventDispatcher(), $this->createStub(CloneHelper::class));
+    }
+
+    private function entityManager(?QueuedNodeTranslationAction $scheduled = null): EntityManager
+    {
+        $repository = $this->createStub(EntityRepository::class);
+        $repository->method('findOneBy')->willReturn($scheduled);
+
+        $em = $this->createMock(EntityManager::class);
+        $em->method('getRepository')->willReturn($repository);
+
+        return $em;
     }
 }

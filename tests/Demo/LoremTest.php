@@ -5,6 +5,9 @@ namespace Hgabka\NodeBundle\Tests\Demo;
 use Hgabka\NodeBundle\Demo\Lorem;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @coversNothing
+ */
 class LoremTest extends TestCase
 {
     public function testTheSameSeedGivesTheSameContent(): void

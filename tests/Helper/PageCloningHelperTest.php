@@ -2,10 +2,9 @@
 
 namespace Hgabka\NodeBundle\Tests\Helper;
 
-use Doctrine\ORM\EntityRepository;
-use function in_array;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\EntityRepository;
 use Hgabka\NodeBundle\Entity\DuplicateSubPageInterface;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\Node;
@@ -26,6 +25,11 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Core\User\UserInterface;
 
+use function in_array;
+
+/**
+ * @coversNothing
+ */
 class PageCloningHelperTest extends TestCase
 {
     /** @var array<int, HasNodeInterface> */
@@ -40,77 +44,6 @@ class PageCloningHelperTest extends TestCase
 
     /** @var list<string> */
     private array $events = [];
-
-    private function page(int $id, string $title, bool $skipClone = false): ContentPage
-    {
-        $page = $skipClone ? new class() extends ContentPage implements DuplicateSubPageInterface {
-            public function skipClone(): bool
-            {
-                return true;
-            }
-        } : new ContentPage();
-        $page->setId($id)->setTitle($title);
-        $this->pages[$id] = $page;
-
-        return $page;
-    }
-
-    private function node(int $id, ?Node $parent, ?HasNodeInterface $page): Node
-    {
-        $node = new Node()->setId($id)->setParent($parent);
-        $node->setChildren(new ArrayCollection());
-        // getChildren() returns a filtered copy, so the collection has to be replaced
-        $parent?->setChildren(new ArrayCollection([...$parent->getChildren()->toArray(), $node]));
-
-        if (null !== $page) {
-            $translation = new NodeTranslation()->setLang('hu')->setOnline(true)->setTitle($page->getTitle())->setSlug('n-' . $id);
-            $version = new NodeVersion()->setType('public')->setRef($page);
-            $translation->addNodeVersion($version);
-            $translation->setPublicNodeVersion($version);
-            $node->addNodeTranslation($translation);
-        }
-
-        $this->nodes[$id] = $node;
-
-        return $node;
-    }
-
-    private function helper(bool $granted = true, ?AclHelper $acl = null): PageCloningHelper
-    {
-        $nodeRepository = $this->createStub(NodeRepository::class);
-        $nodeRepository->method('find')->willReturnCallback(fn ($id) => $this->nodes[$id] ?? null);
-        $nodeRepository->method('createNodeFor')->willReturnCallback(function (HasNodeInterface $page) {
-            $node = $this->node($this->nextId++, null, $page);
-
-            return $node;
-        });
-
-        $pageRepository = $this->createStub(EntityRepository::class);
-        $pageRepository->method('find')->willReturnCallback(fn ($id) => $this->pages[$id] ?? null);
-
-        $em = $this->createStub(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturnCallback(static fn (string $class) => Node::class === $class ? $nodeRepository : $pageRepository);
-
-        $cloneHelper = $this->createStub(CloneHelper::class);
-        $cloneHelper->method('deepCloneAndSave')->willReturnCallback(function (HasNodeInterface $original) {
-            $copy = $this->page($this->nextId++, $original->getTitle());
-
-            return $copy;
-        });
-
-        $checker = $this->createStub(AuthorizationCheckerInterface::class);
-        $checker->method('isGranted')->willReturn($granted);
-
-        $this->dispatcher = new EventDispatcher();
-        $this->dispatcher->addListener(Events::PRE_DUPLICATE_WITH_CHILDREN, function (PreNodeDuplicateEvent $e) {
-            $this->events[] = 'pre:' . $e->getNode()->getId();
-        });
-        $this->dispatcher->addListener(Events::POST_DUPLICATE_WITH_CHILDREN, function (PostNodeDuplicateEvent $e) {
-            $this->events[] = 'post:' . $e->getNode()->getId() . '>' . $e->getNewNode()->getId();
-        });
-
-        return new PageCloningHelper($em, $cloneHelper, $acl ?? $this->createStub(AclHelper::class), $checker, $this->dispatcher);
-    }
 
     public function testTheWholeSubtreeIsCopiedAndTheCopiesKeepTheTreeShape(): void
     {
@@ -190,5 +123,76 @@ class PageCloningHelperTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
 
         $this->helper()->duplicateWithChildren(999, 'hu', $this->createStub(UserInterface::class));
+    }
+
+    private function page(int $id, string $title, bool $skipClone = false): ContentPage
+    {
+        $page = $skipClone ? new class extends ContentPage implements DuplicateSubPageInterface {
+            public function skipClone(): bool
+            {
+                return true;
+            }
+        } : new ContentPage();
+        $page->setId($id)->setTitle($title);
+        $this->pages[$id] = $page;
+
+        return $page;
+    }
+
+    private function node(int $id, ?Node $parent, ?HasNodeInterface $page): Node
+    {
+        $node = new Node()->setId($id)->setParent($parent);
+        $node->setChildren(new ArrayCollection());
+        // getChildren() returns a filtered copy, so the collection has to be replaced
+        $parent?->setChildren(new ArrayCollection([...$parent->getChildren()->toArray(), $node]));
+
+        if (null !== $page) {
+            $translation = new NodeTranslation()->setLang('hu')->setOnline(true)->setTitle($page->getTitle())->setSlug('n-' . $id);
+            $version = new NodeVersion()->setType('public')->setRef($page);
+            $translation->addNodeVersion($version);
+            $translation->setPublicNodeVersion($version);
+            $node->addNodeTranslation($translation);
+        }
+
+        $this->nodes[$id] = $node;
+
+        return $node;
+    }
+
+    private function helper(bool $granted = true, ?AclHelper $acl = null): PageCloningHelper
+    {
+        $nodeRepository = $this->createStub(NodeRepository::class);
+        $nodeRepository->method('find')->willReturnCallback(fn ($id) => $this->nodes[$id] ?? null);
+        $nodeRepository->method('createNodeFor')->willReturnCallback(function (HasNodeInterface $page) {
+            $node = $this->node($this->nextId++, null, $page);
+
+            return $node;
+        });
+
+        $pageRepository = $this->createStub(EntityRepository::class);
+        $pageRepository->method('find')->willReturnCallback(fn ($id) => $this->pages[$id] ?? null);
+
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('getRepository')->willReturnCallback(static fn (string $class) => Node::class === $class ? $nodeRepository : $pageRepository);
+
+        $cloneHelper = $this->createStub(CloneHelper::class);
+        $cloneHelper->method('deepCloneAndSave')->willReturnCallback(function (HasNodeInterface $original) {
+            $copy = $this->page($this->nextId++, $original->getTitle());
+
+            return $copy;
+        });
+
+        $checker = $this->createStub(AuthorizationCheckerInterface::class);
+        $checker->method('isGranted')->willReturn($granted);
+
+        $this->dispatcher = new EventDispatcher();
+        $this->dispatcher->addListener(Events::PRE_DUPLICATE_WITH_CHILDREN, function (PreNodeDuplicateEvent $e) {
+            $this->events[] = 'pre:' . $e->getNode()->getId();
+        });
+        $this->dispatcher->addListener(Events::POST_DUPLICATE_WITH_CHILDREN, function (PostNodeDuplicateEvent $e) {
+            $this->events[] = 'post:' . $e->getNode()->getId() . '>' . $e->getNewNode()->getId();
+        });
+
+        return new PageCloningHelper($em, $cloneHelper, $acl ?? $this->createStub(AclHelper::class), $checker, $this->dispatcher);
     }
 }

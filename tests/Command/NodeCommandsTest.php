@@ -2,14 +2,17 @@
 
 namespace Hgabka\NodeBundle\Tests\Command;
 
-use Exception;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\ORM\EntityManagerInterface;
+use Exception;
 use Hgabka\NodeBundle\Command\FixTimestampsCommand;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
+/**
+ * @coversNothing
+ */
 class NodeCommandsTest extends TestCase
 {
     public function testTheTimestampsAreFixedInOneStatement(): void

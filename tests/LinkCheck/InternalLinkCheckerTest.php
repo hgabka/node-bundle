@@ -12,6 +12,9 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\RouterInterface;
 
+/**
+ * @coversNothing
+ */
 class InternalLinkCheckerTest extends TestCase
 {
     public function testAPageLink(): void

@@ -9,16 +9,11 @@ use Hgabka\NodeBundle\Entity\NodeVersion;
 use Hgabka\NodeBundle\Form\NodeTranslationAdminType;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @coversNothing
+ */
 class NodeTranslationTest extends TestCase
 {
-    private function translation(?Node $node, string $lang, ?string $slug): NodeTranslation
-    {
-        $translation = new NodeTranslation()->setLang($lang)->setSlug($slug);
-        $node?->addNodeTranslation($translation);
-
-        return $translation;
-    }
-
     public function testDefaults(): void
     {
         $translation = new NodeTranslation();
@@ -130,5 +125,13 @@ class NodeTranslationTest extends TestCase
         $translation = new NodeTranslation()->setUrl('/a')->setWeight(3)->setTitle('Title')->setOnline(true)->setId(9);
 
         $this->assertSame(['/a', 3, 'Title', true, 9], [$translation->getUrl(), $translation->getWeight(), $translation->getTitle(), $translation->isOnline(), $translation->getId()]);
+    }
+
+    private function translation(?Node $node, string $lang, ?string $slug): NodeTranslation
+    {
+        $translation = new NodeTranslation()->setLang($lang)->setSlug($slug);
+        $node?->addNodeTranslation($translation);
+
+        return $translation;
     }
 }

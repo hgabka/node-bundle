@@ -5,6 +5,9 @@ namespace Hgabka\NodeBundle\Tests\Entity;
 use Hgabka\NodeBundle\Entity\NodeVersionLock;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @coversNothing
+ */
 class NodeVersionLockTest extends TestCase
 {
     public function testTheSettersAreFluent(): void

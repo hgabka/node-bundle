@@ -6,6 +6,9 @@ use Hgabka\NodeBundle\LinkCheck\LinkExtractor;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @coversNothing
+ */
 class LinkExtractorTest extends TestCase
 {
     /**

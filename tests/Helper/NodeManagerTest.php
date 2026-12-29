@@ -14,29 +14,11 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
+/**
+ * @coversNothing
+ */
 class NodeManagerTest extends TestCase
 {
-    private function manager(UrlGeneratorInterface $router, ?NodeTranslation $translation): NodeManager
-    {
-        $repository = $this->createStub(NodeTranslationRepository::class);
-        $repository->method('getNodeTranslationByNodeIdQueryBuilder')->willReturn($translation);
-        $em = $this->createStub(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturn($repository);
-
-        $utils = $this->createStub(HgabkaUtils::class);
-        $utils->method('getCurrentLocale')->willReturn('hu');
-
-        $urlHelper = $this->createStub(URLHelper::class);
-        $urlHelper->method('replaceUrl')->willReturnArgument(0);
-
-        return new NodeManager($em, new RequestStack(), $router, $utils, $this->createStub(AclHelper::class), $urlHelper);
-    }
-
-    private function translation(): NodeTranslation
-    {
-        return new NodeTranslation()->setLang('hu')->setSlug('page')->setUrl('page')->setNode(new Node()->setId(5));
-    }
-
     public function testTheUrlOfANodeIsTheAbsoluteUrlOfItsTranslation(): void
     {
         $router = $this->createMock(UrlGeneratorInterface::class);
@@ -61,5 +43,26 @@ class NodeManagerTest extends TestCase
             ->willReturn('/hu/page');
 
         $this->assertSame('/hu/page', $this->manager($router, $this->translation())->getPathByNode(new Node()->setId(5)));
+    }
+
+    private function manager(UrlGeneratorInterface $router, ?NodeTranslation $translation): NodeManager
+    {
+        $repository = $this->createStub(NodeTranslationRepository::class);
+        $repository->method('getNodeTranslationByNodeIdQueryBuilder')->willReturn($translation);
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('getRepository')->willReturn($repository);
+
+        $utils = $this->createStub(HgabkaUtils::class);
+        $utils->method('getCurrentLocale')->willReturn('hu');
+
+        $urlHelper = $this->createStub(URLHelper::class);
+        $urlHelper->method('replaceUrl')->willReturnArgument(0);
+
+        return new NodeManager($em, new RequestStack(), $router, $utils, $this->createStub(AclHelper::class), $urlHelper);
+    }
+
+    private function translation(): NodeTranslation
+    {
+        return new NodeTranslation()->setLang('hu')->setSlug('page')->setUrl('page')->setNode(new Node()->setId(5));
     }
 }

@@ -2,36 +2,25 @@
 
 namespace Hgabka\NodeBundle\Tests\DependencyInjection;
 
-use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use Hgabka\NodeBundle\Api\PageNormalizerInterface;
 use Hgabka\NodeBundle\DependencyInjection\Configuration;
 use Hgabka\NodeBundle\DependencyInjection\HgabkaNodeExtension;
 use Hgabka\NodeBundle\EventListener\AuditLogSubscriber;
-use Hgabka\NodeBundle\Api\PageNormalizerInterface;
 use Hgabka\NodeBundle\Helper\CopyTranslation\CopyTranslationProviderInterface;
 use Hgabka\NodeBundle\Helper\PagesConfiguration;
 use Hgabka\NodeBundle\Maker\MakePage;
 use Hgabka\NodeBundle\Router\ChainRouter;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\MakerBundle\Maker\AbstractMaker;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Symfony\Component\DependencyInjection\Definition;
 
+/**
+ * @coversNothing
+ */
 class ExtensionTest extends TestCase
 {
-    private function process(array $config = []): array
-    {
-        return new Processor()->processConfiguration(new Configuration(), [$config]);
-    }
-
-    private function container(): ContainerBuilder
-    {
-        $container = new ContainerBuilder();
-        $container->setParameter('twig.form.resources', ['form_div_layout.html.twig']);
-
-        return $container;
-    }
-
     public function testDefaults(): void
     {
         $config = $this->process();
@@ -165,5 +154,18 @@ class ExtensionTest extends TestCase
 
         $this->assertTrue($container->hasDefinition(MakePage::class));
         $this->assertArrayHasKey('maker.command', $container->getDefinition(MakePage::class)->getTags());
+    }
+
+    private function process(array $config = []): array
+    {
+        return new Processor()->processConfiguration(new Configuration(), [$config]);
+    }
+
+    private function container(): ContainerBuilder
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('twig.form.resources', ['form_div_layout.html.twig']);
+
+        return $container;
     }
 }

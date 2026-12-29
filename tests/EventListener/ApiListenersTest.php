@@ -2,11 +2,10 @@
 
 namespace Hgabka\NodeBundle\Tests\EventListener;
 
-use RuntimeException;
-use Throwable;
 use Hgabka\NodeBundle\EventListener\ApiExceptionListener;
 use Hgabka\NodeBundle\EventListener\ApiResponseListener;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -14,19 +13,13 @@ use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
+use Throwable;
 
+/**
+ * @coversNothing
+ */
 class ApiListenersTest extends TestCase
 {
-    private function request(string $route): Request
-    {
-        return new Request(attributes: ['_route' => $route]);
-    }
-
-    private function exceptionEvent(Request $request, Throwable $e): ExceptionEvent
-    {
-        return new ExceptionEvent($this->createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST, $e);
-    }
-
     public function testApiExceptionsBecomeJson(): void
     {
         $event = $this->exceptionEvent($this->request('hgabka_node_api_page'), new NotFoundHttpException('No page found'));
@@ -69,5 +62,15 @@ class ApiListenersTest extends TestCase
         $page->headers->setCookie(new Cookie('PHPSESSID', 'x'));
         (new ApiResponseListener())(new ResponseEvent($kernel, $this->request('_slug'), HttpKernelInterface::MAIN_REQUEST, $page));
         $this->assertCount(1, $page->headers->getCookies());
+    }
+
+    private function request(string $route): Request
+    {
+        return new Request(attributes: ['_route' => $route]);
+    }
+
+    private function exceptionEvent(Request $request, Throwable $e): ExceptionEvent
+    {
+        return new ExceptionEvent($this->createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST, $e);
     }
 }

@@ -2,9 +2,12 @@
 
 namespace Hgabka\NodeBundle\Tests\Maker;
 
+use FilesystemIterator;
 use Hgabka\HttpCacheBundle\Attribute\HttpCache;
 use Hgabka\NodeBundle\Maker\MakePage;
 use PHPUnit\Framework\TestCase;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use Symfony\Bundle\MakerBundle\ConsoleStyle;
 use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
 use Symfony\Bundle\MakerBundle\Generator;
@@ -13,6 +16,9 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 
+/**
+ * @coversNothing
+ */
 class MakePageTest extends TestCase
 {
     private string $root;
@@ -25,63 +31,10 @@ class MakePageTest extends TestCase
 
     protected function tearDown(): void
     {
-        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->root, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST) as $file) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($this->root, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $file) {
             $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
         }
         rmdir($this->root);
-    }
-
-    /**
-     * Runs the maker as the make command does (interact, then generate) with a generator that only records.
-     *
-     * @param array<string, mixed> $arguments the arguments and options, as for the command line
-     * @param null|list<string>    $answers   the answers to the questions; null: not interactive
-     *
-     * @return array{files: array<string, string>, output: string}
-     */
-    private function make(array $arguments, ?array $answers = null): array
-    {
-        $maker = new MakePage();
-        $command = new Command(MakePage::getCommandName());
-        $maker->configureCommand($command, new InputConfiguration());
-
-        $input = new ArrayInput($arguments, $command->getDefinition());
-        $output = new BufferedOutput();
-        if (null !== $answers) {
-            $stream = fopen('php://memory', 'r+');
-            fwrite($stream, implode("\n", $answers) . "\n");
-            rewind($stream);
-            $input->setStream($stream);
-        }
-        $input->setInteractive(null !== $answers);
-        $io = new ConsoleStyle($input, $output);
-
-        $files = [];
-        $generator = $this->createStub(Generator::class);
-        $generator->method('getRootNamespace')->willReturn('App');
-        $generator->method('getRootDirectory')->willReturn($this->root);
-        $generator->method('dumpFile')->willReturnCallback(static function (string $path, string $contents) use (&$files): void {
-            $files[$path] = $contents;
-        });
-
-        if (null !== $answers) {
-            $maker->interact($input, $io, $command);
-        }
-        $maker->generate($input, $io, $generator);
-
-        return ['files' => $files, 'output' => $output->fetch()];
-    }
-
-    /**
-     * The last question is about the HttpCache attribute, if the HTTP cache bundle is there.
-     *
-     * @param list<string> $answers
-     *
-     * @return list<string>
-     */
-    private function withCacheAnswer(array $answers): array
-    {
-        return class_exists(HttpCache::class) ? [...$answers, 'yes'] : $answers;
     }
 
     public function testItMakesAContentPageFromTheOptions(): void
@@ -170,5 +123,58 @@ class MakePageTest extends TestCase
         $result = $this->make(['--kind' => 'simple'], $this->withCacheAnswer(['article', 'headline', '', 'no', '']));
 
         $this->assertCount(3, $result['files']);
+    }
+
+    /**
+     * Runs the maker as the make command does (interact, then generate) with a generator that only records.
+     *
+     * @param array<string, mixed> $arguments the arguments and options, as for the command line
+     * @param null|list<string>    $answers   the answers to the questions; null: not interactive
+     *
+     * @return array{files: array<string, string>, output: string}
+     */
+    private function make(array $arguments, ?array $answers = null): array
+    {
+        $maker = new MakePage();
+        $command = new Command(MakePage::getCommandName());
+        $maker->configureCommand($command, new InputConfiguration());
+
+        $input = new ArrayInput($arguments, $command->getDefinition());
+        $output = new BufferedOutput();
+        if (null !== $answers) {
+            $stream = fopen('php://memory', 'r+');
+            fwrite($stream, implode("\n", $answers) . "\n");
+            rewind($stream);
+            $input->setStream($stream);
+        }
+        $input->setInteractive(null !== $answers);
+        $io = new ConsoleStyle($input, $output);
+
+        $files = [];
+        $generator = $this->createStub(Generator::class);
+        $generator->method('getRootNamespace')->willReturn('App');
+        $generator->method('getRootDirectory')->willReturn($this->root);
+        $generator->method('dumpFile')->willReturnCallback(static function (string $path, string $contents) use (&$files): void {
+            $files[$path] = $contents;
+        });
+
+        if (null !== $answers) {
+            $maker->interact($input, $io, $command);
+        }
+        $maker->generate($input, $io, $generator);
+
+        return ['files' => $files, 'output' => $output->fetch()];
+    }
+
+    /**
+     * The last question is about the HttpCache attribute, if the HTTP cache bundle is there.
+     *
+     * @param list<string> $answers
+     *
+     * @return list<string>
+     */
+    private function withCacheAnswer(array $answers): array
+    {
+        return class_exists(HttpCache::class) ? [...$answers, 'yes'] : $answers;
     }
 }

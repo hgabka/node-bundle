@@ -16,29 +16,11 @@ use Hgabka\NodeBundle\Tests\Demo\Fixtures\DemoPage;
 use Hgabka\NodeBundle\Tests\Demo\Fixtures\DemoStatus;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @coversNothing
+ */
 class ValueGeneratorTest extends TestCase
 {
-    /**
-     * @return ClassMetadata<DemoEntity>
-     */
-    private function metadata(): ClassMetadata
-    {
-        $metadata = new ClassMetadata(DemoEntity::class);
-        $metadata->initializeReflection(new RuntimeReflectionService());
-        new AttributeDriver([__DIR__ . '/Fixtures'])->loadMetadataForClass(DemoEntity::class, $metadata);
-        $metadata->wakeupReflection(new RuntimeReflectionService()); // as the metadata factory does, after the driver
-
-        return $metadata;
-    }
-
-    private function filled(?callable $media = null, ?callable $entity = null, int $seed = 1, array $skip = []): DemoEntity
-    {
-        $entityObject = new DemoEntity();
-        new ValueGenerator(new Lorem($seed), $media, $entity)->fill($entityObject, $this->metadata(), 'hu', $skip);
-
-        return $entityObject;
-    }
-
     public function testTheValuesFollowTheTypeAndTheNameOfTheField(): void
     {
         $entity = $this->filled();
@@ -141,5 +123,26 @@ class ValueGeneratorTest extends TestCase
         $this->assertNull($page->getTitle());
         $this->assertNull($page->getPageTitle());
         $this->assertNotNull($page->summary);
+    }
+
+    /**
+     * @return ClassMetadata<DemoEntity>
+     */
+    private function metadata(): ClassMetadata
+    {
+        $metadata = new ClassMetadata(DemoEntity::class);
+        $metadata->initializeReflection(new RuntimeReflectionService());
+        new AttributeDriver([__DIR__ . '/Fixtures'])->loadMetadataForClass(DemoEntity::class, $metadata);
+        $metadata->wakeupReflection(new RuntimeReflectionService()); // as the metadata factory does, after the driver
+
+        return $metadata;
+    }
+
+    private function filled(?callable $media = null, ?callable $entity = null, int $seed = 1, array $skip = []): DemoEntity
+    {
+        $entityObject = new DemoEntity();
+        new ValueGenerator(new Lorem($seed), $media, $entity)->fill($entityObject, $this->metadata(), 'hu', $skip);
+
+        return $entityObject;
     }
 }

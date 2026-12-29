@@ -9,16 +9,11 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
+/**
+ * @coversNothing
+ */
 class FolderPageControllerTest extends TestCase
 {
-    private function request(?string $remoteUrl): Request
-    {
-        $page = $this->createStub(AbstractFolderPage::class);
-        $page->method('getRemoteUrl')->willReturn($remoteUrl);
-
-        return new Request(attributes: ['_entity' => $page]);
-    }
-
     public function testAFolderPageRedirectsToItsRemoteUrl(): void
     {
         $urlHelper = $this->createStub(URLHelper::class);
@@ -34,5 +29,13 @@ class FolderPageControllerTest extends TestCase
         $this->expectException(NotFoundHttpException::class);
 
         new FolderPageController($this->createStub(URLHelper::class))->service($this->request(null));
+    }
+
+    private function request(?string $remoteUrl): Request
+    {
+        $page = $this->createStub(AbstractFolderPage::class);
+        $page->method('getRemoteUrl')->willReturn($remoteUrl);
+
+        return new Request(attributes: ['_entity' => $page]);
     }
 }

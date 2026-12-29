@@ -16,12 +16,20 @@ use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 
+use const JSON_PRESERVE_ZERO_FRACTION;
+use const JSON_PRETTY_PRINT;
+use const JSON_THROW_ON_ERROR;
+use const JSON_UNESCAPED_SLASHES;
+use const JSON_UNESCAPED_UNICODE;
+
 /**
  * The JSON of the headless API is a contract with the frontends: every response is compared with the file in
  * tests/Api/snapshots. A failing test means the API changed. If the change is deliberate (a new field is fine, a
  * removed or renamed one is a breaking change: new API version), regenerate the files and commit them with the change:
  *
  *     UPDATE_SNAPSHOTS=1 vendor/bin/phpunit tests/Api/ApiContractTest.php
+ *
+ * @coversNothing
  */
 class ApiContractTest extends TestCase
 {
@@ -68,11 +76,6 @@ class ApiContractTest extends TestCase
         $this->assertStringContainsString('"page":{}', json_encode($item));
     }
 
-    private function serializerWithoutNormalizers(): PageSerializer
-    {
-        return new PageSerializer($this->createStub(EntityManagerInterface::class), $this->createStub(PagePartSerializer::class), []);
-    }
-
     public function testChildren(): void
     {
         $parent = $this->apiNode(1, 'News');
@@ -97,6 +100,11 @@ class ApiContractTest extends TestCase
 
         $this->assertSame(404, $event->getResponse()->getStatusCode());
         $this->assertMatchesSnapshot('error', $event->getResponse()->getContent());
+    }
+
+    private function serializerWithoutNormalizers(): PageSerializer
+    {
+        return new PageSerializer($this->createStub(EntityManagerInterface::class), $this->createStub(PagePartSerializer::class), []);
     }
 
     private function assertMatchesSnapshot(string $name, string|false $json): void

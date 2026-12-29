@@ -11,16 +11,11 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
+/**
+ * @coversNothing
+ */
 class NodeDataCollectorTest extends TestCase
 {
-    private function collector(): NodeDataCollector
-    {
-        $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
-        $urlGenerator->method('generate')->willReturnCallback(static fn (string $route, array $parameters): string => $route . '?' . http_build_query($parameters));
-
-        return new NodeDataCollector($urlGenerator);
-    }
-
     public function testThePageOfTheRequestIsCollected(): void
     {
         $node = $this->createStub(Node::class);
@@ -51,5 +46,13 @@ class NodeDataCollectorTest extends TestCase
         $collector->collect(new Request(), new Response());
 
         self::assertSame([], $collector->getNode());
+    }
+
+    private function collector(): NodeDataCollector
+    {
+        $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
+        $urlGenerator->method('generate')->willReturnCallback(static fn (string $route, array $parameters): string => $route . '?' . http_build_query($parameters));
+
+        return new NodeDataCollector($urlGenerator);
     }
 }

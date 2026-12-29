@@ -15,51 +15,16 @@ use Hgabka\NodeBundle\Tests\Fixtures\HomePage;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
+/**
+ * @coversNothing
+ */
 class ApiControllerTest extends TestCase
 {
-    private function controller(bool $granted = true, ?NodeTranslation $found = null, ?PageSerializer $serializer = null, ?NodeTranslationRepository $repository = null, ?PreviewLink $previewLink = null): ApiController
-    {
-        if (null === $repository) {
-            $repository = $this->createStub(NodeTranslationRepository::class);
-            $repository->method('getNodeTranslationForUrl')->willReturn($found);
-        }
-
-        $em = $this->createStub(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturn($repository);
-
-        $utils = $this->createStub(HgabkaUtils::class);
-        $utils->method('getAvailableLocales')->willReturn(['hu', 'en']);
-        $utils->method('getDefaultLocale')->willReturn('hu');
-
-        $checker = $this->createStub(AuthorizationCheckerInterface::class);
-        $checker->method('isGranted')->willReturn($granted);
-
-        return new ApiController(
-            $em,
-            $utils,
-            $serializer ?? $this->createStub(PageSerializer::class),
-            $this->createStub(NodeMenu::class),
-            $checker,
-            'prefix_except_default',
-            120,
-            $previewLink
-        );
-    }
-
-    private function onlineTranslation(bool $online = true): NodeTranslation
-    {
-        $node = new Node()->setId(1);
-        $translation = new NodeTranslation()->setLang('hu')->setTitle('Home')->setOnline($online);
-        $node->addNodeTranslation($translation);
-
-        return $translation;
-    }
-
     public function testLocalesDescribeTheLanguageSetup(): void
     {
         $response = $this->controller()->locales(new Request());
@@ -149,19 +114,6 @@ class ApiControllerTest extends TestCase
         $this->controller()->menu(new Request(), 'de');
     }
 
-    private function previewLink(): PreviewLink
-    {
-        return new PreviewLink(new UriSigner('s'), $this->createStub(UrlGeneratorInterface::class), $this->createStub(HgabkaUtils::class), 'secret');
-    }
-
-    private function translationWithId(bool $online, int $id = 7): NodeTranslation
-    {
-        $translation = $this->onlineTranslation($online);
-        $translation->setId($id);
-
-        return $translation;
-    }
-
     public function testPreviewShowsAnOfflinePageWithAValidToken(): void
     {
         $translation = $this->translationWithId(false);
@@ -242,5 +194,56 @@ class ApiControllerTest extends TestCase
 
         $this->expectException(NotFoundHttpException::class);
         $this->controller(found: $translation)->page(new Request(['preview' => $this->previewLink()->generateToken($translation, 60)]), 'hu', '');
+    }
+
+    private function controller(bool $granted = true, ?NodeTranslation $found = null, ?PageSerializer $serializer = null, ?NodeTranslationRepository $repository = null, ?PreviewLink $previewLink = null): ApiController
+    {
+        if (null === $repository) {
+            $repository = $this->createStub(NodeTranslationRepository::class);
+            $repository->method('getNodeTranslationForUrl')->willReturn($found);
+        }
+
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('getRepository')->willReturn($repository);
+
+        $utils = $this->createStub(HgabkaUtils::class);
+        $utils->method('getAvailableLocales')->willReturn(['hu', 'en']);
+        $utils->method('getDefaultLocale')->willReturn('hu');
+
+        $checker = $this->createStub(AuthorizationCheckerInterface::class);
+        $checker->method('isGranted')->willReturn($granted);
+
+        return new ApiController(
+            $em,
+            $utils,
+            $serializer ?? $this->createStub(PageSerializer::class),
+            $this->createStub(NodeMenu::class),
+            $checker,
+            'prefix_except_default',
+            120,
+            $previewLink
+        );
+    }
+
+    private function onlineTranslation(bool $online = true): NodeTranslation
+    {
+        $node = new Node()->setId(1);
+        $translation = new NodeTranslation()->setLang('hu')->setTitle('Home')->setOnline($online);
+        $node->addNodeTranslation($translation);
+
+        return $translation;
+    }
+
+    private function previewLink(): PreviewLink
+    {
+        return new PreviewLink(new UriSigner('s'), $this->createStub(UrlGeneratorInterface::class), $this->createStub(HgabkaUtils::class), 'secret');
+    }
+
+    private function translationWithId(bool $online, int $id = 7): NodeTranslation
+    {
+        $translation = $this->onlineTranslation($online);
+        $translation->setId($id);
+
+        return $translation;
     }
 }

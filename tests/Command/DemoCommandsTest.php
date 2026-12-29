@@ -23,23 +23,11 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
+/**
+ * @coversNothing
+ */
 class DemoCommandsTest extends TestCase
 {
-    private function plan(DemoOptions $options): DemoPlan
-    {
-        $pages = [new PlannedPage(DemoPage::class, $options->prefix() . '1', ['hu' => 'Első', 'en' => 'First'])];
-
-        return new DemoPlan($options, new Node()->setId(1)->setInternalName('homepage'), $pages, new Lorem(1));
-    }
-
-    private function load(DemoGenerator $generator, string $environment = 'dev', ?EntityManagerInterface $em = null): CommandTester
-    {
-        $utils = $this->createStub(HgabkaUtils::class);
-        $utils->method('getAvailableLocales')->willReturn(['hu', 'en']);
-
-        return new CommandTester(new DemoLoadCommand($generator, $em ?? $this->createStub(EntityManagerInterface::class), $utils, $environment));
-    }
-
     public function testTheOptionsBecomeTheOptionsOfTheRun(): void
     {
         $given = null;
@@ -176,23 +164,6 @@ class DemoCommandsTest extends TestCase
         $this->assertStringNotContainsString(DemoEntity::class, $tester->getDisplay(), 'only the pages');
     }
 
-    private function clean(DemoPurger $purger, string $environment = 'dev'): CommandTester
-    {
-        return new CommandTester(new DemoCleanCommand($purger, $environment));
-    }
-
-    private function report(int $nodes, int $images = 0): DemoReport
-    {
-        $report = new DemoReport();
-        $report->add('nodes', $nodes);
-        $report->add('translations', $nodes * 2);
-        $report->add('versions', $nodes * 2);
-        $report->add('pageparts', $nodes * 5);
-        $report->add('images', $images);
-
-        return $report;
-    }
-
     public function testACleanTellsWhatItRemoved(): void
     {
         $purger = $this->createMock(DemoPurger::class);
@@ -276,5 +247,37 @@ class DemoCommandsTest extends TestCase
 
         $this->assertStringContainsString('Remove them for good?', $tester->getDisplay());
         $this->assertStringNotContainsString('Removed:', $tester->getDisplay());
+    }
+
+    private function plan(DemoOptions $options): DemoPlan
+    {
+        $pages = [new PlannedPage(DemoPage::class, $options->prefix() . '1', ['hu' => 'Első', 'en' => 'First'])];
+
+        return new DemoPlan($options, new Node()->setId(1)->setInternalName('homepage'), $pages, new Lorem(1));
+    }
+
+    private function load(DemoGenerator $generator, string $environment = 'dev', ?EntityManagerInterface $em = null): CommandTester
+    {
+        $utils = $this->createStub(HgabkaUtils::class);
+        $utils->method('getAvailableLocales')->willReturn(['hu', 'en']);
+
+        return new CommandTester(new DemoLoadCommand($generator, $em ?? $this->createStub(EntityManagerInterface::class), $utils, $environment));
+    }
+
+    private function clean(DemoPurger $purger, string $environment = 'dev'): CommandTester
+    {
+        return new CommandTester(new DemoCleanCommand($purger, $environment));
+    }
+
+    private function report(int $nodes, int $images = 0): DemoReport
+    {
+        $report = new DemoReport();
+        $report->add('nodes', $nodes);
+        $report->add('translations', $nodes * 2);
+        $report->add('versions', $nodes * 2);
+        $report->add('pageparts', $nodes * 5);
+        $report->add('images', $images);
+
+        return $report;
     }
 }

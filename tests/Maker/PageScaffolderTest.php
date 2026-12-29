@@ -5,6 +5,7 @@ namespace Hgabka\NodeBundle\Tests\Maker;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Doctrine\Persistence\Mapping\RuntimeReflectionService;
+use FilesystemIterator;
 use Hgabka\NodeBundle\Maker\PageKind;
 use Hgabka\NodeBundle\Maker\PageScaffolder;
 use Hgabka\NodeBundle\Maker\PageSpec;
@@ -13,16 +14,24 @@ use Hgabka\PagePartBundle\Maker\GeneratedFile;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Yaml\Yaml;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
+
+use function dirname;
+
+use const PHP_BINARY;
 
 /**
  * The files of a new page type. The content is compared with the files in tests/Maker/snapshots: a failing test
  * means the generated code changed. If it is deliberate, regenerate and commit them with the change:
  *
  *     UPDATE_SNAPSHOTS=1 vendor/bin/phpunit tests/Maker
+ *
+ * @coversNothing
  */
 class PageScaffolderTest extends TestCase
 {
@@ -34,32 +43,11 @@ class PageScaffolderTest extends TestCase
     protected function tearDown(): void
     {
         foreach ($this->directories as $directory) {
-            foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST) as $file) {
+            foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $file) {
                 $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
             }
             rmdir($directory);
         }
-    }
-
-    /**
-     * @return list<FieldDefinition>
-     */
-    private function fields(): array
-    {
-        return array_map(FieldDefinition::parse(...), ['summary:text:translate', 'liveUrl:url', 'thumbnail:media', 'featured:boolean', 'publishedAt:datetime', 'position:integer:required']);
-    }
-
-    /**
-     * @return array<string, GeneratedFile> by the path
-     */
-    private function scaffold(PageSpec $spec): array
-    {
-        $files = [];
-        foreach (new PageScaffolder()->scaffold($spec) as $file) {
-            $files[$file->path] = $file;
-        }
-
-        return $files;
     }
 
     public function testTheFilesOfEachKind(): void
@@ -152,7 +140,7 @@ class PageScaffolderTest extends TestCase
 
         $added = [];
         $builder = $this->createStub(FormBuilderInterface::class);
-        $builder->method('add')->willReturnCallback(function (string $name, ?string $type = null, array $options = []) use (&$added, $builder) {
+        $builder->method('add')->willReturnCallback(static function (string $name, ?string $type = null, array $options = []) use (&$added, $builder) {
             $added[$name] = [null === $type ? null : basename(str_replace('\\', '/', $type)), $options];
 
             return $builder;
@@ -183,13 +171,15 @@ class PageScaffolderTest extends TestCase
             'base.html.twig' => '[{% block title %}{% endblock %}]{% block body %}{% endblock %}',
             'view' => str_replace("{% extends 'base.html.twig' %}", "{% extends 'base.html.twig' %}", $files['templates/Pages/ArticlePage/view.html.twig']->contents),
         ]));
-        $twig->addFunction(new \Twig\TwigFunction('get_node_translation_for', static fn (): object => new class() {
+        $twig->addFunction(new \Twig\TwigFunction('get_node_translation_for', static fn (): object => new class {
             public string $title = 'Node title';
         }));
 
-        $html = $twig->render('view', ['page' => new class() {
+        $html = $twig->render('view', ['page' => new class {
             public ?string $pageTitle = null;
+
             public string $summary = "a\nb";
+
             public string $body = '<p>Body</p>';
         }]);
 
@@ -234,6 +224,27 @@ class PageScaffolderTest extends TestCase
     }
 
     /**
+     * @return list<FieldDefinition>
+     */
+    private function fields(): array
+    {
+        return array_map(FieldDefinition::parse(...), ['summary:text:translate', 'liveUrl:url', 'thumbnail:media', 'featured:boolean', 'publishedAt:datetime', 'position:integer:required']);
+    }
+
+    /**
+     * @return array<string, GeneratedFile> by the path
+     */
+    private function scaffold(PageSpec $spec): array
+    {
+        $files = [];
+        foreach (new PageScaffolder()->scaffold($spec) as $file) {
+            $files[$file->path] = $file;
+        }
+
+        return $files;
+    }
+
+    /**
      * Writes the files into a temporary project and loads the classes, in a namespace of their own.
      *
      * @return array{string, string} the root namespace, the directory
@@ -247,7 +258,7 @@ class PageScaffolderTest extends TestCase
 
         $paths = [];
         foreach (new PageScaffolder()->scaffold($spec) as $file) {
-            @mkdir(\dirname($directory . '/' . $file->path), 0o777, true);
+            @mkdir(dirname($directory . '/' . $file->path), 0o777, true);
             file_put_contents($directory . '/' . $file->path, $file->contents);
             if (str_ends_with($file->path, '.php')) {
                 $paths[] = $directory . '/' . $file->path;

@@ -8,22 +8,11 @@ use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Entity\NodeVersion;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @coversNothing
+ */
 class VersionOrderTest extends TestCase
 {
-    private function version(string $updated): NodeVersion
-    {
-        return new NodeVersion()->setUpdated(new DateTimeImmutable($updated));
-    }
-
-    private function translation(?NodeVersion $draft, ?NodeVersion $public): NodeTranslation
-    {
-        $translation = $this->createStub(NodeTranslation::class);
-        $translation->method('getDraftNodeVersion')->willReturn($draft);
-        $translation->method('getPublicNodeVersion')->willReturn($public);
-
-        return $translation;
-    }
-
     public function testTheCurrentVersionIsTheOneChangedLast(): void
     {
         $old = $this->version('2026-01-01');
@@ -43,5 +32,19 @@ class VersionOrderTest extends TestCase
 
         $this->assertSame([$old, $new], VersionOrder::chronological($new, $old));
         $this->assertSame([$old, $new], VersionOrder::chronological($old, $new));
+    }
+
+    private function version(string $updated): NodeVersion
+    {
+        return new NodeVersion()->setUpdated(new DateTimeImmutable($updated));
+    }
+
+    private function translation(?NodeVersion $draft, ?NodeVersion $public): NodeTranslation
+    {
+        $translation = $this->createStub(NodeTranslation::class);
+        $translation->method('getDraftNodeVersion')->willReturn($draft);
+        $translation->method('getPublicNodeVersion')->willReturn($public);
+
+        return $translation;
     }
 }

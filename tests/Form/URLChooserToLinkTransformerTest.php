@@ -6,6 +6,9 @@ use Hgabka\NodeBundle\Form\DataTransformer\URLChooserToLinkTransformer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @coversNothing
+ */
 class URLChooserToLinkTransformerTest extends TestCase
 {
     public static function values(): array

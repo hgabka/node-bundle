@@ -27,7 +27,7 @@ class ContentPage extends AbstractPage
         return false;
     }
 
-    public function service(ServiceLocator $container, Request $request, RenderContext $context)
+    public function service(ServiceLocator $container, Request $request, RenderContext $context): void
     {
     }
 }

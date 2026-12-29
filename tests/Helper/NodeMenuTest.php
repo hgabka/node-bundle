@@ -2,8 +2,6 @@
 
 namespace Hgabka\NodeBundle\Tests\Helper;
 
-use InvalidArgumentException;
-use stdClass;
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
@@ -11,37 +9,16 @@ use Hgabka\NodeBundle\Helper\NodeMenu;
 use Hgabka\NodeBundle\Helper\NodeMenuItem;
 use Hgabka\NodeBundle\Repository\NodeRepository;
 use Hgabka\UtilsBundle\Helper\Security\Acl\AclHelper;
+use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
+/**
+ * @coversNothing
+ */
 class NodeMenuTest extends TestCase
 {
-    private function node(int $id, ?Node $parent, ?string $lang = 'hu'): Node
-    {
-        $node = new Node()->setId($id)->setParent($parent);
-        if (null !== $lang) {
-            $node->addNodeTranslation(new NodeTranslation()->setLang($lang)->setOnline(true)->setTitle('Node ' . $id)->setSlug('node-' . $id));
-        }
-
-        return $node;
-    }
-
-    /**
-     * @param list<Node> $nodes
-     */
-    private function menu(array $nodes): NodeMenu
-    {
-        $repository = $this->createStub(NodeRepository::class);
-        $repository->method('getChildNodes')->willReturn($nodes);
-        $em = $this->createStub(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturn($repository);
-
-        $menu = new NodeMenu($em, $this->createStub(TokenStorageInterface::class), $this->createStub(AclHelper::class));
-        $menu->setLocale('hu');
-
-        return $menu;
-    }
-
     public function testTheParentIsAMenuItemOfTheParentNode(): void
     {
         $root = $this->node(1, null);
@@ -123,5 +100,31 @@ class NodeMenuTest extends TestCase
         $item = new NodeMenuItem($root, $root->getNodeTranslation('hu', true), null, $this->menu([$root]));
 
         $this->assertSame([], $item->getChildrenOfClass(stdClass::class));
+    }
+
+    private function node(int $id, ?Node $parent, ?string $lang = 'hu'): Node
+    {
+        $node = new Node()->setId($id)->setParent($parent);
+        if (null !== $lang) {
+            $node->addNodeTranslation(new NodeTranslation()->setLang($lang)->setOnline(true)->setTitle('Node ' . $id)->setSlug('node-' . $id));
+        }
+
+        return $node;
+    }
+
+    /**
+     * @param list<Node> $nodes
+     */
+    private function menu(array $nodes): NodeMenu
+    {
+        $repository = $this->createStub(NodeRepository::class);
+        $repository->method('getChildNodes')->willReturn($nodes);
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('getRepository')->willReturn($repository);
+
+        $menu = new NodeMenu($em, $this->createStub(TokenStorageInterface::class), $this->createStub(AclHelper::class));
+        $menu->setLocale('hu');
+
+        return $menu;
     }
 }

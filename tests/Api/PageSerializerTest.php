@@ -22,37 +22,11 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 
+/**
+ * @coversNothing
+ */
 class PageSerializerTest extends TestCase
 {
-    private function translations(): NodeTranslation
-    {
-        $node = new Node()->setId(7);
-        $hu = new NodeTranslation()->setLang('hu')->setSlug('rolunk')->setTitle('Rólunk')->setUrl('rolunk')->setOnline(true);
-        $en = new NodeTranslation()->setLang('en')->setSlug('about')->setTitle('About')->setUrl('about')->setOnline(true);
-        $node->addNodeTranslation($hu);
-        $node->addNodeTranslation($en);
-
-        return $hu;
-    }
-
-    private function serializer(?Seo $seo = null, iterable $normalizers = [], ?EventDispatcher $dispatcher = null, array $parts = []): PageSerializer
-    {
-        $seoRepository = $this->createStub(SeoRepository::class);
-        $seoRepository->method('findFor')->willReturn($seo);
-        $em = $this->createStub(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturn($seoRepository);
-
-        $pageParts = $this->createStub(PagePartSerializer::class);
-        $pageParts->method('serializeAll')->willReturn($parts);
-
-        return new PageSerializer($em, $pageParts, $normalizers, $dispatcher);
-    }
-
-    private function page(): HasNodeInterface
-    {
-        return $this->createStub(HasNodeInterface::class);
-    }
-
     public function testCoreFieldsAndTranslations(): void
     {
         $data = $this->serializer()->serialize($this->translations(), $this->page(), 'hu');
@@ -65,8 +39,8 @@ class PageSerializerTest extends TestCase
         $this->assertNull($data['seo']);
         $this->assertNull($data['canonical'], 'no request: no address');
         $this->assertNull($data['jsonLd']);
-        $this->assertEquals((object) [], $data['parts'], 'a page without pageparts has an empty (object) parts');
-        $this->assertEquals((object) [], $data['page'], 'a page without normalizer has an empty (object) page');
+        $this->assertThat($data['parts'], $this->equalTo((object) []), 'a page without pageparts has an empty (object) parts');
+        $this->assertThat($data['page'], $this->equalTo((object) []), 'a page without normalizer has an empty (object) page');
     }
 
     public function testOfflineTranslationsAreLeftOut(): void
@@ -101,19 +75,6 @@ class PageSerializerTest extends TestCase
 
         $this->assertNull($data['canonical']);
         $this->assertNull($data['jsonLd']);
-    }
-
-    private function searchSerializer(?string $frontendUrl): PageSerializer
-    {
-        $em = $this->createStub(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturn($this->createStub(SeoRepository::class));
-        $nodeManager = $this->createStub(NodeManager::class);
-        $nodeManager->method('getPathByNodeTranslation')->willReturn('/rolunk');
-        $stack = new RequestStack();
-        $stack->push(Request::create('https://api.example/api/v1/pages/hu/rolunk'));
-        $builder = new JsonLdBuilder($stack, new EventDispatcher(), $this->createStub(SeoManager::class), 'My site', ['name' => null, 'logo' => '/logo.png', 'same_as' => []], $nodeManager);
-
-        return new PageSerializer($em, $this->createStub(PagePartSerializer::class), [], null, $nodeManager, $stack, $builder, $frontendUrl);
     }
 
     public function testHomepageUrlIsEmptyAndSlashesAreTrimmed(): void
@@ -179,5 +140,47 @@ class PageSerializerTest extends TestCase
     public function testTypeIsTheSnakeCasedClassName(): void
     {
         $this->assertSame('home_page', $this->serializer()->getType(new HomePage()));
+    }
+
+    private function translations(): NodeTranslation
+    {
+        $node = new Node()->setId(7);
+        $hu = new NodeTranslation()->setLang('hu')->setSlug('rolunk')->setTitle('Rólunk')->setUrl('rolunk')->setOnline(true);
+        $en = new NodeTranslation()->setLang('en')->setSlug('about')->setTitle('About')->setUrl('about')->setOnline(true);
+        $node->addNodeTranslation($hu);
+        $node->addNodeTranslation($en);
+
+        return $hu;
+    }
+
+    private function serializer(?Seo $seo = null, iterable $normalizers = [], ?EventDispatcher $dispatcher = null, array $parts = []): PageSerializer
+    {
+        $seoRepository = $this->createStub(SeoRepository::class);
+        $seoRepository->method('findFor')->willReturn($seo);
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('getRepository')->willReturn($seoRepository);
+
+        $pageParts = $this->createStub(PagePartSerializer::class);
+        $pageParts->method('serializeAll')->willReturn($parts);
+
+        return new PageSerializer($em, $pageParts, $normalizers, $dispatcher);
+    }
+
+    private function page(): HasNodeInterface
+    {
+        return $this->createStub(HasNodeInterface::class);
+    }
+
+    private function searchSerializer(?string $frontendUrl): PageSerializer
+    {
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('getRepository')->willReturn($this->createStub(SeoRepository::class));
+        $nodeManager = $this->createStub(NodeManager::class);
+        $nodeManager->method('getPathByNodeTranslation')->willReturn('/rolunk');
+        $stack = new RequestStack();
+        $stack->push(Request::create('https://api.example/api/v1/pages/hu/rolunk'));
+        $builder = new JsonLdBuilder($stack, new EventDispatcher(), $this->createStub(SeoManager::class), 'My site', ['name' => null, 'logo' => '/logo.png', 'same_as' => []], $nodeManager);
+
+        return new PageSerializer($em, $this->createStub(PagePartSerializer::class), [], null, $nodeManager, $stack, $builder, $frontendUrl);
     }
 }

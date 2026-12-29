@@ -23,58 +23,11 @@ use stdClass;
 
 /**
  * The plan of a demo run: what the options are checked against and the names of the pages. (Nothing is written.)
+ *
+ * @coversNothing
  */
 class DemoGeneratorPlanTest extends TestCase
 {
-    /**
-     * @param list<Node> $nodes the nodes the repository knows, with their ids and internal names
-     */
-    private function generator(array $nodes, ?object $parentPage = null): DemoGenerator
-    {
-        $nodeRepository = $this->createStub(EntityRepository::class);
-        $nodeRepository->method('find')->willReturnCallback(static fn (int $id): ?Node => array_values(array_filter($nodes, static fn (Node $node): bool => $node->getId() === $id))[0] ?? null);
-        $nodeRepository->method('findOneBy')->willReturnCallback(static fn (array $criteria): ?Node => array_values(array_filter($nodes, static fn (Node $node): bool => $node->getInternalName() === $criteria['internalName']))[0] ?? null);
-
-        $pageRepository = $this->createStub(EntityRepository::class);
-        $pageRepository->method('find')->willReturn($parentPage);
-
-        $em = $this->createStub(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturnCallback(static fn (string $class): EntityRepository => Node::class === $class ? $nodeRepository : $pageRepository);
-
-        $utils = $this->createStub(HgabkaUtils::class);
-        $utils->method('getAvailableLocales')->willReturn(['hu', 'en']);
-
-        return new DemoGenerator($em, $this->createStub(PageCreatorService::class), $this->createStub(PagePartCreatorService::class), $this->createStub(PagePartConfigurationReaderInterface::class), $utils);
-    }
-
-    private function home(): Node
-    {
-        return new Node()->setId(1)->setInternalName('homepage');
-    }
-
-    /**
-     * A node whose page is the given one, as the ones of the tree are.
-     */
-    private function nodeOf(object $page, int $id = 2, string $internalName = 'parent'): Node
-    {
-        $node = new Node()->setId($id)->setInternalName($internalName);
-        $version = $this->createStub(NodeVersion::class);
-        $version->method('getRefEntityName')->willReturn($page::class);
-        $version->method('getRefId')->willReturn(5);
-        $translation = new NodeTranslation()->setLang('hu')->setPublicNodeVersion($version);
-        $node->addNodeTranslation($translation);
-
-        return $node;
-    }
-
-    /**
-     * @param list<array{class: string, count: int}>|null $pages
-     */
-    private function options(?array $pages = null, string $run = 'run', ?int $seed = 42, bool $ignore = true, int|string|null $parent = null): DemoOptions
-    {
-        return new DemoOptions($pages ?? [['class' => DemoPage::class, 'count' => 3]], ['hu', 'en'], $run, $parent, seed: $seed, ignoreChildTypes: $ignore);
-    }
-
     public function testThePagesGetTheirNamesAndTitlesInEveryLocale(): void
     {
         $plan = $this->generator([$this->home()])->plan($this->options([['class' => DemoPage::class, 'count' => 2], ['class' => DemoPage::class, 'count' => 1]], 'chk1'));
@@ -183,5 +136,54 @@ class DemoGeneratorPlanTest extends TestCase
         $generator = $this->generator([$this->nodeOf(new DemoPage())], new DemoPage());
 
         $this->assertCount(3, $generator->plan($this->options(ignore: true, parent: 'parent'))->pages);
+    }
+
+    /**
+     * @param list<Node> $nodes the nodes the repository knows, with their ids and internal names
+     */
+    private function generator(array $nodes, ?object $parentPage = null): DemoGenerator
+    {
+        $nodeRepository = $this->createStub(EntityRepository::class);
+        $nodeRepository->method('find')->willReturnCallback(static fn (int $id): ?Node => array_values(array_filter($nodes, static fn (Node $node): bool => $node->getId() === $id))[0] ?? null);
+        $nodeRepository->method('findOneBy')->willReturnCallback(static fn (array $criteria): ?Node => array_values(array_filter($nodes, static fn (Node $node): bool => $node->getInternalName() === $criteria['internalName']))[0] ?? null);
+
+        $pageRepository = $this->createStub(EntityRepository::class);
+        $pageRepository->method('find')->willReturn($parentPage);
+
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('getRepository')->willReturnCallback(static fn (string $class): EntityRepository => Node::class === $class ? $nodeRepository : $pageRepository);
+
+        $utils = $this->createStub(HgabkaUtils::class);
+        $utils->method('getAvailableLocales')->willReturn(['hu', 'en']);
+
+        return new DemoGenerator($em, $this->createStub(PageCreatorService::class), $this->createStub(PagePartCreatorService::class), $this->createStub(PagePartConfigurationReaderInterface::class), $utils);
+    }
+
+    private function home(): Node
+    {
+        return new Node()->setId(1)->setInternalName('homepage');
+    }
+
+    /**
+     * A node whose page is the given one, as the ones of the tree are.
+     */
+    private function nodeOf(object $page, int $id = 2, string $internalName = 'parent'): Node
+    {
+        $node = new Node()->setId($id)->setInternalName($internalName);
+        $version = $this->createStub(NodeVersion::class);
+        $version->method('getRefEntityName')->willReturn($page::class);
+        $version->method('getRefId')->willReturn(5);
+        $translation = new NodeTranslation()->setLang('hu')->setPublicNodeVersion($version);
+        $node->addNodeTranslation($translation);
+
+        return $node;
+    }
+
+    /**
+     * @param null|list<array{class: string, count: int}> $pages
+     */
+    private function options(?array $pages = null, string $run = 'run', ?int $seed = 42, bool $ignore = true, int|string|null $parent = null): DemoOptions
+    {
+        return new DemoOptions($pages ?? [['class' => DemoPage::class, 'count' => 3]], ['hu', 'en'], $run, $parent, seed: $seed, ignoreChildTypes: $ignore);
     }
 }

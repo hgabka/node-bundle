@@ -2,26 +2,19 @@
 
 namespace Hgabka\NodeBundle\Tests\Entity;
 
-use ReflectionProperty;
 use Doctrine\Common\Collections\ArrayCollection;
 use Hgabka\NodeBundle\Entity\Node;
 use Hgabka\NodeBundle\Entity\NodeTranslation;
 use Hgabka\NodeBundle\Form\NodeAdminType;
 use Hgabka\NodeBundle\Tests\Fixtures\ContentPage;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 
+/**
+ * @coversNothing
+ */
 class NodeTest extends TestCase
 {
-    private function node(int $id): Node
-    {
-        return new Node()->setId($id);
-    }
-
-    private function translation(string $lang, bool $online): NodeTranslation
-    {
-        return new NodeTranslation()->setLang($lang)->setOnline($online);
-    }
-
     public function testCollectionsCanBeSetFromArraysAndNull(): void
     {
         $child = $this->node(2);
@@ -159,5 +152,15 @@ class NodeTest extends TestCase
         $this->assertTrue($node->isHiddenFromNav());
         $node->setSibling($other = $this->node(2));
         $this->assertSame($other, $node->getSibling());
+    }
+
+    private function node(int $id): Node
+    {
+        return new Node()->setId($id);
+    }
+
+    private function translation(string $lang, bool $online): NodeTranslation
+    {
+        return new NodeTranslation()->setLang($lang)->setOnline($online);
     }
 }

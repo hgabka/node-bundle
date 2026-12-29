@@ -5,6 +5,9 @@ namespace Hgabka\NodeBundle\Tests\Helper;
 use Hgabka\NodeBundle\Helper\Menu\SimpleTreeView;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @coversNothing
+ */
 class SimpleTreeViewTest extends TestCase
 {
     public function testItemsWithoutAParentAreTheRootItems(): void

@@ -11,19 +11,11 @@ use ReflectionClass;
 /**
  * The default schedule of the commands of the bundle, for the cron bundle. A project changes it in its own
  * configuration; these are what it gets without a word.
+ *
+ * @coversNothing
  */
 class CronJobsTest extends TestCase
 {
-    /**
-     * @param class-string $class
-     *
-     * @return list<AsCronJob>
-     */
-    private function jobs(string $class): array
-    {
-        return array_map(static fn ($attribute): AsCronJob => $attribute->newInstance(), new ReflectionClass($class)->getAttributes(AsCronJob::class));
-    }
-
     public function testTheNodeCronRunsEveryHourOnTheHour(): void
     {
         $jobs = $this->jobs(CronUpdateNodeCommand::class);
@@ -42,5 +34,15 @@ class CronJobsTest extends TestCase
         $this->assertSame(['0 4 * * 0', '--external', 'hgabka:links:check --external', true], [$external->schedule, $external->options, $external->name, $external->enabled]);
         $this->assertSame('Symfony\Component\HttpClient\HttpClient', $external->requires, 'without an HTTP client there is nothing to request with');
         $this->assertGreaterThan($internal->timeout, $external->timeout, 'the slow one gets more time');
+    }
+
+    /**
+     * @param class-string $class
+     *
+     * @return list<AsCronJob>
+     */
+    private function jobs(string $class): array
+    {
+        return array_map(static fn ($attribute): AsCronJob => $attribute->newInstance(), new ReflectionClass($class)->getAttributes(AsCronJob::class));
     }
 }

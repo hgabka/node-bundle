@@ -3,14 +3,17 @@
 namespace Hgabka\NodeBundle\Tests\Entity;
 
 use DateTimeImmutable;
+use Doctrine\Persistence\ObjectManager;
 use Hgabka\NodeBundle\Entity\NodeVersion;
 use Hgabka\NodeBundle\Tests\Fixtures\ContentPage;
-use Doctrine\Persistence\ObjectManager;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use Stringable;
 use Symfony\Component\Security\Core\User\UserInterface;
 
+/**
+ * @coversNothing
+ */
 class NodeVersionTest extends TestCase
 {
     public function testTypePredicates(): void

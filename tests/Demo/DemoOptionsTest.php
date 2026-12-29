@@ -7,6 +7,9 @@ use Hgabka\NodeBundle\Demo\DemoOptions;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @coversNothing
+ */
 class DemoOptionsTest extends TestCase
 {
     public function testPagesAreParsedWithTheirCounts(): void

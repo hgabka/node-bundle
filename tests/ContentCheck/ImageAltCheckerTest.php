@@ -5,6 +5,9 @@ namespace Hgabka\NodeBundle\Tests\ContentCheck;
 use Hgabka\NodeBundle\ContentCheck\ImageAltChecker;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @coversNothing
+ */
 class ImageAltCheckerTest extends TestCase
 {
     public function testTheImagesWithoutAlternativeText(): void

@@ -6,6 +6,7 @@ use Hgabka\NodeBundle\Helper\CopyTranslation\CopyTranslationProviderInterface;
 use Hgabka\NodeBundle\Twig\CopyTranslationExtension;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use Twig\Attribute\AsTwigFunction;
 
 #[CoversClass(CopyTranslationExtension::class)]
@@ -28,7 +29,7 @@ class CopyTranslationExtensionTest extends TestCase
 
     public function testItIsAvailableInTheTemplatesAsAFunction(): void
     {
-        $method = new \ReflectionMethod(CopyTranslationExtension::class, 'getOptions');
+        $method = new ReflectionMethod(CopyTranslationExtension::class, 'getOptions');
         $attributes = $method->getAttributes(AsTwigFunction::class);
 
         $this->assertCount(1, $attributes);

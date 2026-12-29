@@ -8,6 +8,9 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 
+/**
+ * @coversNothing
+ */
 class RegisterRoutersPassTest extends TestCase
 {
     public function testItAddsTheKnownAndTheTaggedRoutersWithTheirPriorities(): void

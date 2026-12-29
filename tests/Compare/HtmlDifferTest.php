@@ -7,22 +7,11 @@ use Hgabka\NodeBundle\Compare\HtmlDiffer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @coversNothing
+ */
 class HtmlDifferTest extends TestCase
 {
-    private function compare(string $old, string $new): DiffResult
-    {
-        $page = static fn (string $content): string => '<!DOCTYPE html><html><head><title>t</title></head><body><header>menu</header><main>' . $content . '</main></body></html>';
-
-        return new HtmlDiffer()->compare($page($old), $page($new));
-    }
-
-    private function content(DiffResult $result): string
-    {
-        preg_match('~<main>(.*)</main>~s', $result->html, $matches);
-
-        return $matches[1];
-    }
-
     /**
      * @return iterable<string, array{string, string, string}>
      */
@@ -190,5 +179,19 @@ class HtmlDifferTest extends TestCase
         $this->assertSame(2, $result->changes);
         $this->assertStringContainsString('<del class="hg-diff-del">a word', $result->html);
         $this->assertStringContainsString('<ins class="hg-diff-add">c word', $result->html);
+    }
+
+    private function compare(string $old, string $new): DiffResult
+    {
+        $page = static fn (string $content): string => '<!DOCTYPE html><html><head><title>t</title></head><body><header>menu</header><main>' . $content . '</main></body></html>';
+
+        return new HtmlDiffer()->compare($page($old), $page($new));
+    }
+
+    private function content(DiffResult $result): string
+    {
+        preg_match('~<main>(.*)</main>~s', $result->html, $matches);
+
+        return $matches[1];
     }
 }

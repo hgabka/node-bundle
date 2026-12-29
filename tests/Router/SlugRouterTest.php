@@ -15,33 +15,13 @@ use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\RequestContext;
 
+/**
+ * @coversNothing
+ */
 class SlugRouterTest extends TestCase
 {
     /** @var array<string, NodeTranslation> */
     private array $translations = [];
-
-    private function router(string $strategy = 'custom', array $locales = ['hu'], string $default = 'hu', string $current = 'hu', array $patterns = ['default' => '/{url}']): SlugRouter
-    {
-        $repository = $this->createStub(NodeTranslationRepository::class);
-        $repository->method('getNodeTranslationForUrl')->willReturnCallback(
-            fn (string $url, string $locale): ?NodeTranslation => $this->translations[$locale . ':' . $url] ?? null
-        );
-        $em = $this->createStub(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturn($repository);
-
-        $container = new Container(new ParameterBag(['hgabka_node.route_config' => ['pattern' => $patterns, 'strategy' => $strategy]]));
-        $container->set('doctrine.orm.entity_manager', $em);
-
-        $utils = $this->createStub(HgabkaUtils::class);
-        $utils->method('getAvailableLocales')->willReturn($locales);
-        $utils->method('getDefaultLocale')->willReturn($default);
-        $utils->method('getCurrentLocale')->willReturn($current);
-
-        $router = new SlugRouter($container, $utils);
-        $router->setContext(new RequestContext());
-
-        return $router;
-    }
 
     public function testSingleLanguageSiteHasPlainSlugAndPreviewRoutes(): void
     {
@@ -161,5 +141,28 @@ class SlugRouterTest extends TestCase
         $router->setContext($context);
 
         $this->assertSame($context, $router->getContext());
+    }
+
+    private function router(string $strategy = 'custom', array $locales = ['hu'], string $default = 'hu', string $current = 'hu', array $patterns = ['default' => '/{url}']): SlugRouter
+    {
+        $repository = $this->createStub(NodeTranslationRepository::class);
+        $repository->method('getNodeTranslationForUrl')->willReturnCallback(
+            fn (string $url, string $locale): ?NodeTranslation => $this->translations[$locale . ':' . $url] ?? null
+        );
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('getRepository')->willReturn($repository);
+
+        $container = new Container(new ParameterBag(['hgabka_node.route_config' => ['pattern' => $patterns, 'strategy' => $strategy]]));
+        $container->set('doctrine.orm.entity_manager', $em);
+
+        $utils = $this->createStub(HgabkaUtils::class);
+        $utils->method('getAvailableLocales')->willReturn($locales);
+        $utils->method('getDefaultLocale')->willReturn($default);
+        $utils->method('getCurrentLocale')->willReturn($current);
+
+        $router = new SlugRouter($container, $utils);
+        $router->setContext(new RequestContext());
+
+        return $router;
     }
 }

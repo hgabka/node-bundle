@@ -2,7 +2,6 @@
 
 namespace Hgabka\NodeBundle\Tests\Router;
 
-use Throwable;
 use Hgabka\NodeBundle\Router\ChainRouter;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -16,7 +15,11 @@ use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Routing\RouterInterface;
+use Throwable;
 
+/**
+ * @coversNothing
+ */
 class ChainRouterTest extends TestCase
 {
     public function testRoutersAreOrderedByPriorityThenByInsertion(): void
@@ -175,13 +178,15 @@ class ChainRouterTest extends TestCase
 
     public function testWarmUpIsDelegatedToTheWarmableRouters(): void
     {
-        $warmable = new class() implements RouterInterface, WarmableInterface {
+        $warmable = new class implements RouterInterface, WarmableInterface {
             public function warmUp(string $cacheDir, ?string $buildDir = null): array
             {
                 return [$cacheDir . '/routes.php'];
             }
 
-            public function setContext(RequestContext $context): void {}
+            public function setContext(RequestContext $context): void
+            {
+            }
 
             public function getContext(): RequestContext
             {

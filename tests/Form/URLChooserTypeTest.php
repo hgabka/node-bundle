@@ -12,32 +12,12 @@ use Symfony\Component\Form\Test\TypeTestCase;
 use Symfony\Component\Validator\Validation;
 
 // the mock event dispatcher of Symfony's TypeTestCase has no expectations by design
+/**
+ * @coversNothing
+ */
 #[AllowMockObjectsWithoutExpectations]
 class URLChooserTypeTest extends TypeTestCase
 {
-    protected function getExtensions(): array
-    {
-        return [
-            new PreloadedExtension([new URLChooserType(true)], []),
-            new ValidatorExtension(Validation::createValidator()),
-        ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function submission(string $type, array $overrides = []): array
-    {
-        return $overrides + [
-            'link_type' => $type,
-            'link_url' => '',
-            'choice_external' => '',
-            'choice_email' => '',
-            'choice_phone' => '',
-            'choice_internal' => ['input' => ''],
-        ];
-    }
-
     public function testImprovedChooserHasAnInputForEveryLinkType(): void
     {
         $form = $this->factory->create(URLChooserType::class);
@@ -146,5 +126,28 @@ class URLChooserTypeTest extends TypeTestCase
 
         $this->assertTrue($form->isValid());
         $this->assertNull($form->getData());
+    }
+
+    protected function getExtensions(): array
+    {
+        return [
+            new PreloadedExtension([new URLChooserType(true)], []),
+            new ValidatorExtension(Validation::createValidator()),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function submission(string $type, array $overrides = []): array
+    {
+        return $overrides + [
+            'link_type' => $type,
+            'link_url' => '',
+            'choice_external' => '',
+            'choice_email' => '',
+            'choice_phone' => '',
+            'choice_internal' => ['input' => ''],
+        ];
     }
 }
