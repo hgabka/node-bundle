@@ -1,6 +1,6 @@
 # hgabka/node-bundle
 
-CMS-mag Symfonyhoz és Sonata Adminhoz: hierarchikus oldalfa (node-ok), nyelvenkénti oldalfordítások, verziókezelés (publikus/draft verziók), időzített publikálás, jogosultságok (ACL), és a nyelv- és slug-alapú URL-ek kiszolgálása. A Kunstmaan NodeBundle koncepcióján alapul. Az oldalak tartalmát jellemzően a [`hgabka/pagepart-bundle`](../pagepart-bundle) oldalrészei adják.
+CMS-mag Symfonyhoz és Sonata Adminhoz: hierarchikus oldalfa (node-ok), nyelvenkénti oldalfordítások, verziókezelés (publikus/draft verziók), időzített publikálás, jogosultságok (ACL), és a nyelv- és slug-alapú URL-ek kiszolgálása. A Kunstmaan NodeBundle koncepcióján alapul. Az oldalak tartalmát jellemzően a [`hgabka/pagepart-bundle`](https://github.com/hgabka/pagepart-bundle) oldalrészei adják.
 
 ## Alapfogalmak
 
@@ -354,19 +354,6 @@ hgabka_node:
 
 `Admin\NodeAdmin` (Sonata), `AdminList\NodeAdminListConfigurator` + `NodeSearchFilterType`, `Controller\NodeAdminController` (publikálás, draft, verzió-visszaállítás, másolás, törlés), `Helper\Menu\PageMenuAdaptor` (az oldalfa az admin menüben), `Helper\FormWidgets\PermissionsFormWidget` (oldalankénti jogosultságok).
 
-## Tesztek
-
-A `require-dev` tartalmazza a szükséges csomagokat, a hgabka bundle-ök repóit a `composer.json` `repositories` szekciója adja, így a bundle önmagában is telepíthető és tesztelhető (a `git@github.com:...` url-ekhez SSH kulcs kell, kulcs nélkül cseréld őket `https://github.com/...`-ra):
-
-```bash
-composer install
-vendor/bin/phpunit
-```
-
-## Licenc
-
-MIT, lásd: [LICENSE](LICENSE).
-
 ## Headless JSON API
 
 Csak olvasható és opt-in: az útvonalakat a kívánt prefixszel kell importálni.
@@ -455,6 +442,15 @@ hgabka_node:
 ## Fordítás oldal másolásakor
 
 A `Helper\CopyTranslation\CopyTranslationProviderInterface` implementációi (autokonfigurációval regisztrálódnak) lehetőségeket kínálnak az oldal másik nyelvből másolásához (pl. gépi fordítás: `hgabka/auto-translation-bundle`). Az admin minden lehetőséget megmutat a sima másolás mellett (a le nem fordított oldal képernyőjén linkként, a „Másik nyelvről másolás” ablakban választóként), a választott kulcs a másoló műveletekhez a `translate` kéréspárameterként kerül, a fordítást pedig az, aki a lehetőséget kínálta, a `COPY_PAGE_TRANSLATION` és `RECOPY_PAGE_TRANSLATION` eseményen végzi. Ha nincs implementáció, semmi nem változik. A sablonokban a `node_copy_translation_options()` Twig függvény adja a lehetőségeket.
+
+## Tesztek
+
+A `require-dev` tartalmazza a szükséges csomagokat, a hgabka bundle-ök repóit a `composer.json` `repositories` szekciója adja, így a bundle önmagában is telepíthető és tesztelhető (a `git@github.com:...` url-ekhez SSH kulcs kell, kulcs nélkül cseréld őket `https://github.com/...`-ra):
+
+```bash
+composer install
+vendor/bin/phpunit
+```
 
 ## 8.2.0: `\DateTimeImmutable` (nem visszafelé kompatibilis)
 
@@ -665,3 +661,15 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 - Új: az oldal API-válaszában `canonical` és `jsonLd`; `hgabka_node.api.frontend_url`. Kell hozzá a seo-bundle 8.15.
 - Javítás: a `translations` mező csak az online fordításokat adja.
 - A JSON hibaválasz, a sütik eltávolítása és az OpenAPI leírás (író műveletek is) a többi hgabka bundle végpontjaira is érvényes.
+
+## 8.25.0
+
+- Az oldalak műveletei opcionálisan audit naplóba kerülnek (`hgabka_node.audit_log`, lásd [Audit napló](#audit-napló)); a `hgabka/logger-bundle` 8.12 kell hozzá.
+
+## 8.26.0
+
+- Az admin dátumai (verziók, időzítés, előnézet-megosztás, törött linkek, összehasonlítás) a `hgabka/utils-bundle` 8.21 közös formátumában (a nyelv hosszú dátuma) jelennek meg.
+
+## Licenc
+
+MIT, lásd: [LICENSE](LICENSE).
