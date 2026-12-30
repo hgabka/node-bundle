@@ -674,6 +674,10 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 
 - Az időzített műveletek felhasználója a Symfony `UserInterface` típusú, a bundle nem függ a `utils-bundle` felhasználó osztályától (`utils-bundle` 8.22-höz).
 
+## 8.27.1
+
+- Az időzített feladatok rövid, fordítható címet kaptak, ezt mutatja a `hgabka/cron-bundle` adminja a parancsnév helyett. A `hgabka/utils-bundle` 8.23 vagy újabb kell.
+
 ## Licenc
 
 MIT, lásd: [LICENSE](LICENSE).
