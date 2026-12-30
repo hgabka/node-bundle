@@ -5,7 +5,7 @@ namespace Hgabka\NodeBundle\Entity;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Hgabka\UtilsBundle\Entity\EntityInterface;
-use Hgabka\UtilsBundle\Model\AbstractUser;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'hg_node_queued_node_translation_actions')]
@@ -72,14 +72,14 @@ class QueuedNodeTranslationAction implements EntityInterface
         return $this;
     }
 
-    public function setUser(?AbstractUser $user): self
+    public function setUser(?UserInterface $user): self
     {
         $this->user = $user;
 
         return $this;
     }
 
-    public function getUser(): ?AbstractUser
+    public function getUser(): ?UserInterface
     {
         return $this->user;
     }

@@ -16,7 +16,6 @@ use Hgabka\NodeBundle\Event\Events;
 use Hgabka\NodeBundle\Event\NodeEvent;
 use Hgabka\UtilsBundle\Helper\CloneHelper;
 use Hgabka\UtilsBundle\Helper\Security\Acl\Permission\PermissionMap;
-use Hgabka\UtilsBundle\Model\AbstractUser;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
@@ -237,7 +236,7 @@ readonly class NodeAdminPublisher
         $queuedNodeTranslationAction
             ->setNodeTranslation($nodeTranslation)
             ->setAction($action)
-            ->setUser($user instanceof AbstractUser ? $user : null)
+            ->setUser($user instanceof UserInterface ? $user : null)
             ->setDate($date);
         $this->em->persist($queuedNodeTranslationAction);
         $this->em->flush();

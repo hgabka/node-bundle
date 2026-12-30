@@ -670,6 +670,10 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 
 - Az admin dátumai (verziók, időzítés, előnézet-megosztás, törött linkek, összehasonlítás) a `hgabka/utils-bundle` 8.21 közös formátumában (a nyelv hosszú dátuma) jelennek meg.
 
+## 8.27.0
+
+- Az időzített műveletek felhasználója a Symfony `UserInterface` típusú, a bundle nem függ a `utils-bundle` felhasználó osztályától (`utils-bundle` 8.22-höz).
+
 ## Licenc
 
 MIT, lásd: [LICENSE](LICENSE).
