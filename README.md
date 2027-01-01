@@ -685,6 +685,10 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 - Végleg törölni csak a `hgabka_node.trash_purge_role` (alapból `ROLE_SUPER_ADMIN`) tud. Belső névvel (`internalName`) ellátott oldal nem törölhető véglegesen. Automatikus törlés nincs.
 - **Séma:** a `hg_node_nodes` tábla két új oszlopa: `deleted_at`, `deleted_by`. Migrációt kell futtatni. A korábban törölt oldalaknak nincs törlési ideje, ezek egyenként jelennek meg.
 
+## 8.28.1
+
+- Lomtár: a „Lomtár ürítése” gomb a címsor jobb szélén.
+
 ## Licenc
 
 MIT, lásd: [LICENSE](LICENSE).
