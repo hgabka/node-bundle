@@ -472,11 +472,14 @@ class NodeAdminController extends CRUDController
             Events::PRE_DELETE,
         );
 
-        $node->setDeleted(true);
+        // one time for the whole branch: that is what is restored together
+        $deletedAt = new DateTimeImmutable();
+        $deletedBy = (method_exists($this->user, 'getName') ? $this->user->getName() : null) ?: $this->user->getUserIdentifier();
+        $node->markDeleted($deletedAt, $deletedBy);
         $this->em->persist($node);
 
         $children = $node->getChildren();
-        $this->deleteNodeChildren($this->em, $this->user, $this->locale, $children);
+        $this->deleteNodeChildren($this->em, $this->user, $this->locale, $children, $deletedAt, $deletedBy);
         $this->em->flush();
 
         $event = new NodeEvent($node, $nodeTranslation, $nodeVersion, $page);
@@ -1370,6 +1373,8 @@ class NodeAdminController extends CRUDController
         UserInterface $user,
         string $locale,
         Collection $children,
+        DateTimeImmutable $deletedAt,
+        string $deletedBy,
     ): void {
         // @var Node $childNode
         foreach ($children as $childNode) {
@@ -1391,11 +1396,11 @@ class NodeAdminController extends CRUDController
                 Events::PRE_DELETE,
             );
 
-            $childNode->setDeleted(true);
+            $childNode->markDeleted($deletedAt, $deletedBy);
             $this->em->persist($childNode);
 
             $children2 = $childNode->getChildren();
-            $this->deleteNodeChildren($em, $user, $locale, $children2);
+            $this->deleteNodeChildren($em, $user, $locale, $children2, $deletedAt, $deletedBy);
 
             $this->eventDispatcher->dispatch(
                 new NodeEvent(

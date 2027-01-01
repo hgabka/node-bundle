@@ -1,0 +1,128 @@
+{% extends get_global_template('layout') %}
+
+
+{% block title %}{{ 'hg_node.trash.page_title'|trans }}{% endblock %}
+{% block navbar_title %}{{ 'hg_node.trash.page_title'|trans }}{% endblock %}
+
+{% block sonata_breadcrumb %}
+    <div class="hidden-xs">
+        <ol class="nav navbar-top-links breadcrumb">
+            <li><a href="{{ path('sonata_admin_dashboard') }}">{{ 'link_breadcrumb_dashboard'|trans({}, 'SonataAdminBundle')|raw }}</a></li>
+            <li class="active"><span>{{ 'hg_node.trash.page_title'|trans }}</span></li>
+        </ol>
+    </div>
+{% endblock %}
+
+{% block sonata_admin_content %}
+    {{ block('notice') }}
+
+    <div class="alert alert-info">
+        <i class="fa fa-info-circle" aria-hidden="true" style="margin-right: 8px;"></i>{{ 'hg_node.trash.info'|trans }}
+    </div>
+
+    {# the row buttons and "empty" carry their own question, the batch one is that of the chosen action #}
+    {% set confirm = "var button = event.submitter; var question = button.dataset.confirm || (button.name === 'batch' ? this.elements['action'].selectedOptions[0].dataset.confirm : ''); if (!question || button.dataset.confirmed) { return true; } if (window.myConfirm && document.getElementById('alertifyDialog')) { var form = this; window.myConfirm(question, function () { button.dataset.confirmed = '1'; form.requestSubmit(button); delete button.dataset.confirmed; }); return false; } return window.confirm(question);" %}
+    <form method="post" action="{{ path('HgabkaNodeBundle_trash_action') }}" class="box box-primary" onsubmit="{{ confirm }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('hg_node_trash') }}">
+        <div class="box-body table-responsive">
+            <table class="table table-bordered table-striped sonata-ba-list">
+                <thead>
+                    <tr>
+                        <th class="sonata-ba-list-field-header sonata-ba-list-field-header-batch" style="width: 1%;"><input type="checkbox" id="hg_node_trash_batch"></th>
+                        <th>{{ 'hg_node.trash.name'|trans }}</th>
+                        <th>{{ 'hg_node.trash.from'|trans }}</th>
+                        <th>{{ 'hg_node.trash.deleted'|trans }}</th>
+                        <th>{{ 'hg_node.trash.used'|trans }}</th>
+                        <th>{{ 'hg_node.trash.actions'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                        {% set node = row.node %}
+                        <tr>
+                            <td class="sonata-ba-list-field sonata-ba-list-field-batch"><input type="checkbox" name="items[]" value="{{ node.id }}"></td>
+                            <td>
+                                <i class="fa fa-file-o" aria-hidden="true"></i> {{ row.title }}
+                                {% if row.children %}<span class="text-muted">({{ 'hg_node.trash.subpages'|trans({'%count%': row.children}) }})</span>{% endif %}
+                                <br><small class="text-muted">{{ row.type }}</small>
+                            </td>
+                            <td>{{ row.path }}</td>
+                            <td>
+                                {{ node.deletedAt ? node.deletedAt|format_datetime('medium', 'short') : '–' }}
+                                {% if node.deletedBy %}<br><small class="text-muted">{{ node.deletedBy }}</small>{% endif %}
+                            </td>
+                            <td>
+                                {% for place in row.links %}
+                                    <div>{{ place.type == 'Page' ? 'hg_node.trash.page'|trans : place.type }}: {% if place.url %}<a href="{{ place.url }}">{{ place.label }}</a>{% else %}{{ place.label }}{% endif %}</div>
+                                {% else %}
+                                    <span class="text-muted">{{ 'hg_node.trash.no_links'|trans }}</span>
+                                {% endfor %}
+                            </td>
+                            <td style="white-space: nowrap;">
+                                <div class="btn-group">
+                                    <button type="submit" name="restore_item" value="{{ node.id }}" class="btn btn-sm btn-default"><i class="fa fa-undo" aria-hidden="true"></i> {{ 'hg_node.trash.restore'|trans }}</button>
+                                    {% if canPurge %}
+                                        <button type="submit" name="purge_item" value="{{ node.id }}" class="btn btn-sm btn-default" data-confirm="{{ 'hg_node.trash.confirm_purge_one'|trans({'%name%': row.title}) }}"><i class="fa fa-times" aria-hidden="true"></i> {{ 'hg_node.trash.purge'|trans }}</button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="6" class="text-muted">{{ 'hg_node.trash.empty'|trans }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if rows %}
+            <div class="box-footer">
+                <div class="form-inline clearfix">
+                    <div class="pull-left">
+                        <label class="checkbox" for="hg_node_trash_all">
+                            <input type="checkbox" name="all_elements" id="hg_node_trash_all">
+                            {{ 'all_elements'|trans({}, 'SonataAdminBundle') }} ({{ total }})
+                        </label>
+                        {% if hasUndated %}
+                            <label class="checkbox" for="hg_node_trash_children">
+                                <input type="checkbox" name="with_children" id="hg_node_trash_children">
+                                {{ 'hg_node.trash.with_children'|trans }}
+                            </label>
+                        {% endif %}
+                        <select name="action" style="width: auto; height: auto" class="form-control">
+                            <option value="restore">{{ 'hg_node.trash.restore'|trans }}</option>
+                            {% if canPurge %}
+                                <option value="purge" data-confirm="{{ 'hg_node.trash.confirm_purge'|trans }}">{{ 'hg_node.trash.purge'|trans }}</option>
+                            {% endif %}
+                        </select>
+                        <input type="submit" name="batch" class="btn btn-small btn-primary" value="{{ 'btn_batch'|trans({}, 'SonataAdminBundle') }}">
+                    </div>
+                    {% if canPurge %}
+                        <div class="pull-right">
+                            <button type="submit" name="empty_trash" value="1" class="btn btn-default" data-confirm="{{ 'hg_node.trash.confirm_empty'|trans }}"><i class="fa fa-trash" aria-hidden="true"></i> {{ 'hg_node.trash.empty_trash'|trans }}</button>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </form>
+
+    <script>
+        jQuery(function ($) {
+            // the checkboxes of Sonata are iCheck ones: their events and methods, not the native ones
+            $('#hg_node_trash_batch').on('ifChanged change', function () {
+                var checkboxes = $(this).closest('table').find('td.sonata-ba-list-field-batch input[type="checkbox"]');
+                if (Admin.get_config('USE_ICHECK')) {
+                    checkboxes.iCheck($(this).is(':checked') ? 'check' : 'uncheck');
+                } else {
+                    checkboxes.prop('checked', this.checked);
+                }
+            });
+        });
+    </script>
+
+    {% if page > 1 %}
+        <a class="btn btn-default" href="{{ path('HgabkaNodeBundle_trash', { page: page - 1 }) }}">{{ 'hg_node.trash.previous'|trans }}</a>
+    {% endif %}
+    {% if page < pages %}
+        <a class="btn btn-default" href="{{ path('HgabkaNodeBundle_trash', { page: page + 1 }) }}">{{ 'hg_node.trash.next'|trans }}</a>
+    {% endif %}
+{% endblock %}

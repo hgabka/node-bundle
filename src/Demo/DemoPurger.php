@@ -2,22 +2,14 @@
 
 namespace Hgabka\NodeBundle\Demo;
 
-use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Exception\ORMException;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\Node;
-use Hgabka\NodeBundle\Entity\NodeTranslation;
-use Hgabka\NodeBundle\Entity\NodeVersion;
-use Hgabka\NodeBundle\Entity\NodeVersionLock;
-use Hgabka\NodeBundle\Entity\QueuedNodeTranslationAction;
+use Hgabka\NodeBundle\Trash\NodeRemover;
 use Hgabka\PagePartBundle\Entity\PagePartRef;
-use Hgabka\PagePartBundle\Entity\PageTemplateConfiguration;
-use Hgabka\SeoBundle\Entity\Seo;
 use Hgabka\UtilsBundle\Helper\ClassLookup;
 use InvalidArgumentException;
-use Symfony\Component\Security\Acl\Domain\ObjectIdentity;
-use Symfony\Component\Security\Acl\Exception\AclNotFoundException;
 use Symfony\Component\Security\Acl\Model\MutableAclProviderInterface;
 
 use function count;
@@ -45,7 +37,6 @@ readonly class DemoPurger
      * @param bool        $media  with a clean of everything, the demo images too
      *
      * @throws ORMException
-     * @throws UniqueConstraintViolationException
      * @throws InvalidArgumentException
      */
     public function purge(?string $runId = null, bool $dryRun = false, bool $media = true): DemoReport
@@ -121,95 +112,12 @@ readonly class DemoPurger
      * @param list<Node> $nodes
      *
      * @throws ORMException
-     * @throws UniqueConstraintViolationException
      * @throws InvalidArgumentException
      */
     private function remove(array $nodes, DemoReport $report): void
     {
-        $translations = [];
-        $versions = [];
-        $pages = [];
-        foreach ($nodes as $node) {
-            foreach ($node->getNodeTranslations(true) as $translation) {
-                $translations[] = $translation;
-                foreach ($translation->getNodeVersions() as $version) {
-                    $versions[] = $version;
-                    $page = $version->getRef($this->em);
-                    if ($page instanceof HasNodeInterface) {
-                        $pages[ClassLookup::getClass($page) . '#' . $page->getId()] = $page;
-                    }
-                }
-            }
-        }
-
-        foreach ($pages as $page) {
-            $this->removePageContent($page, $report);
-        }
-        $this->em->flush();
-
-        // The translations and the versions point at each other: free them first. A bulk update (DQL) does it: these
-        // entities are tracked explicitly (a plain change is not saved without a persist()), and a normal update of a
-        // translation sets the listeners of the node bundle off, which expect a public version.
-        $this->em->createQuery('UPDATE ' . NodeTranslation::class . ' t SET t.publicNodeVersion = NULL WHERE t.id IN (:ids)')
-            ->setParameter('ids', array_map(static fn (NodeTranslation $translation): ?int => $translation->getId(), $translations))
-            ->execute();
-        $this->em->createQuery('UPDATE ' . NodeVersion::class . ' v SET v.origin = NULL WHERE v.id IN (:ids)')
-            ->setParameter('ids', array_map(static fn (NodeVersion $version): ?int => $version->getId(), $versions))
-            ->execute();
-
-        foreach ($translations as $translation) {
-            foreach ($this->em->getRepository(NodeVersionLock::class)->findBy(['nodeTranslation' => $translation]) as $lock) {
-                $this->em->remove($lock);
-            }
-            foreach ($this->em->getRepository(QueuedNodeTranslationAction::class)->findBy(['nodeTranslation' => $translation]) as $action) {
-                $this->em->remove($action);
-            }
-        }
-        foreach ($versions as $version) {
-            $this->em->remove($version);
-        }
-        $this->em->flush();
-        $report->add('versions', count($versions));
-
-        foreach ($translations as $translation) {
-            $this->em->remove($translation);
-        }
-        foreach ($pages as $page) {
-            $this->em->remove($page);
-        }
-        $this->em->flush();
-        $report->add('translations', count($translations));
-        $report->add('pages', count($pages));
-
-        // the nodes from the leaves up, a level at a time (a node is held by the one above it)
-        foreach ($nodes as $node) {
-            $this->removeAcl($node);
-            $this->em->remove($node);
-            $this->em->flush();
-        }
-    }
-
-    private function removePageContent(HasNodeInterface $page, DemoReport $report): void
-    {
-        foreach ($this->pagePartRefs($page) as $ref) {
-            $class = $ref->getPagePartEntityname();
-            $pagePart = null !== $class && class_exists($class) ? $this->em->find($class, $ref->getPagePartId()) : null;
-            if (null !== $pagePart) {
-                $this->em->remove($pagePart);
-            }
-            $this->em->remove($ref);
-            $report->add('pageparts');
-        }
-
-        $template = $this->em->getRepository(PageTemplateConfiguration::class)->findOneBy(['pageId' => $page->getId(), 'pageEntityName' => ClassLookup::getClass($page)]);
-        if (null !== $template) {
-            $this->em->remove($template);
-        }
-
-        $seo = $this->em->getRepository(Seo::class)->findOneBy(['refId' => $page->getId(), 'refEntityName' => ClassLookup::getClass($page)]);
-        if (null !== $seo) {
-            $this->em->remove($seo);
-            $report->add('seo');
+        foreach (new NodeRemover($this->em, $this->aclProvider)->remove($nodes) as $what => $count) {
+            $report->add($what, $count);
         }
     }
 
@@ -219,21 +127,5 @@ readonly class DemoPurger
     private function pagePartRefs(HasNodeInterface $page): array
     {
         return $this->em->getRepository(PagePartRef::class)->findBy(['pageId' => $page->getId(), 'pageEntityname' => ClassLookup::getClass($page)]);
-    }
-
-    /**
-     * @throws InvalidArgumentException
-     */
-    private function removeAcl(Node $node): void
-    {
-        if (null === $this->aclProvider) {
-            return;
-        }
-
-        try {
-            $this->aclProvider->deleteAcl(new ObjectIdentity((string) $node->getId(), ClassLookup::getClass($node)));
-        } catch (AclNotFoundException) {
-            // there was none
-        }
     }
 }

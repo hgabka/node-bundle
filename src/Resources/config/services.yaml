@@ -391,6 +391,27 @@ services:
         arguments:
             $pagePartConfiguration: '@Hgabka\PagePartBundle\PagePartConfigurationReader\PagePartConfigurationReader'
 
+    Hgabka\NodeBundle\Trash\NodeRemover:
+        autowire: true
+        arguments:
+            $aclProvider: '@security.acl.provider'
+
+    Hgabka\NodeBundle\Trash\NodeTrash:
+        autowire: true
+
+    Hgabka\NodeBundle\Trash\NodeRestorer:
+        autowire: true
+        arguments:
+            $pagesConfiguration: '@hgabka_node.pages_configuration'
+
+    Hgabka\NodeBundle\Controller\TrashController:
+        autowire: true
+        autoconfigure: true
+        arguments:
+            $nodeAdmin: '@hgabka_node.admin.node'
+            $purgeRole: '%hgabka_node.trash_purge_role%'
+            $auditLog: '%hgabka_node.audit_log%'
+
     Hgabka\NodeBundle\Demo\DemoPurger:
         autowire: true
         arguments:

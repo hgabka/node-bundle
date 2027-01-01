@@ -54,6 +54,8 @@ class HgabkaNodeExtension extends Extension implements PrependExtensionInterface
             [$config['pages']]
         ));
 
+        $container->setParameter('hgabka_node.trash_purge_role', $config['trash_purge_role']);
+        $container->setParameter('hgabka_node.audit_log', $config['audit_log']);
         $container->setParameter('hgabka_node.show_add_homepage', $config['show_add_homepage']);
         $container->setParameter('hgabka_node.show_duplicate_with_children', $config['show_duplicate_with_children']);
         $container->setParameter('hgabka_node.improved_url_chooser', $config['improved_url_chooser']);

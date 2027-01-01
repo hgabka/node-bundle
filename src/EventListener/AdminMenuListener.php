@@ -29,6 +29,9 @@ readonly class AdminMenuListener
             'hg_node.broken_links.title' => ['HgabkaNodeBundle_broken_links', 'fa fa-chain-broken'],
             'hg_node.content_check.title' => ['HgabkaNodeBundle_content_check', 'fa fa-check-square-o'],
         ];
+        if ($this->nodeAdmin->hasAccess('delete')) {
+            $items['hg_node.trash.title'] = ['HgabkaNodeBundle_trash', 'fa fa-trash'];
+        }
         foreach ($items as $label => [$route, $icon]) {
             $group->addChild($label, ['route' => $route, 'label' => $label])
                 ->setExtra('icon', sprintf('<i class="%s"></i>', $icon))

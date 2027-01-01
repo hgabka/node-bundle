@@ -32,3 +32,8 @@ HgabkaNodeBundle_version_compare:
     resource: '@HgabkaNodeBundle/Controller/VersionCompareController.php'
     type:     attribute
     prefix:   /cms/compare
+
+HgabkaNodeBundle_trash:
+    resource: '@HgabkaNodeBundle/Controller/TrashController.php'
+    type:     attribute
+    prefix:   /cms

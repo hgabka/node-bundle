@@ -678,6 +678,13 @@ A `hgabka/utils-bundle` 8.4.0 az interfészein és az absztrakt osztályain viss
 
 - Az időzített feladatok rövid, fordítható címet kaptak, ezt mutatja a `hgabka/cron-bundle` adminja a parancsnév helyett. A `hgabka/utils-bundle` 8.23 vagy újabb kell.
 
+## 8.28.0
+
+- Oldal lomtár (`/admin/cms/trash`, a menüben az Oldalak csoportban): az együtt törölt oldalak egy sorban, visszaállítás és végleges törlés soronként és tömegesen, a rájuk mutató linkek.
+- A visszaállított oldal offline. A vele törölt aloldalak és a törölt szülők is visszaállnak; ha a címe közben foglalt lett, számozott címet kap.
+- Végleg törölni csak a `hgabka_node.trash_purge_role` (alapból `ROLE_SUPER_ADMIN`) tud. Belső névvel (`internalName`) ellátott oldal nem törölhető véglegesen. Automatikus törlés nincs.
+- **Séma:** a `hg_node_nodes` tábla két új oszlopa: `deleted_at`, `deleted_by`. Migrációt kell futtatni. A korábban törölt oldalaknak nincs törlési ideje, ezek egyenként jelennek meg.
+
 ## Licenc
 
 MIT, lásd: [LICENSE](LICENSE).

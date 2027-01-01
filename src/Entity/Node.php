@@ -2,6 +2,7 @@
 
 namespace Hgabka\NodeBundle\Entity;
 
+use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\Criteria;
@@ -78,6 +79,13 @@ class Node implements GedmoNode, EntityInterface
 
     #[ORM\Column(name: 'deleted', type: 'boolean')]
     protected bool $deleted = false;
+
+    /** when it went to the trash: the pages deleted together have the same */
+    #[ORM\Column(name: 'deleted_at', type: 'datetime_immutable', nullable: true)]
+    protected ?DateTimeImmutable $deletedAt = null;
+
+    #[ORM\Column(name: 'deleted_by', type: 'string', length: 190, nullable: true)]
+    protected ?string $deletedBy = null;
 
     #[ORM\Column(name: 'hidden_from_nav', type: 'boolean')]
     protected bool $hiddenFromNav = false;
@@ -269,8 +277,31 @@ class Node implements GedmoNode, EntityInterface
     public function setDeleted(bool $deleted): self
     {
         $this->deleted = $deleted;
+        if (!$deleted) {
+            $this->deletedAt = null;
+            $this->deletedBy = null;
+        }
 
         return $this;
+    }
+
+    public function markDeleted(DateTimeImmutable $at, ?string $by): self
+    {
+        $this->deleted = true;
+        $this->deletedAt = $at;
+        $this->deletedBy = $by;
+
+        return $this;
+    }
+
+    public function getDeletedAt(): ?DateTimeImmutable
+    {
+        return $this->deletedAt;
+    }
+
+    public function getDeletedBy(): ?string
+    {
+        return $this->deletedBy;
     }
 
     public function setRef(HasNodeInterface $entity): self
